@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package catalog;
+
+
+option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/catalog";
+
+message GetGamesRequest {}
+
+message GetGamesResponse {}
+
+message GetGameRequest {}
+
+message GetGameResponse {}
+
+message AddGameRequest {}
+
+message AddGameResponse {}
+
+message DeleteGameRequest {}
+
+message DeleteGameResponse {}
+
+message UpdateGameRequest {}
+
+message UpdateGameResponse {}

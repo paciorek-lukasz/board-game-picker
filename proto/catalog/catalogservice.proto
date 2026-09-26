@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package catalog;
+
+
+option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/catalog";
+
+service CatalogService {
+    rpc GetGames (GetGamesRequest) returns (GetGamesResponse);
+    rpc GetGame (GetGameRequest) returns (GetGameResponse);
+    rpc AddGame (AddGameRequest) returns (AddGameResponse);
+    rpc DeleteGame (DeleteGameRequest) returns (DeleteGameResponse);
+    rpc UpdateGame (UpdateGameRequest) returns (UpdateGameResponse);
+}

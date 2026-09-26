@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package users;
+
+
+option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/users";
+
+message GetUsersRequest {}
+
+message GetUsersResponse {}
+
+message GetUserRequest {}
+
+message GetUserResponse {}
+
+message AddUserRequest {}
+
+message AddUserResponse {}
+
+message DeleteUserRequest {}
+
+message DeleteUserResponse {}
+
+message UpdateUserRequest {}
+
+message UpdateUserResponse {}
