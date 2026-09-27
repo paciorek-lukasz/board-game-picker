@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package users;
+
+
+option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/users";
+
+message User {
+    int64 id = 1;
+    string username = 2;
+    string email = 3;
+    string display_name = 4;
+    string bio = 5;
+    string country = 6;
+    string joined_at = 7; // ISO 8601
+    optional string last_login_at = 8;
+    bool is_active = 9;
+    string role = 10; // user, moderator, admin
+    optional Shelf shelf = 11;
+}
+
+message Shelf {
+    repeated ShelfItem owned = 1;
+    repeated ShelfItem wishlist = 2;
+    repeated ShelfItem borrowed = 3;
+    repeated ShelfItem retired = 4;
+}
+
+message ShelfItem {
+    int64 game_id = 1;
+    optional int32 rating = 2; // 1-10
+    optional string added_at = 3; // ISO 8601
+    optional string notes = 4;
+}

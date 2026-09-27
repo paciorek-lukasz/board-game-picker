@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package catalog;
+
+
+option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/catalog";
+
+message Game {
+    int64 id = 1;
+    string type = 2; // boardgame, boardgameexpansion
+    string name = 3;
+    string description = 4;
+    optional int32 year_published = 5;
+    optional int32 min_players = 6;
+    optional int32 max_players = 7;
+    optional int32 playing_time = 8; // minutes
+    optional int32 min_play_time = 9;
+    optional int32 max_play_time = 10;
+    optional int32 min_age = 11;
+
+    repeated string mechanics = 12;
+    repeated string categories = 13;
+    repeated string expansions = 14;
+
+    Stats stats = 15;
+    repeated Subrank subranks = 16;
+}
+
+message Stats {
+    int64 users_rated = 1;
+    double average = 2;
+    double bayes_average = 3;
+    double std_dev = 4;
+    double median = 5;
+    int64 owned = 6;
+}
+
+message Subrank {
+    string name = 1; // fe. "strategic", "thematic", "family"
+    int32 value = 2; // position in ranking (0 = no rating)
+}
