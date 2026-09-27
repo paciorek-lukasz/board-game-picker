@@ -2,16 +2,18 @@ syntax = "proto3";
 
 package users;
 
+import "proto/users/users.proto";
+
 option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/users";
 
 service UsersService {
-    rpc GetUsers (GetUsersRequest) returns (GetUsersResponse);
-    rpc GetUser (GetUserRequest) returns (GetUserResponse);
-    rpc AddUser (AddUserRequest) returns (AddUserResponse);
-    rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse);
-    rpc UpdateUser (UpdateUserRequest) returns (UpdateUserResponse);
+    rpc GetUsers (users.GetUsersRequest) returns (users.GetUsersResponse);
+    rpc GetUser (users.GetUserRequest) returns (users.GetUserResponse);
+    rpc AddUser (users.AddUserRequest) returns (users.AddUserResponse);
+    rpc DeleteUser (users.DeleteUserRequest) returns (users.DeleteUserResponse);
+    rpc UpdateUser (users.UpdateUserRequest) returns (users.UpdateUserResponse);
 
-    rpc GetShelf (GetShelfRequest) returns (GetShelfResponse);
-    rpc AddToShelf (AddToShelfRequest) returns (AddToShelfResponse);
-    rpc RemoveFromShelf (RemoveFromShelfRequest) returns (RemoveFromShelfResponse);
+    rpc GetShelf (users.GetShelfRequest) returns (users.GetShelfResponse);
+    rpc AddToShelf (users.AddToShelfRequest) returns (users.AddToShelfResponse);
+    rpc RemoveFromShelf (users.RemoveFromShelfRequest) returns (users.RemoveFromShelfResponse);
 }

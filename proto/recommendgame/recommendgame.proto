@@ -26,7 +26,7 @@ message GetRecommendationRequest {
 
 message GetRecommendationResponse {
     int64 total = 1; // how many games matched the criteria before limit, for "has more" checks
-    repeated Game games = 2;
+    repeated catalog.Game games = 2;
 }
 
 message GetRandomGameForTonightRequest {
@@ -38,7 +38,7 @@ message GetRandomGameForTonightRequest {
 }
 
 message GetRandomGameForTonightResponse {
-    Game game = 1;
+    catalog.Game game = 1;
     // why this game - useful for debugging and for the recommendation UI
     string reason = 2;
 }
@@ -51,12 +51,12 @@ message BasedOnRatingsRequest {
 }
 
 message BasedOnRatingsResponse {
-    repeated Game games = 1;
+    repeated catalog.Game games = 1;
     repeated GameSource sources = 2; // which games drove the recommendations
 }
 
 message GameSource {
-    Game game = 1;
+    catalog.Game game = 1;
     int32 rating = 2; // the user's personal rating that produced this recommendation
 }
 
@@ -73,7 +73,7 @@ message SimilarGamesResponse {
 }
 
 message SimilarGame {
-    Game game = 1;
+    catalog.Game game = 1;
     double score = 2;            // 0-1, how close to the original
     repeated string reasons = 3; // why it is similar
 }
