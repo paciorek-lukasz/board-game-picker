@@ -2,10 +2,11 @@ syntax = "proto3";
 
 package recommendgame;
 
-
 option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame";
 
 service RecommendGameService {
     rpc GetRecommendation (GetRecommendationRequest) returns (GetRecommendationResponse);
     rpc GetRandomGameForTonight (GetRandomGameForTonightRequest) returns (GetRandomGameForTonightResponse);
+    rpc GetBasedOnRatings (BasedOnRatingsRequest) returns (BasedOnRatingsResponse);
+    rpc GetSimilarGames (SimilarGamesRequest) returns (SimilarGamesResponse);
 }

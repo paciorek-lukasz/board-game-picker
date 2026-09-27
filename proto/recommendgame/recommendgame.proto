@@ -2,13 +2,78 @@ syntax = "proto3";
 
 package recommendgame;
 
+import "proto/catalog/catalogmodels.proto";
 
 option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame";
 
-message GetRecommendationRequest {}
+// Criteria - filters a recommendation must satisfy
+message Criteria {
+    optional int32 players_count = 1;    // how many players will play
+    optional int32 playing_time_max = 2; // how many minutes we have tonight
+    optional double min_bayes_average = 3;
+    repeated string mechanics = 4;       // preferred mechanics
+    repeated string categories = 5;      // preferred categories
+    optional bool exclude_owned = 6;     // skip games the user already owns
+    optional bool exclude_borrowed = 7;  // skip games currently on loan
+    optional int32 min_age = 8;          // youngest player's age
+}
 
-message GetRecommendationResponse {}
+message GetRecommendationRequest {
+    Criteria criteria = 1;
+    int32 limit = 2;             // how many recommendations to return
+    bool exclude_expansions = 3; // true = base games only, no expansions
+}
 
-message GetRandomGameForTonightRequest{}
+message GetRecommendationResponse {
+    int64 total = 1; // how many games matched the criteria before limit, for "has more" checks
+    repeated Game games = 2;
+}
 
-message GetRandomGameForTonightResponse{}
+message GetRandomGameForTonightRequest {
+    optional int32 players_count = 1;  // how many players will play
+    optional int32 playing_time_max = 2; // how many minutes we have tonight
+    bool exclude_owned = 3;            // skip games the user already owns
+    bool only_owned = 4;               // only pick from games the user owns
+    bool exclude_borrowed = 5;         // skip games currently on loan
+}
+
+message GetRandomGameForTonightResponse {
+    Game game = 1;
+    // why this game - useful for debugging and for the recommendation UI
+    string reason = 2;
+}
+
+// Recommendations based on what the user already rated
+message BasedOnRatingsRequest {
+    int64 user_id = 1;
+    optional int32 min_rating = 2; // minimum personal rating (only liked games)
+    int32 limit = 3;
+}
+
+message BasedOnRatingsResponse {
+    repeated Game games = 1;
+    repeated GameSource sources = 2; // which games drove the recommendations
+}
+
+message GameSource {
+    Game game = 1;
+    int32 rating = 2; // the user's personal rating that produced this recommendation
+}
+
+// --- Similar games ---
+
+message SimilarGamesRequest {
+    int64 game_id = 1;
+    int32 limit = 2;
+    repeated string mechanics_to_weight = 3; // mechanics to give extra weight
+}
+
+message SimilarGamesResponse {
+    repeated SimilarGame games = 1;
+}
+
+message SimilarGame {
+    Game game = 1;
+    double score = 2;            // 0-1, how close to the original
+    repeated string reasons = 3; // why it is similar
+}

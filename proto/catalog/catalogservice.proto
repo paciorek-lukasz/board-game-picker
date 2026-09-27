@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package catalog;
 
-
 option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/catalog";
 
 service CatalogService {

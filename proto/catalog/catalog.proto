@@ -4,25 +4,107 @@ package catalog;
 
 import "proto/catalog/catalogmodels.proto";
 
-
 option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/catalog";
 
-message GetGamesRequest {}
+enum SortBy {
+    SORT_BY_UNSPECIFIED = 0;
+    SORT_BY_RANK = 1;
+    SORT_BY_BAYES_AVERAGE = 2;
+    SORT_BY_AVERAGE = 3;
+    SORT_BY_USERS_RATED = 4;
+    SORT_BY_YEAR_PUBLISHED = 5;
+    SORT_BY_NAME = 6;
+    SORT_BY_PLAYING_TIME = 7;
+}
 
-message GetGamesResponse {}
+enum SortOrder {
+    SORT_ORDER_UNSPECIFIED = 0;
+    SORT_ORDER_ASC = 1;
+    SORT_ORDER_DESC = 2;
+}
 
-message GetGameRequest {}
+// GetGamesRequest - filtering, sorting, pagination
+message GetGamesRequest {
+    string name_contains = 1;       // case-insensitive title fragment
+    repeated string types = 2;      // boardgame, boardgameexpansion
+    optional int32 min_players = 3; // game supports at least this many players
+    optional int32 max_players = 4; // game supports at most this many players
+    optional int32 playing_time_max = 5; // game must fit within X minutes
+    optional int32 min_age = 6;     // minimum player age
+    repeated string mechanics = 7;  // AND - game must have all listed mechanics
+    repeated string categories = 8; // OR - game must have at least one
+    optional double min_bayes_average = 9;
+    optional double min_users_rated = 10;
+    repeated int64 exclude_expansions = 11; // skip games that expand these IDs
+    SortBy sort_by = 12;
+    SortOrder sort_order = 13;
+    int32 limit = 14;  // 0 = no limit
+    int32 offset = 15;
+}
 
-message GetGameResponse {}
+message GetGamesResponse {
+    int64 total = 1; // total matching games before limit/offset, for "has more" checks
+    repeated Game games = 2;
+}
 
-message AddGameRequest {}
+// GetGameRequest
+message GetGameRequest {
+    int64 id = 1;
+}
 
-message AddGameResponse {}
+message GetGameResponse {
+    Game game = 1;
+}
 
-message DeleteGameRequest {}
+// AddGameRequest - id is assigned by the server
+message AddGameRequest {
+    string type = 1;
+    string name = 2;
+    string description = 3;
+    optional int32 year_published = 4;
+    optional int32 min_players = 5;
+    optional int32 max_players = 6;
+    optional int32 playing_time = 7;
+    optional int32 min_play_time = 8;
+    optional int32 max_play_time = 9;
+    optional int32 min_age = 10;
+    repeated string mechanics = 11;
+    repeated string categories = 12;
+    repeated string expansions = 13;
+}
 
-message DeleteGameResponse {}
+message AddGameResponse {
+    Game game = 1; // game with the assigned id
+}
 
-message UpdateGameRequest {}
+message DeleteGameRequest {
+    int64 id = 1;
+}
 
-message UpdateGameResponse {}
+message DeleteGameResponse {
+    bool deleted = 1;
+}
+
+// UpdateGameRequest - an unset optional field means "do not change"
+message UpdateGameRequest {
+    int64 id = 1;
+    optional string type = 2;
+    optional string name = 3;
+    optional string description = 4;
+    optional int32 year_published = 5;
+    optional int32 min_players = 6;
+    optional int32 max_players = 7;
+    optional int32 playing_time = 8;
+    optional int32 min_play_time = 9;
+    optional int32 max_play_time = 10;
+    optional int32 min_age = 11;
+    repeated string mechanics = 12;  // an empty list is indistinguishable from unset - see note
+    repeated string categories = 13;
+    repeated string expansions = 14;
+    // stats (bayes_average, users_rated, etc.) come from an external source
+    // and are refreshed automatically, not through the API
+}
+
+message UpdateGameResponse {
+    Game game = 1;
+}

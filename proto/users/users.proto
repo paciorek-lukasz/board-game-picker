@@ -2,25 +2,149 @@ syntax = "proto3";
 
 package users;
 
+import "proto/users/usermodels.proto";
 
 option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/users";
 
-message GetUsersRequest {}
+enum UserSortBy {
+    USER_SORT_BY_UNSPECIFIED = 0;
+    USER_SORT_BY_USERNAME = 1;
+    USER_SORT_BY_JOINED_AT = 2;
+    USER_SORT_BY_LAST_LOGIN_AT = 3;
+}
 
-message GetUsersResponse {}
+enum UserSortOrder {
+    USER_SORT_ORDER_UNSPECIFIED = 0;
+    USER_SORT_ORDER_ASC = 1;
+    USER_SORT_ORDER_DESC = 2;
+}
 
-message GetUserRequest {}
+message GetUsersRequest {
+    string username_contains = 1; // case-insensitive fragment
+    repeated string roles = 2;    // user, moderator, admin
+    repeated string countries = 3;
+    optional bool is_active = 4;  // filter by active state
+    int32 limit = 5;              // 0 = no limit
+    int32 offset = 6;
+    UserSortBy sort_by = 7;
+    UserSortOrder sort_order = 8;
+}
 
-message GetUserResponse {}
+message GetUsersResponse {
+    int64 total = 1; // total matching users before limit/offset, for "has more" checks
+    repeated User users = 2;
+}
 
-message AddUserRequest {}
+message GetUserRequest {
+    oneof selector {
+        int64 id = 1;
+        string username = 2;
+    }
+    bool include_shelf = 3; // false = skip shelf (cheaper query)
+}
 
-message AddUserResponse {}
+message GetUserResponse {
+    User user = 1;
+}
 
-message DeleteUserRequest {}
+// AddUserRequest - password is the only sensitive field and is never returned in a response
+message AddUserRequest {
+    string username = 1;
+    string email = 2;
+    string password = 3;
+    string display_name = 4;
+    string bio = 5;
+    string country = 6;
+    optional string role = 7; // defaults to "user", higher roles are admin-only
+}
 
-message DeleteUserResponse {}
+message AddUserResponse {
+    User user = 1; // never includes the password
+}
 
-message UpdateUserRequest {}
+message DeleteUserRequest {
+    oneof selector {
+        int64 id = 1;
+        string username = 2;
+    }
+}
 
-message UpdateUserResponse {}
+message DeleteUserResponse {
+    bool deleted = 1;
+}
+
+// UpdateUserRequest - an unset optional field means "do not change"
+message UpdateUserRequest {
+    oneof selector {
+        int64 id = 1;
+        string username = 2; // identifies the user to update
+    }
+    optional string email = 3;
+    optional string display_name = 4;
+    optional string bio = 5;
+    optional string country = 6;
+    optional string role = 7;
+    optional bool is_active = 8;
+}
+
+message UpdateUserResponse {
+    User user = 1;
+}
+
+// --- Shelf ---
+
+// ShelfItemRequest - a single shelf entry (add or update)
+message ShelfItemRequest {
+    int64 game_id = 1;
+    optional int32 rating = 2; // 1-10
+    optional string notes = 3;
+}
+
+enum ShelfSection {
+    SHELF_SECTION_UNSPECIFIED = 0;
+    SHELF_SECTION_OWNED = 1;
+    SHELF_SECTION_WISHLIST = 2;
+    SHELF_SECTION_BORROWED = 3;
+    SHELF_SECTION_RETIRED = 4;
+}
+
+message AddToShelfRequest {
+    oneof selector {
+        int64 id = 1;
+        string username = 2;
+    }
+    ShelfSection section = 3;
+    ShelfItemRequest item = 4;
+}
+
+message AddToShelfResponse {
+    ShelfItem item = 1;
+}
+
+message RemoveFromShelfRequest {
+    oneof selector {
+        int64 id = 1;
+        string username = 2;
+    }
+    ShelfSection section = 3;
+    int64 game_id = 4;
+}
+
+message RemoveFromShelfResponse {
+    bool removed = 1;
+}
+
+message GetShelfRequest {
+    oneof selector {
+        int64 id = 1;
+        string username = 2;
+    }
+    ShelfSection section = 3; // UNSPECIFIED = whole shelf
+    int32 limit = 4;         // 0 = no limit
+    int32 offset = 5;
+}
+
+message GetShelfResponse {
+    Shelf shelf = 1;
+    int64 total = 2; // entries in the requested section before limit/offset, for "has more" checks
+}

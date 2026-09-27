@@ -1,0 +1,1977 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "nobody.doe981",
+      "email": "nobody.doe981@example.com",
+      "display_name": "Nobody Doe",
+      "bio": "I mostly play cooperative games with my family.",
+      "country": "Italy",
+      "joined_at": "2022-02-13T11:32:05.207164",
+      "last_login_at": "2026-09-26T11:32:05.207174",
+      "is_active": true,
+      "role": "user",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 4947,
+            "rating": 7,
+            "added_at": "2026-06-14T11:32:05.207212",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 7635,
+            "rating": 2,
+            "added_at": "2025-04-01T11:32:05.207215"
+          },
+          {
+            "game_id": 3311,
+            "rating": 4
+          },
+          {
+            "game_id": 3738,
+            "rating": 10,
+            "added_at": "2024-04-28T11:32:05.207218"
+          },
+          {
+            "game_id": 2415,
+            "rating": 5,
+            "added_at": "2024-08-31T11:32:05.207220"
+          },
+          {
+            "game_id": 3505,
+            "rating": 4,
+            "added_at": "2024-09-13T11:32:05.207222"
+          },
+          {
+            "game_id": 446,
+            "rating": 3,
+            "added_at": "2026-01-31T11:32:05.207224"
+          },
+          {
+            "game_id": 259,
+            "rating": 1,
+            "added_at": "2026-02-22T11:32:05.207226",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 4494,
+            "added_at": "2025-09-15T11:32:05.207228",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 4864,
+            "added_at": "2026-02-17T11:32:05.207229"
+          },
+          {
+            "game_id": 4645,
+            "rating": 2
+          },
+          {
+            "game_id": 9043,
+            "rating": 6,
+            "added_at": "2026-06-14T11:32:05.207232"
+          },
+          {
+            "game_id": 1833,
+            "added_at": "2025-03-28T11:32:05.207234"
+          },
+          {
+            "game_id": 3147,
+            "rating": 4,
+            "added_at": "2025-09-22T11:32:05.207235"
+          },
+          {
+            "game_id": 1398,
+            "rating": 8
+          },
+          {
+            "game_id": 5331,
+            "rating": 5,
+            "added_at": "2024-05-29T11:32:05.207238"
+          },
+          {
+            "game_id": 3903,
+            "rating": 10,
+            "added_at": "2024-10-02T11:32:05.207240"
+          },
+          {
+            "game_id": 6657,
+            "added_at": "2026-09-18T11:32:05.207241"
+          },
+          {
+            "game_id": 479,
+            "rating": 6,
+            "added_at": "2024-04-19T11:32:05.207243"
+          },
+          {
+            "game_id": 463,
+            "rating": 3,
+            "added_at": "2026-06-25T11:32:05.207245"
+          },
+          {
+            "game_id": 7072,
+            "rating": 3,
+            "added_at": "2025-05-24T11:32:05.207247",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 4116,
+            "rating": 5,
+            "added_at": "2025-03-31T11:32:05.207249",
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 7260,
+            "rating": 6
+          },
+          {
+            "game_id": 7599,
+            "rating": 6,
+            "added_at": "2024-07-02T11:32:05.207251"
+          },
+          {
+            "game_id": 7160,
+            "rating": 9,
+            "added_at": "2025-07-18T11:32:05.207253"
+          },
+          {
+            "game_id": 8545,
+            "added_at": "2025-11-15T11:32:05.207255"
+          },
+          {
+            "game_id": 9411,
+            "rating": 8,
+            "added_at": "2025-11-15T11:32:05.207256"
+          },
+          {
+            "game_id": 7011,
+            "rating": 7,
+            "added_at": "2025-02-10T11:32:05.207258"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 5937
+          },
+          {
+            "game_id": 6411,
+            "added_at": "2024-08-01T11:32:05.207265"
+          },
+          {
+            "game_id": 380,
+            "added_at": "2024-07-07T11:32:05.207267",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 511,
+            "added_at": "2024-07-14T11:32:05.207269"
+          },
+          {
+            "game_id": 9618,
+            "added_at": "2024-11-17T11:32:05.207270"
+          },
+          {
+            "game_id": 6648,
+            "added_at": "2026-02-25T11:32:05.207271",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 4410,
+            "added_at": "2024-07-22T11:32:05.207273",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 3789
+          },
+          {
+            "game_id": 4770,
+            "added_at": "2025-12-09T11:32:05.207275"
+          },
+          {
+            "game_id": 7092,
+            "added_at": "2026-04-21T11:32:05.207276"
+          },
+          {
+            "game_id": 1853,
+            "added_at": "2026-02-04T11:32:05.207278"
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 6501,
+            "rating": 8,
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 5854,
+            "added_at": "2024-05-10T11:32:05.207284",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 5210,
+            "rating": 6,
+            "added_at": "2026-07-14T11:32:05.207286",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 4477,
+            "rating": 3,
+            "added_at": "2025-09-10T11:32:05.207288"
+          },
+          {
+            "game_id": 6227,
+            "rating": 10,
+            "added_at": "2024-06-16T11:32:05.207290"
+          },
+          {
+            "game_id": 3213,
+            "rating": 1
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 3533,
+            "added_at": "2024-09-23T11:32:05.207294",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 5585,
+            "rating": 10,
+            "added_at": "2025-04-26T11:32:05.207297",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 6717,
+            "added_at": "2024-08-10T11:32:05.207298"
+          },
+          {
+            "game_id": 5212,
+            "rating": 4
+          },
+          {
+            "game_id": 5795
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "username": "david.guest970",
+      "display_name": "David Guest",
+      "bio": "Weekend player, usually with my wife and kids.",
+      "country": "USA",
+      "joined_at": "2024-06-09T11:32:05.207317",
+      "last_login_at": "2026-09-16T11:32:05.207319",
+      "is_active": false,
+      "role": "user",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 1117,
+            "rating": 10,
+            "added_at": "2026-01-04T11:32:05.207345",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 3476,
+            "rating": 8,
+            "added_at": "2024-06-27T11:32:05.207347"
+          },
+          {
+            "game_id": 5407,
+            "rating": 4,
+            "added_at": "2024-12-28T11:32:05.207349",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 4549,
+            "rating": 5,
+            "added_at": "2025-08-01T11:32:05.207351"
+          },
+          {
+            "game_id": 2074,
+            "rating": 10,
+            "added_at": "2024-11-25T11:32:05.207353"
+          },
+          {
+            "game_id": 8899,
+            "rating": 2,
+            "added_at": "2024-06-01T11:32:05.207354",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 4144,
+            "rating": 5,
+            "added_at": "2025-09-04T11:32:05.207356"
+          },
+          {
+            "game_id": 7666,
+            "rating": 3,
+            "added_at": "2025-06-13T11:32:05.207358"
+          },
+          {
+            "game_id": 8303,
+            "rating": 1,
+            "added_at": "2025-12-29T11:32:05.207360",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 8691,
+            "added_at": "2026-08-24T11:32:05.207361"
+          },
+          {
+            "game_id": 6806,
+            "rating": 1,
+            "added_at": "2024-07-02T11:32:05.207363"
+          },
+          {
+            "game_id": 1633,
+            "added_at": "2024-06-26T11:32:05.207364"
+          },
+          {
+            "game_id": 3720,
+            "rating": 9
+          },
+          {
+            "game_id": 8008,
+            "rating": 10
+          },
+          {
+            "game_id": 3705,
+            "rating": 1,
+            "added_at": "2025-08-11T11:32:05.207367"
+          },
+          {
+            "game_id": 8035,
+            "rating": 1,
+            "added_at": "2026-08-09T11:32:05.207369"
+          },
+          {
+            "game_id": 5499,
+            "rating": 1,
+            "added_at": "2025-04-26T11:32:05.207370"
+          },
+          {
+            "game_id": 9237,
+            "rating": 10,
+            "added_at": "2024-12-27T11:32:05.207372"
+          },
+          {
+            "game_id": 8066,
+            "rating": 5,
+            "added_at": "2026-05-10T11:32:05.207374"
+          },
+          {
+            "game_id": 8996,
+            "rating": 6,
+            "added_at": "2024-11-22T11:32:05.207375"
+          },
+          {
+            "game_id": 6122,
+            "rating": 5,
+            "added_at": "2024-08-30T11:32:05.207377"
+          },
+          {
+            "game_id": 9048,
+            "rating": 6
+          },
+          {
+            "game_id": 4401,
+            "rating": 10
+          },
+          {
+            "game_id": 1786,
+            "rating": 10
+          },
+          {
+            "game_id": 4506,
+            "added_at": "2024-09-24T11:32:05.207380"
+          },
+          {
+            "game_id": 1609,
+            "rating": 7,
+            "added_at": "2026-08-05T11:32:05.207381"
+          },
+          {
+            "game_id": 5329,
+            "rating": 7
+          },
+          {
+            "game_id": 1097,
+            "added_at": "2026-05-17T11:32:05.207383",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 3493,
+            "rating": 3,
+            "added_at": "2025-05-27T11:32:05.207385"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 8087,
+            "added_at": "2025-05-03T11:32:05.207391"
+          },
+          {
+            "game_id": 9043,
+            "added_at": "2024-07-01T11:32:05.207392",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 8321,
+            "added_at": "2026-02-05T11:32:05.207394",
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 7544,
+            "added_at": "2025-07-11T11:32:05.207395",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 4520,
+            "added_at": "2025-04-16T11:32:05.207397"
+          },
+          {
+            "game_id": 2442
+          },
+          {
+            "game_id": 8128
+          },
+          {
+            "game_id": 9393,
+            "added_at": "2026-01-16T11:32:05.207398"
+          },
+          {
+            "game_id": 1111,
+            "added_at": "2026-08-21T11:32:05.207400"
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 7083,
+            "rating": 1,
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 5098
+          },
+          {
+            "game_id": 9932,
+            "added_at": "2024-10-08T11:32:05.207405",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 2642,
+            "added_at": "2026-06-06T11:32:05.207407"
+          },
+          {
+            "game_id": 2738,
+            "added_at": "2025-03-17T11:32:05.207408"
+          },
+          {
+            "game_id": 2626,
+            "added_at": "2025-11-25T11:32:05.207409"
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 2768,
+            "added_at": "2025-12-22T11:32:05.207413"
+          },
+          {
+            "game_id": 309,
+            "rating": 8,
+            "added_at": "2024-04-18T11:32:05.207415"
+          },
+          {
+            "game_id": 3045,
+            "rating": 3
+          },
+          {
+            "game_id": 2489,
+            "added_at": "2024-08-13T11:32:05.207417"
+          },
+          {
+            "game_id": 3426,
+            "added_at": "2025-03-21T11:32:05.207418"
+          },
+          {
+            "game_id": 8755,
+            "added_at": "2025-10-18T11:32:05.207420"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "username": "daniel.jones741",
+      "display_name": "Daniel Jones",
+      "bio": "I collect rare editions and expansions.",
+      "country": "Czechia",
+      "joined_at": "2023-07-15T11:32:05.207437",
+      "last_login_at": "2026-09-23T11:32:05.207439",
+      "is_active": false,
+      "role": "user",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 2485,
+            "rating": 10,
+            "added_at": "2025-09-11T11:32:05.207458"
+          },
+          {
+            "game_id": 4704,
+            "added_at": "2026-09-04T11:32:05.207459"
+          },
+          {
+            "game_id": 3130,
+            "rating": 7
+          },
+          {
+            "game_id": 6454,
+            "rating": 7,
+            "added_at": "2025-11-04T11:32:05.207461",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 4674,
+            "rating": 6,
+            "added_at": "2026-05-22T11:32:05.207463"
+          },
+          {
+            "game_id": 769,
+            "rating": 10,
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 8945,
+            "rating": 4,
+            "added_at": "2024-06-27T11:32:05.207466"
+          },
+          {
+            "game_id": 3452,
+            "rating": 10,
+            "added_at": "2026-02-23T11:32:05.207467",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 2327,
+            "added_at": "2025-05-01T11:32:05.207469"
+          },
+          {
+            "game_id": 1419,
+            "rating": 9
+          },
+          {
+            "game_id": 9546,
+            "rating": 4
+          },
+          {
+            "game_id": 6664,
+            "rating": 10,
+            "added_at": "2026-08-26T11:32:05.207472"
+          },
+          {
+            "game_id": 8002,
+            "rating": 9,
+            "added_at": "2026-08-25T11:32:05.207474",
+            "notes": "BGG exclusive edition"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 4684,
+            "added_at": "2026-06-14T11:32:05.207483"
+          },
+          {
+            "game_id": 3927,
+            "added_at": "2024-11-03T11:32:05.207484"
+          },
+          {
+            "game_id": 6582
+          },
+          {
+            "game_id": 7040,
+            "added_at": "2024-07-24T11:32:05.207486"
+          },
+          {
+            "game_id": 6098
+          },
+          {
+            "game_id": 4369,
+            "added_at": "2024-08-15T11:32:05.207487"
+          },
+          {
+            "game_id": 3602,
+            "added_at": "2025-12-09T11:32:05.207488"
+          },
+          {
+            "game_id": 9982,
+            "added_at": "2024-09-12T11:32:05.207490"
+          },
+          {
+            "game_id": 4989,
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 5040
+          },
+          {
+            "game_id": 836,
+            "added_at": "2024-06-17T11:32:05.207491",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 6771,
+            "added_at": "2024-05-15T11:32:05.207493"
+          },
+          {
+            "game_id": 8823,
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 4864,
+            "added_at": "2025-02-23T11:32:05.207495"
+          },
+          {
+            "game_id": 8919,
+            "added_at": "2024-11-27T11:32:05.207496"
+          },
+          {
+            "game_id": 697,
+            "added_at": "2025-01-23T11:32:05.207497"
+          },
+          {
+            "game_id": 151,
+            "added_at": "2024-11-24T11:32:05.207499",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 9744,
+            "added_at": "2026-05-17T11:32:05.207500"
+          },
+          {
+            "game_id": 760,
+            "added_at": "2025-06-07T11:32:05.207501"
+          },
+          {
+            "game_id": 7667,
+            "added_at": "2026-05-16T11:32:05.207503"
+          },
+          {
+            "game_id": 8908
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 4422,
+            "added_at": "2026-09-19T11:32:05.207507"
+          },
+          {
+            "game_id": 6992
+          },
+          {
+            "game_id": 6894,
+            "added_at": "2024-10-04T11:32:05.207509"
+          },
+          {
+            "game_id": 605,
+            "rating": 8,
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 9388,
+            "rating": 9,
+            "added_at": "2025-05-23T11:32:05.207511"
+          },
+          {
+            "game_id": 9322,
+            "added_at": "2025-04-11T11:32:05.207512"
+          },
+          {
+            "game_id": 5170,
+            "added_at": "2024-05-25T11:32:05.207514"
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 8375,
+            "rating": 3,
+            "added_at": "2025-10-17T11:32:05.207519"
+          },
+          {
+            "game_id": 5835,
+            "added_at": "2026-06-30T11:32:05.207520"
+          },
+          {
+            "game_id": 6608,
+            "rating": 2,
+            "added_at": "2025-07-15T11:32:05.207522"
+          },
+          {
+            "game_id": 2690,
+            "added_at": "2024-10-20T11:32:05.207523"
+          },
+          {
+            "game_id": 6489,
+            "rating": 9,
+            "added_at": "2026-04-02T11:32:05.207525"
+          },
+          {
+            "game_id": 2062,
+            "rating": 8,
+            "added_at": "2024-10-02T11:32:05.207527"
+          },
+          {
+            "game_id": 383,
+            "rating": 3
+          },
+          {
+            "game_id": 6915,
+            "rating": 9,
+            "added_at": "2026-03-10T11:32:05.207529"
+          },
+          {
+            "game_id": 6144,
+            "rating": 4,
+            "added_at": "2024-05-25T11:32:05.207531"
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "username": "thomas.doe272",
+      "email": "thomas.doe272@example.com",
+      "display_name": "Thomas Doe",
+      "bio": "I collect rare editions and expansions.",
+      "country": "France",
+      "joined_at": "2024-06-21T11:32:05.207547",
+      "last_login_at": "2026-09-18T11:32:05.207548",
+      "is_active": true,
+      "role": "user",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 4063,
+            "rating": 6,
+            "added_at": "2024-04-13T11:32:05.207568"
+          },
+          {
+            "game_id": 7448,
+            "added_at": "2025-08-22T11:32:05.207570",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 6205,
+            "rating": 2,
+            "added_at": "2025-03-21T11:32:05.207572"
+          },
+          {
+            "game_id": 7012,
+            "added_at": "2025-08-19T11:32:05.207573"
+          },
+          {
+            "game_id": 6991,
+            "added_at": "2025-01-06T11:32:05.207574",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 7539,
+            "rating": 9
+          },
+          {
+            "game_id": 3173,
+            "rating": 8,
+            "added_at": "2025-08-25T11:32:05.207578"
+          },
+          {
+            "game_id": 3035
+          },
+          {
+            "game_id": 6354,
+            "rating": 7,
+            "added_at": "2026-01-05T11:32:05.207580"
+          },
+          {
+            "game_id": 1660,
+            "rating": 8,
+            "added_at": "2026-07-02T11:32:05.207581"
+          },
+          {
+            "game_id": 7763,
+            "added_at": "2026-09-14T11:32:05.207583"
+          },
+          {
+            "game_id": 1555,
+            "rating": 8,
+            "added_at": "2026-05-06T11:32:05.207584",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 761,
+            "added_at": "2026-02-14T11:32:05.207586"
+          },
+          {
+            "game_id": 4362,
+            "rating": 2,
+            "added_at": "2025-12-15T11:32:05.207588"
+          },
+          {
+            "game_id": 1706,
+            "rating": 10,
+            "added_at": "2024-12-01T11:32:05.207589",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 4782,
+            "added_at": "2026-08-15T11:32:05.207591"
+          },
+          {
+            "game_id": 3774,
+            "rating": 4,
+            "added_at": "2026-04-28T11:32:05.207592",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 6819,
+            "added_at": "2024-04-27T11:32:05.207594"
+          },
+          {
+            "game_id": 2576,
+            "rating": 2
+          },
+          {
+            "game_id": 4797,
+            "rating": 10,
+            "added_at": "2026-01-28T11:32:05.207596"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 2730,
+            "added_at": "2025-01-20T11:32:05.207603"
+          },
+          {
+            "game_id": 4767,
+            "added_at": "2026-03-14T11:32:05.207605"
+          },
+          {
+            "game_id": 3293,
+            "added_at": "2026-08-09T11:32:05.207606"
+          },
+          {
+            "game_id": 3126,
+            "added_at": "2026-01-10T11:32:05.207607"
+          },
+          {
+            "game_id": 1870,
+            "added_at": "2026-08-03T11:32:05.207608"
+          },
+          {
+            "game_id": 7411,
+            "added_at": "2025-06-23T11:32:05.207610"
+          },
+          {
+            "game_id": 6667,
+            "added_at": "2025-10-26T11:32:05.207611"
+          },
+          {
+            "game_id": 1648,
+            "added_at": "2025-04-20T11:32:05.207612"
+          },
+          {
+            "game_id": 5298,
+            "added_at": "2024-09-19T11:32:05.207614",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 7658
+          },
+          {
+            "game_id": 7363,
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 6257,
+            "added_at": "2026-01-22T11:32:05.207616",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 7602,
+            "added_at": "2024-06-26T11:32:05.207617"
+          },
+          {
+            "game_id": 2074
+          },
+          {
+            "game_id": 6071,
+            "added_at": "2024-09-26T11:32:05.207619"
+          },
+          {
+            "game_id": 6982,
+            "added_at": "2026-06-28T11:32:05.207620",
+            "notes": "Don't remember the rules"
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 2608
+          },
+          {
+            "game_id": 5279,
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 1228,
+            "added_at": "2024-08-13T11:32:05.207625"
+          },
+          {
+            "game_id": 4900,
+            "rating": 2,
+            "added_at": "2026-08-11T11:32:05.207627",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 6801,
+            "rating": 2,
+            "added_at": "2024-10-12T11:32:05.207629"
+          },
+          {
+            "game_id": 2,
+            "added_at": "2025-11-21T11:32:05.207630"
+          },
+          {
+            "game_id": 6072,
+            "added_at": "2025-11-12T11:32:05.207631",
+            "notes": "Birthday present"
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 8869,
+            "rating": 6,
+            "added_at": "2024-11-01T11:32:05.207638",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 3851,
+            "added_at": "2024-05-12T11:32:05.207640"
+          },
+          {
+            "game_id": 3302,
+            "added_at": "2026-06-07T11:32:05.207641"
+          },
+          {
+            "game_id": 139,
+            "rating": 9,
+            "added_at": "2025-12-31T11:32:05.207643",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 8332,
+            "added_at": "2024-11-18T11:32:05.207644",
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 5188,
+            "rating": 6,
+            "added_at": "2026-01-17T11:32:05.207646"
+          },
+          {
+            "game_id": 7488,
+            "rating": 10,
+            "notes": "Borrowed from a friend"
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "username": "random.martinez914",
+      "email": "random.martinez914@example.com",
+      "display_name": "Random Martinez",
+      "bio": "I mostly play cooperative games with my family.",
+      "country": "Italy",
+      "joined_at": "2023-09-12T11:32:05.207662",
+      "last_login_at": "2026-09-13T11:32:05.207664",
+      "is_active": true,
+      "role": "user",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 6400,
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 3968,
+            "rating": 3,
+            "added_at": "2026-02-20T11:32:05.207685"
+          },
+          {
+            "game_id": 6593,
+            "added_at": "2024-11-21T11:32:05.207686"
+          },
+          {
+            "game_id": 556,
+            "rating": 1,
+            "added_at": "2025-08-08T11:32:05.207688"
+          },
+          {
+            "game_id": 7465,
+            "rating": 4
+          },
+          {
+            "game_id": 876,
+            "rating": 8
+          },
+          {
+            "game_id": 7088,
+            "rating": 7,
+            "added_at": "2026-07-23T11:32:05.207691",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 8755,
+            "rating": 1,
+            "added_at": "2024-11-12T11:32:05.207693"
+          },
+          {
+            "game_id": 9858,
+            "rating": 8,
+            "added_at": "2025-10-26T11:32:05.207695"
+          },
+          {
+            "game_id": 8327,
+            "rating": 7,
+            "added_at": "2024-11-22T11:32:05.207696"
+          },
+          {
+            "game_id": 8239,
+            "rating": 10,
+            "added_at": "2026-07-31T11:32:05.207698"
+          },
+          {
+            "game_id": 2938,
+            "rating": 6,
+            "added_at": "2026-01-10T11:32:05.207700"
+          },
+          {
+            "game_id": 2032,
+            "added_at": "2024-08-19T11:32:05.207701"
+          },
+          {
+            "game_id": 109,
+            "added_at": "2024-07-17T11:32:05.207702",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 4035,
+            "rating": 10,
+            "added_at": "2026-07-20T11:32:05.207704"
+          },
+          {
+            "game_id": 3340,
+            "rating": 3,
+            "added_at": "2024-07-06T11:32:05.207706"
+          },
+          {
+            "game_id": 2457,
+            "rating": 6,
+            "added_at": "2025-11-12T11:32:05.207708",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 6332,
+            "rating": 4,
+            "added_at": "2024-10-21T11:32:05.207710"
+          },
+          {
+            "game_id": 3694,
+            "added_at": "2025-04-19T11:32:05.207711"
+          },
+          {
+            "game_id": 1793,
+            "rating": 1,
+            "added_at": "2026-02-08T11:32:05.207713",
+            "notes": "Found in a flea market"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 3491
+          },
+          {
+            "game_id": 6453,
+            "added_at": "2025-07-04T11:32:05.207720",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 5166,
+            "added_at": "2024-05-22T11:32:05.207721",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 6072,
+            "added_at": "2024-06-16T11:32:05.207723"
+          },
+          {
+            "game_id": 7017,
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 4365,
+            "added_at": "2026-08-13T11:32:05.207726",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 3799,
+            "added_at": "2024-07-30T11:32:05.207727"
+          },
+          {
+            "game_id": 3188,
+            "added_at": "2024-07-13T11:32:05.207729"
+          },
+          {
+            "game_id": 9538,
+            "added_at": "2024-06-14T11:32:05.207730"
+          },
+          {
+            "game_id": 5021,
+            "added_at": "2026-01-20T11:32:05.207731",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 2634,
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 8338,
+            "added_at": "2025-11-11T11:32:05.207733"
+          },
+          {
+            "game_id": 9269,
+            "added_at": "2025-09-24T11:32:05.207735",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 5720,
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 3991,
+            "added_at": "2025-05-04T11:32:05.207737",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 8672,
+            "added_at": "2025-03-20T11:32:05.207738"
+          },
+          {
+            "game_id": 4954,
+            "added_at": "2025-01-09T11:32:05.207739"
+          },
+          {
+            "game_id": 8192,
+            "notes": "Bought on sale"
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 9805,
+            "rating": 8,
+            "added_at": "2024-12-25T11:32:05.207744"
+          },
+          {
+            "game_id": 8478,
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 5475,
+            "added_at": "2025-12-19T11:32:05.207746"
+          },
+          {
+            "game_id": 2544,
+            "added_at": "2025-12-31T11:32:05.207748",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 9231,
+            "rating": 3,
+            "added_at": "2024-10-11T11:32:05.207749",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 5832,
+            "added_at": "2025-11-04T11:32:05.207751"
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 1531,
+            "added_at": "2025-03-20T11:32:05.207755"
+          },
+          {
+            "game_id": 9594,
+            "rating": 8,
+            "added_at": "2024-07-15T11:32:05.207757",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 5807,
+            "added_at": "2026-03-19T11:32:05.207759"
+          },
+          {
+            "game_id": 348,
+            "added_at": "2026-02-03T11:32:05.207760"
+          },
+          {
+            "game_id": 7101
+          },
+          {
+            "game_id": 1670,
+            "rating": 2,
+            "added_at": "2026-08-29T11:32:05.207762"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "username": "james.garcia604",
+      "display_name": "James Garcia",
+      "bio": "Looking for games for 2-4 players with playtime under an hour.",
+      "country": "Japan",
+      "joined_at": "2021-12-31T11:32:05.207778",
+      "last_login_at": "2026-09-24T11:32:05.207779",
+      "is_active": true,
+      "role": "user",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 8602,
+            "added_at": "2024-06-05T11:32:05.207798"
+          },
+          {
+            "game_id": 6731,
+            "added_at": "2025-04-20T11:32:05.207799",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 4566,
+            "added_at": "2025-11-02T11:32:05.207801",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 9456,
+            "added_at": "2025-03-06T11:32:05.207802"
+          },
+          {
+            "game_id": 2545,
+            "rating": 6,
+            "added_at": "2025-05-16T11:32:05.207804"
+          },
+          {
+            "game_id": 1331,
+            "rating": 3,
+            "added_at": "2025-06-26T11:32:05.207806"
+          },
+          {
+            "game_id": 2535,
+            "rating": 3,
+            "added_at": "2024-04-17T11:32:05.207807"
+          },
+          {
+            "game_id": 964,
+            "rating": 2,
+            "added_at": "2026-07-13T11:32:05.207809"
+          },
+          {
+            "game_id": 3627,
+            "added_at": "2026-06-05T11:32:05.207810"
+          },
+          {
+            "game_id": 2166,
+            "rating": 4,
+            "added_at": "2025-07-12T11:32:05.207812"
+          },
+          {
+            "game_id": 4002,
+            "rating": 8,
+            "added_at": "2025-10-16T11:32:05.207814"
+          },
+          {
+            "game_id": 9306,
+            "rating": 1,
+            "added_at": "2026-07-18T11:32:05.207816",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 1478,
+            "rating": 5,
+            "added_at": "2024-06-15T11:32:05.207817"
+          },
+          {
+            "game_id": 5377,
+            "rating": 1,
+            "added_at": "2025-11-09T11:32:05.207819"
+          },
+          {
+            "game_id": 2488,
+            "rating": 1,
+            "added_at": "2025-06-29T11:32:05.207821"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 1411,
+            "added_at": "2025-02-17T11:32:05.207828"
+          },
+          {
+            "game_id": 625,
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 7514,
+            "added_at": "2025-09-15T11:32:05.207830",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 2970,
+            "added_at": "2025-06-28T11:32:05.207831"
+          },
+          {
+            "game_id": 6307,
+            "added_at": "2025-09-01T11:32:05.207833"
+          },
+          {
+            "game_id": 6813,
+            "added_at": "2024-12-15T11:32:05.207834",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 8042,
+            "added_at": "2025-05-31T11:32:05.207836"
+          },
+          {
+            "game_id": 4664,
+            "added_at": "2025-10-09T11:32:05.207837",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 4474,
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 4453,
+            "added_at": "2024-05-12T11:32:05.207839",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 5888,
+            "added_at": "2025-04-10T11:32:05.207841",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 3728,
+            "added_at": "2025-06-22T11:32:05.207842"
+          },
+          {
+            "game_id": 7039,
+            "added_at": "2026-04-13T11:32:05.207843",
+            "notes": "Don't remember the rules"
+          },
+          {
+            "game_id": 8479,
+            "added_at": "2025-04-02T11:32:05.207845"
+          },
+          {
+            "game_id": 7786,
+            "added_at": "2025-12-05T11:32:05.207846"
+          },
+          {
+            "game_id": 4886,
+            "added_at": "2025-12-27T11:32:05.207847"
+          },
+          {
+            "game_id": 332
+          },
+          {
+            "game_id": 5806,
+            "added_at": "2025-06-02T11:32:05.207849"
+          },
+          {
+            "game_id": 371,
+            "added_at": "2026-05-06T11:32:05.207850"
+          },
+          {
+            "game_id": 6128,
+            "added_at": "2025-11-19T11:32:05.207851"
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 8354,
+            "added_at": "2026-08-31T11:32:05.207857",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 6775,
+            "added_at": "2026-04-12T11:32:05.207858",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 5877,
+            "added_at": "2024-09-22T11:32:05.207860"
+          },
+          {
+            "game_id": 6003,
+            "rating": 8,
+            "added_at": "2024-06-20T11:32:05.207862"
+          },
+          {
+            "game_id": 449,
+            "added_at": "2024-08-16T11:32:05.207863"
+          },
+          {
+            "game_id": 9401,
+            "added_at": "2025-12-26T11:32:05.207864"
+          },
+          {
+            "game_id": 2995,
+            "rating": 10
+          },
+          {
+            "game_id": 6912
+          },
+          {
+            "game_id": 9566,
+            "added_at": "2026-07-29T11:32:05.207867"
+          },
+          {
+            "game_id": 2375,
+            "added_at": "2026-05-31T11:32:05.207869"
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 1020,
+            "rating": 2,
+            "added_at": "2025-01-16T11:32:05.207873"
+          },
+          {
+            "game_id": 6420,
+            "rating": 3,
+            "added_at": "2025-12-17T11:32:05.207875",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 7124,
+            "rating": 5,
+            "added_at": "2025-06-17T11:32:05.207876",
+            "notes": "BGG exclusive edition"
+          },
+          {
+            "game_id": 5737
+          },
+          {
+            "game_id": 611,
+            "rating": 1,
+            "added_at": "2025-04-01T11:32:05.207879",
+            "notes": "Borrowed from a friend"
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "username": "john.hernandez355",
+      "email": "john.hernandez355@example.com",
+      "display_name": "John Hernandez",
+      "bio": "Especially enjoy games with immersive themes and great artwork.",
+      "country": "Czechia",
+      "joined_at": "2021-08-21T11:32:05.207895",
+      "last_login_at": "2026-09-15T11:32:05.207896",
+      "is_active": true,
+      "role": "user",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 5742,
+            "added_at": "2025-04-22T11:32:05.207912"
+          },
+          {
+            "game_id": 7684,
+            "rating": 9
+          },
+          {
+            "game_id": 6415,
+            "rating": 5,
+            "added_at": "2025-12-19T11:32:05.207915"
+          },
+          {
+            "game_id": 5644,
+            "rating": 4,
+            "added_at": "2025-05-01T11:32:05.207917"
+          },
+          {
+            "game_id": 3267,
+            "rating": 3,
+            "added_at": "2026-01-08T11:32:05.207918"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 7714,
+            "added_at": "2024-09-28T11:32:05.207926"
+          },
+          {
+            "game_id": 2753,
+            "added_at": "2025-09-28T11:32:05.207928"
+          },
+          {
+            "game_id": 2607,
+            "added_at": "2025-08-21T11:32:05.207929"
+          },
+          {
+            "game_id": 1112,
+            "added_at": "2024-05-01T11:32:05.207930",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 7976,
+            "added_at": "2024-06-29T11:32:05.207932"
+          },
+          {
+            "game_id": 7773,
+            "added_at": "2024-05-27T11:32:05.207933",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 3432,
+            "added_at": "2025-10-01T11:32:05.207935",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 9887,
+            "added_at": "2026-03-09T11:32:05.207936"
+          },
+          {
+            "game_id": 6200
+          },
+          {
+            "game_id": 6873,
+            "added_at": "2026-01-29T11:32:05.207938"
+          },
+          {
+            "game_id": 8346,
+            "added_at": "2026-09-07T11:32:05.207939"
+          },
+          {
+            "game_id": 9100,
+            "added_at": "2024-08-05T11:32:05.207940"
+          },
+          {
+            "game_id": 8484,
+            "added_at": "2026-09-09T11:32:05.207942"
+          },
+          {
+            "game_id": 6192
+          },
+          {
+            "game_id": 5716,
+            "added_at": "2025-04-25T11:32:05.207943"
+          },
+          {
+            "game_id": 1450
+          },
+          {
+            "game_id": 794,
+            "added_at": "2024-04-28T11:32:05.207945"
+          },
+          {
+            "game_id": 6322,
+            "added_at": "2026-07-23T11:32:05.207946"
+          },
+          {
+            "game_id": 8187,
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 6585,
+            "added_at": "2025-07-19T11:32:05.207948"
+          },
+          {
+            "game_id": 9742,
+            "added_at": "2025-06-30T11:32:05.207949",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 99,
+            "added_at": "2024-04-16T11:32:05.207950"
+          },
+          {
+            "game_id": 2074,
+            "added_at": "2026-07-19T11:32:05.207952"
+          },
+          {
+            "game_id": 5571,
+            "added_at": "2025-01-05T11:32:05.207953"
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 6544,
+            "rating": 9,
+            "added_at": "2026-03-16T11:32:05.207960"
+          },
+          {
+            "game_id": 1223,
+            "added_at": "2025-10-19T11:32:05.207962"
+          },
+          {
+            "game_id": 9529
+          },
+          {
+            "game_id": 3163,
+            "added_at": "2026-07-02T11:32:05.207963"
+          },
+          {
+            "game_id": 2846
+          },
+          {
+            "game_id": 8709,
+            "rating": 2,
+            "added_at": "2025-04-06T11:32:05.207965"
+          },
+          {
+            "game_id": 312,
+            "rating": 1,
+            "added_at": "2024-10-25T11:32:05.207967",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 2362,
+            "added_at": "2024-10-17T11:32:05.207968",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 8543,
+            "rating": 7,
+            "added_at": "2025-08-02T11:32:05.207970"
+          },
+          {
+            "game_id": 4336
+          },
+          {
+            "game_id": 4852,
+            "added_at": "2026-05-29T11:32:05.207972"
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 7409,
+            "rating": 3,
+            "added_at": "2026-08-07T11:32:05.207977"
+          },
+          {
+            "game_id": 3832,
+            "added_at": "2024-09-25T11:32:05.207979"
+          },
+          {
+            "game_id": 2890,
+            "rating": 5,
+            "added_at": "2026-03-21T11:32:05.207980",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 1784,
+            "rating": 6,
+            "added_at": "2026-02-04T11:32:05.207982",
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 1237,
+            "rating": 7,
+            "added_at": "2025-09-14T11:32:05.207984"
+          },
+          {
+            "game_id": 8822,
+            "added_at": "2026-03-27T11:32:05.207986",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 1983,
+            "rating": 4,
+            "added_at": "2025-09-26T11:32:05.207987"
+          },
+          {
+            "game_id": 8375,
+            "added_at": "2024-05-08T11:32:05.207989"
+          },
+          {
+            "game_id": 6902,
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 9363
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "username": "olivia.guest531",
+      "display_name": "Olivia Guest",
+      "bio": "Mostly play solo. Love legacy and campaign games.",
+      "country": "Netherlands",
+      "joined_at": "2026-07-26T11:32:05.208006",
+      "last_login_at": "2026-09-23T11:32:05.208008",
+      "is_active": false,
+      "role": "moderator",
+      "shelf": {
+        "owned": [
+          {
+            "game_id": 660,
+            "rating": 7,
+            "added_at": "2024-10-01T11:32:05.208024"
+          },
+          {
+            "game_id": 3082,
+            "rating": 2,
+            "added_at": "2025-04-25T11:32:05.208026"
+          },
+          {
+            "game_id": 9772,
+            "rating": 7,
+            "added_at": "2025-08-15T11:32:05.208027"
+          },
+          {
+            "game_id": 540,
+            "added_at": "2026-01-07T11:32:05.208029"
+          }
+        ],
+        "wishlist": [
+          {
+            "game_id": 5840,
+            "added_at": "2024-05-05T11:32:05.208037"
+          },
+          {
+            "game_id": 8667
+          },
+          {
+            "game_id": 1563,
+            "added_at": "2026-07-03T11:32:05.208039"
+          },
+          {
+            "game_id": 3893,
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 9056,
+            "added_at": "2026-04-06T11:32:05.208040"
+          },
+          {
+            "game_id": 6107,
+            "added_at": "2025-06-29T11:32:05.208042"
+          },
+          {
+            "game_id": 7973,
+            "added_at": "2026-06-27T11:32:05.208043"
+          },
+          {
+            "game_id": 4950,
+            "added_at": "2024-04-21T11:32:05.208044"
+          },
+          {
+            "game_id": 1582,
+            "added_at": "2025-09-26T11:32:05.208046",
+            "notes": "Found in a flea market"
+          },
+          {
+            "game_id": 5557,
+            "added_at": "2024-12-28T11:32:05.208047"
+          },
+          {
+            "game_id": 2536,
+            "added_at": "2026-02-20T11:32:05.208048",
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 2686,
+            "added_at": "2025-05-24T11:32:05.208050"
+          },
+          {
+            "game_id": 5645,
+            "added_at": "2024-12-09T11:32:05.208051",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 8659,
+            "added_at": "2025-11-03T11:32:05.208053"
+          },
+          {
+            "game_id": 9592,
+            "added_at": "2024-04-19T11:32:05.208054"
+          },
+          {
+            "game_id": 3353,
+            "added_at": "2024-09-24T11:32:05.208055"
+          },
+          {
+            "game_id": 8848
+          },
+          {
+            "game_id": 2926
+          },
+          {
+            "game_id": 6980,
+            "added_at": "2026-06-20T11:32:05.208057"
+          },
+          {
+            "game_id": 7956,
+            "added_at": "2026-04-11T11:32:05.208058",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 323
+          },
+          {
+            "game_id": 7841,
+            "notes": "To read before playing"
+          },
+          {
+            "game_id": 6227,
+            "added_at": "2025-01-15T11:32:05.208060"
+          },
+          {
+            "game_id": 7802,
+            "added_at": "2024-08-18T11:32:05.208062"
+          },
+          {
+            "game_id": 3023,
+            "added_at": "2025-10-10T11:32:05.208063"
+          }
+        ],
+        "borrowed": [
+          {
+            "game_id": 6528,
+            "added_at": "2025-08-11T11:32:05.208068"
+          },
+          {
+            "game_id": 3082,
+            "added_at": "2024-12-04T11:32:05.208070",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 9306,
+            "added_at": "2025-03-22T11:32:05.208071"
+          },
+          {
+            "game_id": 3718
+          },
+          {
+            "game_id": 3542,
+            "added_at": "2025-10-14T11:32:05.208073"
+          },
+          {
+            "game_id": 2870,
+            "added_at": "2025-07-09T11:32:05.208075"
+          },
+          {
+            "game_id": 9027
+          },
+          {
+            "game_id": 3283,
+            "added_at": "2026-04-25T11:32:05.208076",
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 3435,
+            "rating": 3,
+            "added_at": "2025-09-05T11:32:05.208078"
+          },
+          {
+            "game_id": 47,
+            "added_at": "2025-10-05T11:32:05.208080"
+          }
+        ],
+        "retired": [
+          {
+            "game_id": 2002
+          },
+          {
+            "game_id": 2896,
+            "added_at": "2024-05-18T11:32:05.208086"
+          },
+          {
+            "game_id": 843,
+            "rating": 4,
+            "added_at": "2024-10-05T11:32:05.208087"
+          },
+          {
+            "game_id": 8703,
+            "added_at": "2025-12-03T11:32:05.208089",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 7514,
+            "rating": 5,
+            "added_at": "2025-01-24T11:32:05.208091"
+          },
+          {
+            "game_id": 1176
+          },
+          {
+            "game_id": 5720,
+            "rating": 4
+          },
+          {
+            "game_id": 9606,
+            "added_at": "2024-09-20T11:32:05.208093",
+            "notes": "Borrowed from a friend"
+          },
+          {
+            "game_id": 8135,
+            "notes": "Birthday present"
+          },
+          {
+            "game_id": 4990,
+            "added_at": "2025-04-26T11:32:05.208095",
+            "notes": "Bought on sale"
+          },
+          {
+            "game_id": 4203
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "username": "william.hernandez113",
+      "email": "william.hernandez113@example.com",
+      "display_name": "William Hernandez",
+      "bio": "Looking for games for 2-4 players with playtime under an hour.",
+      "country": "Italy",
+      "joined_at": "2023-08-04T11:32:05.208111",
+      "last_login_at": "2026-09-18T11:32:05.208112",
+      "is_active": true,
+      "role": "user",
+      "shelf": null
+    },
+    {
+      "id": 10,
+      "username": "daniel.davis410",
+      "email": "daniel.davis410@example.com",
+      "display_name": "Daniel Davis",
+      "bio": "Looking for games for 2-4 players with playtime under an hour.",
+      "country": "Czechia",
+      "joined_at": "2024-12-04T11:32:05.208139",
+      "last_login_at": "2026-09-15T11:32:05.208141",
+      "is_active": true,
+      "role": "admin",
+      "shelf": null
+    }
+  ]
+}
