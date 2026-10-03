@@ -1,37 +1,37 @@
 package domain
 
 type Game struct {
-    ID              int64    `json:"id"`
-    Type            string   `json:"type"` // boardgame, boardgameexpansion
-    Name            string   `json:"name"`
-    Description     string   `json:"description"`
-    YearPublished   *int     `json:"yearpublished,omitempty"`
-    MinPlayers      *int     `json:"minplayers,omitempty"`
-    MaxPlayers      *int     `json:"maxplayers,omitempty"`
-    PlayingTime     *int     `json:"playingtime,omitempty"` // minutes
-    MinPlayTime     *int     `json:"minplaytime,omitempty"`
-    MaxPlayTime     *int     `json:"maxplaytime,omitempty"`
-    MinAge          *int     `json:"minage,omitempty"`
-    Mechanics       []string `json:"mechanics,omitempty"`
-    Categories      []string `json:"categories,omitempty"`
-    Expansions      []string `json:"expansions,omitempty"`
-    Stats           Stats    `json:"stats,omitempty"`
-    Subranks        []Subrank `json:"subranks,omitempty"`
+	ID            int64     `json:"id"`
+	Type          string    `json:"type"` // boardgame, boardgameexpansion
+	Name          string    `json:"name"`
+	Description   string    `json:"description"`
+	YearPublished int       `json:"yearpublished,omitempty"`
+	MinPlayers    int       `json:"minplayers,omitempty"`
+	MaxPlayers    int       `json:"maxplayers,omitempty"`
+	PlayingTime   int       `json:"playingtime,omitempty"` // minutes
+	MinPlayTime   int       `json:"minplaytime,omitempty"`
+	MaxPlayTime   int       `json:"maxplaytime,omitempty"`
+	MinAge        int       `json:"minage,omitempty"`
+	Mechanics     []string  `json:"mechanics,omitempty"`
+	Categories    []string  `json:"categories,omitempty"`
+	Expansions    []string  `json:"expansions,omitempty"`
+	Stats         Stats     `json:"stats,omitempty"`
+	Subranks      []Subrank `json:"subranks,omitempty"`
 }
 
 type Stats struct {
-    UsersRated     int64   `json:"usersrated,omitempty"`
-    Average        float64 `json:"average,omitempty"`
-    BayesAverage   float64 `json:"bayesaverage,omitempty"`
-    StdDev         float64 `json:"stddev,omitempty"`
-    Median         float64 `json:"median,omitempty"`
-    Owned          int64   `json:"owned,omitempty"`
+	UsersRated   int64   `json:"usersrated,omitempty"`
+	Average      float64 `json:"average,omitempty"`
+	BayesAverage float64 `json:"bayesaverage,omitempty"`
+	StdDev       float64 `json:"stddev,omitempty"`
+	Median       float64 `json:"median,omitempty"`
+	Owned        int64   `json:"owned,omitempty"`
 }
 
 // Subrank is a position in subcategory (fe. strategic, thematic, party)
 type Subrank struct {
-    Name  string `json:"name"`  // fe. "strategic", "thematic", "family"
-    Value int    `json:"value"` // position in ranking (0 = no rating)
+	Name  string `json:"name"`  // fe. "strategic", "thematic", "family"
+	Value int    `json:"value"` // position in ranking (0 = no rating)
 }
 
 type SortBy int32
@@ -93,19 +93,19 @@ type GetGamesRequest struct {
 	// boardgame, boardgameexpansion
 	Types []string
 	// game supports at least this many players
-	MinPlayers *int32
+	MinPlayers int32
 	// game supports at most this many players
-	MaxPlayers *int32
+	MaxPlayers int32
 	// game must fit within X minutes
-	PlayingTimeMax *int32
+	PlayingTimeMax int32
 	// minimum player age
-	MinAge *int32
+	MinAge int32
 	// AND — game must have all listed mechanics
 	Mechanics []string
 	// OR — game must have at least one
-	Categories []string
-	MinBayesAverage *float64
-	MinUsersRated   *float64 // patrz uwaga 1
+	Categories      []string
+	MinBayesAverage float64
+	MinUsersRated   float64 // patrz uwaga 1
 	// skip games that expand these IDs
 	ExcludeExpansions []int64
 	SortBy            SortBy
@@ -134,13 +134,13 @@ type AddGameRequest struct {
 	Name        string
 	Description string
 
-	YearPublished *int32
-	MinPlayers    *int32
-	MaxPlayers    *int32
-	PlayingTime   *int32
-	MinPlayTime   *int32
-	MaxPlayTime   *int32
-	MinAge        *int32
+	YearPublished int32
+	MinPlayers    int32
+	MaxPlayers    int32
+	PlayingTime   int32
+	MinPlayTime   int32
+	MaxPlayTime   int32
+	MinAge        int32
 
 	Mechanics  []string
 	Categories []string
@@ -163,17 +163,17 @@ type DeleteGameResponse struct {
 type UpdateGameRequest struct {
 	ID int64
 
-	Type        *string
-	Name        *string
-	Description *string
+	Type        string
+	Name        string
+	Description string
 
-	YearPublished *int32
-	MinPlayers    *int32
-	MaxPlayers    *int32
-	PlayingTime   *int32
-	MinPlayTime   *int32
-	MaxPlayTime   *int32
-	MinAge        *int32
+	YearPublished int32
+	MinPlayers    int32
+	MaxPlayers    int32
+	PlayingTime   int32
+	MinPlayTime   int32
+	MaxPlayTime   int32
+	MinAge        int32
 
 	Mechanics  []string
 	Categories []string

@@ -17,5 +17,22 @@ type domainService interface {
 
 type GrpcServer struct {
 	service domainService
-	pb.UnimplementedCatalogServer
+	pb.UnimplementedCatalogServiceServer
+}
+
+func NewGrpcServer(svc domainService) *GrpcServer {
+	return &GrpcServer{service: svc}
+}
+
+// walidacja
+// mapowanie
+// rzeczy
+// mapowanie
+// return
+
+func (s *GrpcServer) GetGames(ctx context.Context, req *pb.GetGamesRequest) (*pb.GetGamesResponse, error) {
+	// mapowanie
+	// rzeczy
+	// mapowanie
+	// return
 }
