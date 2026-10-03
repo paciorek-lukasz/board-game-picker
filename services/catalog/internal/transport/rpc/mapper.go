@@ -66,29 +66,14 @@ func mapSortOrder(so pb.SortOrder) domain.SortOrder {
 }
 
 func mapDomainGetGamesResponseToProto(resp *domain.GetGamesResponse) *pb.GetGamesResponse {
+	if resp == nil {
+		return nil
+	}
+
 	var pbGames []*pb.Game
 
 	for _, game := range resp.Games {
-		g := &pb.Game{
-			Id:            game.ID,
-			Type:          game.Type,
-			Name:          game.Name,
-			Description:   game.Description,
-			YearPublished: intToPointerInt32(game.YearPublished),
-			MinPlayers:    intToPointerInt32(game.MinPlayers),
-			MaxPlayers:    intToPointerInt32(game.MaxPlayers),
-			PlayingTime:   intToPointerInt32(game.PlayingTime),
-			MinPlayTime:   intToPointerInt32(game.MinPlayTime),
-			MaxPlayTime:   intToPointerInt32(game.MaxPlayTime),
-			MinAge:        intToPointerInt32(game.MinAge),
-			Mechanics:     game.Mechanics,
-			Categories:    game.Categories,
-			Expansions:    game.Expansions,
-			Stats:         domainStatsToProto(game.Stats),
-			Subranks:      domainSubranksToProto(game.Subranks),
-		}
-
-		pbGames = append(pbGames, g)
+		pbGames = append(pbGames, domainGameToProto(game))
 	}
 
 	return &pb.GetGamesResponse{
@@ -129,4 +114,134 @@ func domainSubranksToProto(s []domain.Subrank) []*pb.Subrank {
 	}
 
 	return pbSubranks
+}
+
+func mapProtoGetGameRequestToDomain(pbReq *pb.GetGameRequest) *domain.GetGameRequest {
+	if pbReq == nil {
+		return nil
+	}
+
+	return &domain.GetGameRequest{
+		ID: pbReq.GetId(),
+	}
+}
+
+func mapDomainGetGameResponseToProto(resp *domain.GetGameResponse) *pb.GetGameResponse {
+	if resp == nil {
+		return nil
+	}
+
+	return &pb.GetGameResponse{
+		Game: domainGameToProto(resp.Game),
+	}
+}
+
+func mapProtoAddGameRequestToDomain(pbReq *pb.AddGameRequest) *domain.AddGameRequest {
+	if pbReq == nil {
+		return nil
+	}
+
+	return &domain.AddGameRequest{
+		Type:          pbReq.GetType(),
+		Name:          pbReq.GetName(),
+		Description:   pbReq.GetDescription(),
+		YearPublished: pbReq.GetYearPublished(),
+		MinPlayers:    pbReq.GetMinPlayers(),
+		MaxPlayers:    pbReq.GetMaxPlayers(),
+		PlayingTime:   pbReq.GetPlayingTime(),
+		MinPlayTime:   pbReq.GetMinPlayTime(),
+		MaxPlayTime:   pbReq.GetMaxPlayTime(),
+		MinAge:        pbReq.GetMinAge(),
+		Mechanics:     pbReq.GetMechanics(),
+		Categories:    pbReq.GetCategories(),
+		Expansions:    pbReq.GetExpansions(),
+	}
+}
+
+func mapDomainAddGameResponseToProto(resp *domain.AddGameResponse) *pb.AddGameResponse {
+	if resp == nil {
+		return nil
+	}
+
+	return &pb.AddGameResponse{
+		Game: domainGameToProto(resp.Game),
+	}
+}
+
+func mapProtoDeleteGameRequestToDomain(pbReq *pb.DeleteGameRequest) *domain.DeleteGameRequest {
+	if pbReq == nil {
+		return nil
+	}
+
+	return &domain.DeleteGameRequest{
+		ID: pbReq.GetId(),
+	}
+}
+
+func mapDomainDeleteGameResponseToProto(resp *domain.DeleteGameResponse) *pb.DeleteGameResponse {
+	if resp == nil {
+		return nil
+	}
+
+	return &pb.DeleteGameResponse{
+		Deleted: resp.Deleted,
+	}
+}
+
+func mapProtoUpdateGameRequestToDomain(pbReq *pb.UpdateGameRequest) *domain.UpdateGameRequest {
+	if pbReq == nil {
+		return nil
+	}
+
+	return &domain.UpdateGameRequest{
+		ID:            pbReq.GetId(),
+		Type:          pbReq.Type,
+		Name:          pbReq.Name,
+		Description:   pbReq.Description,
+		YearPublished: pbReq.YearPublished,
+		MinPlayers:    pbReq.MinPlayers,
+		MaxPlayers:    pbReq.MaxPlayers,
+		PlayingTime:   pbReq.PlayingTime,
+		MinPlayTime:   pbReq.MinPlayTime,
+		MaxPlayTime:   pbReq.MaxPlayTime,
+		MinAge:        pbReq.MinAge,
+		Mechanics:     pbReq.GetMechanics(),
+		Categories:    pbReq.GetCategories(),
+		Expansions:    pbReq.GetExpansions(),
+	}
+}
+
+func mapDomainUpdateGameResponseToProto(resp *domain.UpdateGameResponse) *pb.UpdateGameResponse {
+	if resp == nil {
+		return nil
+	}
+
+	return &pb.UpdateGameResponse{
+		Game: domainGameToProto(resp.Game),
+	}
+}
+
+func domainGameToProto(game *domain.Game) *pb.Game {
+	if game == nil {
+		return nil
+	}
+
+	return &pb.Game{
+		Id:            game.ID,
+		Type:          game.Type,
+		Name:          game.Name,
+		Description:   game.Description,
+		YearPublished: intToPointerInt32(game.YearPublished),
+		MinPlayers:    intToPointerInt32(game.MinPlayers),
+		MaxPlayers:    intToPointerInt32(game.MaxPlayers),
+		PlayingTime:   intToPointerInt32(game.PlayingTime),
+		MinPlayTime:   intToPointerInt32(game.MinPlayTime),
+		MaxPlayTime:   intToPointerInt32(game.MaxPlayTime),
+		MinAge:        intToPointerInt32(game.MinAge),
+		Mechanics:     game.Mechanics,
+		Categories:    game.Categories,
+		Expansions:    game.Expansions,
+		Stats:         domainStatsToProto(game.Stats),
+		Subranks:      domainSubranksToProto(game.Subranks),
+	}
 }

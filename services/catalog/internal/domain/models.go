@@ -163,17 +163,17 @@ type DeleteGameResponse struct {
 type UpdateGameRequest struct {
 	ID int64
 
-	Type        string
-	Name        string
-	Description string
+	Type        *string
+	Name        *string
+	Description *string
 
-	YearPublished int32
-	MinPlayers    int32
-	MaxPlayers    int32
-	PlayingTime   int32
-	MinPlayTime   int32
-	MaxPlayTime   int32
-	MinAge        int32
+	YearPublished *int32
+	MinPlayers    *int32
+	MaxPlayers    *int32
+	PlayingTime   *int32
+	MinPlayTime   *int32
+	MaxPlayTime   *int32
+	MinAge        *int32
 
 	Mechanics  []string
 	Categories []string
