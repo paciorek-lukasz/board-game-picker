@@ -116,16 +116,6 @@ func domainSubranksToProto(s []domain.Subrank) []*pb.Subrank {
 	return pbSubranks
 }
 
-func mapProtoGetGameRequestToDomain(pbReq *pb.GetGameRequest) *domain.GetGameRequest {
-	if pbReq == nil {
-		return nil
-	}
-
-	return &domain.GetGameRequest{
-		ID: pbReq.GetId(),
-	}
-}
-
 func mapDomainGetGameResponseToProto(resp *domain.GetGameResponse) *pb.GetGameResponse {
 	if resp == nil {
 		return nil
@@ -165,16 +155,6 @@ func mapDomainAddGameResponseToProto(resp *domain.AddGameResponse) *pb.AddGameRe
 
 	return &pb.AddGameResponse{
 		Game: domainGameToProto(resp.Game),
-	}
-}
-
-func mapProtoDeleteGameRequestToDomain(pbReq *pb.DeleteGameRequest) *domain.DeleteGameRequest {
-	if pbReq == nil {
-		return nil
-	}
-
-	return &domain.DeleteGameRequest{
-		ID: pbReq.GetId(),
 	}
 }
 

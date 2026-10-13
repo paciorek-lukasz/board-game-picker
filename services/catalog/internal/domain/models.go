@@ -121,9 +121,9 @@ type GetGamesResponse struct {
 	Games []*Game
 }
 
-type GetGameRequest struct {
-	ID int64
-}
+type GameID int64
+
+func (id GameID) Valid() bool { return id > 0 }
 
 type GetGameResponse struct {
 	Game *Game
@@ -150,10 +150,6 @@ type AddGameRequest struct {
 type AddGameResponse struct {
 	// game with the assigned id
 	Game *Game
-}
-
-type DeleteGameRequest struct {
-	ID int64
 }
 
 type DeleteGameResponse struct {

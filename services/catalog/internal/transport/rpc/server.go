@@ -10,20 +10,35 @@ import (
 )
 
 type domainService interface {
+	GetGame(ctx context.Context, id domain.GameID) (*domain.GetGameResponse, error)
 	GetGames(ctx context.Context, req *domain.GetGamesRequest) (*domain.GetGamesResponse, error)
-	GetGame(ctx context.Context, req *domain.GetGameRequest) (*domain.GetGameResponse, error)
 	AddGame(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error)
 	UpdateGame(ctx context.Context, req *domain.UpdateGameRequest) (*domain.UpdateGameResponse, error)
-	DeleteGame(ctx context.Context, req *domain.DeleteGameRequest) (*domain.DeleteGameResponse, error)
+	DeleteGame(ctx context.Context, id domain.GameID) (*domain.DeleteGameResponse, error)
 }
 
 type GrpcServer struct {
 	domainService domainService
+
 	pb.UnimplementedCatalogServiceServer
 }
 
 func NewGrpcServer(domainService domainService) *GrpcServer {
 	return &GrpcServer{domainService: domainService}
+}
+
+func (s *GrpcServer) GetGame(ctx context.Context, req *pb.GetGameRequest) (*pb.GetGameResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+
+	resp, err := s.domainService.GetGame(ctx, domain.GameID(req.GetId()))
+	if err != nil {
+		return nil, fmt.Errorf("failed to get game: %w", err)
+	}
+
+	mappedResponse := mapDomainGetGameResponseToProto(resp)
+
+	return mappedResponse, nil
 }
 
 func (s *GrpcServer) GetGames(ctx context.Context, req *pb.GetGamesRequest) (*pb.GetGamesResponse, error) {
@@ -38,22 +53,6 @@ func (s *GrpcServer) GetGames(ctx context.Context, req *pb.GetGamesRequest) (*pb
 	}
 
 	mappedResponse := mapDomainGetGamesResponseToProto(resp)
-
-	return mappedResponse, nil
-}
-
-func (s *GrpcServer) GetGame(ctx context.Context, req *pb.GetGameRequest) (*pb.GetGameResponse, error) {
-	domainReq := mapProtoGetGameRequestToDomain(req)
-
-	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
-	defer cancel()
-
-	resp, err := s.domainService.GetGame(ctx, domainReq)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get game: %w", err)
-	}
-
-	mappedResponse := mapDomainGetGameResponseToProto(resp)
 
 	return mappedResponse, nil
 }
@@ -91,12 +90,10 @@ func (s *GrpcServer) UpdateGame(ctx context.Context, req *pb.UpdateGameRequest) 
 }
 
 func (s *GrpcServer) DeleteGame(ctx context.Context, req *pb.DeleteGameRequest) (*pb.DeleteGameResponse, error) {
-	domainReq := mapProtoDeleteGameRequestToDomain(req)
-
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 
-	resp, err := s.domainService.DeleteGame(ctx, domainReq)
+	resp, err := s.domainService.DeleteGame(ctx, domain.GameID(req.GetId()))
 	if err != nil {
 		return nil, fmt.Errorf("failed to delete game: %w", err)
 	}
