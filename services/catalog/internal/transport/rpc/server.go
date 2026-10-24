@@ -2,7 +2,6 @@ package rpc
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	pb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
@@ -33,7 +32,7 @@ func (s *GrpcServer) GetGame(ctx context.Context, req *pb.GetGameRequest) (*pb.G
 
 	resp, err := s.domainService.GetGame(ctx, domain.GameID(req.GetId()))
 	if err != nil {
-		return nil, fmt.Errorf("failed to get game: %w", err)
+		return nil, err
 	}
 
 	mappedResponse := mapDomainGetGameResponseToProto(resp)
@@ -49,7 +48,7 @@ func (s *GrpcServer) GetGames(ctx context.Context, req *pb.GetGamesRequest) (*pb
 
 	resp, err := s.domainService.GetGames(ctx, domainReq)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get games: %w", err)
+		return nil, err
 	}
 
 	mappedResponse := mapDomainGetGamesResponseToProto(resp)
@@ -65,7 +64,7 @@ func (s *GrpcServer) AddGame(ctx context.Context, req *pb.AddGameRequest) (*pb.A
 
 	resp, err := s.domainService.AddGame(ctx, domainReq)
 	if err != nil {
-		return nil, fmt.Errorf("failed to add game: %w", err)
+		return nil, err
 	}
 
 	mappedResponse := mapDomainAddGameResponseToProto(resp)
@@ -81,7 +80,7 @@ func (s *GrpcServer) UpdateGame(ctx context.Context, req *pb.UpdateGameRequest) 
 
 	resp, err := s.domainService.UpdateGame(ctx, domainReq)
 	if err != nil {
-		return nil, fmt.Errorf("failed to update game: %w", err)
+		return nil, err
 	}
 
 	mappedResponse := mapDomainUpdateGameResponseToProto(resp)
@@ -95,7 +94,7 @@ func (s *GrpcServer) DeleteGame(ctx context.Context, req *pb.DeleteGameRequest) 
 
 	resp, err := s.domainService.DeleteGame(ctx, domain.GameID(req.GetId()))
 	if err != nil {
-		return nil, fmt.Errorf("failed to delete game: %w", err)
+		return nil, err
 	}
 
 	mappedResponse := mapDomainDeleteGameResponseToProto(resp)

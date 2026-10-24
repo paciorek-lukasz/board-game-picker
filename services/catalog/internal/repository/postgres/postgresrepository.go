@@ -5,23 +5,33 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
+	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
 
-type PostgresRepository struct{}
-
-func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
-	return &PostgresRepository{}
+type postgresRepository struct {
+	pool *pgxpool.Pool
 }
 
-func (r *PostgresRepository) GetGame(ctx context.Context, id int64) (*domain.Game, error) {}
-
-func (r *PostgresRepository) GetGames(ctx context.Context, req *domain.GetGamesRequest) ([]*domain.Game, error) {
+func NewPostgresRepository(pool *pgxpool.Pool) *postgresRepository {
+	return &postgresRepository{
+		pool: pool,
+	}
 }
 
-func (r *PostgresRepository) AddGame(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error) {
+var _ repository.Repository = (*postgresRepository)(nil)
+
+func (r *postgresRepository) GetGames(ctx context.Context, filters *repository.GameFilters) ([]*domain.Game, error) {
+	return nil, nil
 }
 
-func (r *PostgresRepository) UpdateGame(ctx context.Context, req *domain.Game) (*domain.Game, error) {
+func (r *postgresRepository) AddGame(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error) {
+	return nil, nil
 }
 
-func (r *PostgresRepository) DeleteGame(ctx context.Context, id int64) error {}
+func (r *postgresRepository) UpdateGame(ctx context.Context, req *domain.Game) (*domain.Game, error) {
+	return nil, nil
+}
+
+func (r *postgresRepository) DeleteGame(ctx context.Context, id domain.GameID) error {
+	return nil
+}

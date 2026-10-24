@@ -11,6 +11,6 @@ type Service struct {
 	postgresRepository repository.Repository
 }
 
-func NewService(postgresRepository *pgxpool.Pool) *Service {
+func NewServiceWithPostgresDb(postgresRepository *pgxpool.Pool) *Service {
 	return &Service{postgresRepository: postgres.NewPostgresRepository(postgresRepository)}
 }
