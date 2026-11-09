@@ -72,10 +72,6 @@ func (r gameRow) toDomain() *domain.Game {
 	}
 }
 
-func (r *postgresRepository) UpdateGame(ctx context.Context, req *domain.Game) (*domain.Game, error) {
-	return nil, nil
-}
-
 func (r *postgresRepository) DeleteGame(ctx context.Context, id domain.GameID) error {
 	return nil
 }
