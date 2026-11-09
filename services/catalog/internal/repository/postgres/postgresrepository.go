@@ -1,8 +1,6 @@
 package postgres
 
 import (
-	"context"
-
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
@@ -70,8 +68,4 @@ func (r gameRow) toDomain() *domain.Game {
 		},
 		Subranks: r.Subranks,
 	}
-}
-
-func (r *postgresRepository) DeleteGame(ctx context.Context, id domain.GameID) error {
-	return nil
 }
