@@ -3,7 +3,6 @@ package games
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -18,7 +17,7 @@ var (
 
 func (s *Service) GetGame(ctx context.Context, id domain.GameID) (*domain.GetGameResponse, error) {
 	if !id.Valid() {
-		return nil, fmt.Errorf("%w: %d", ErrInvalidID, id)
+		return nil, status.Errorf(codes.InvalidArgument, "%v: %d", ErrInvalidID, id)
 	}
 
 	game, err := s.postgresRepository.GetGame(ctx, id)
@@ -64,8 +63,8 @@ func prepareGameFilters(req *domain.GetGamesRequest) *repository.GameFilters {
 		MinBayesAverage:   req.MinBayesAverage,
 		MinUsersRated:     req.MinUsersRated,
 		ExcludeExpansions: req.ExcludeExpansions,
-		SortBy:            int32(req.SortBy),
-		SortOrder:         int32(req.SortOrder),
+		SortBy:            req.SortBy,
+		SortOrder:         req.SortOrder,
 		Limit:             req.Limit,
 		Offset:            req.Offset,
 	}

@@ -1,5 +1,7 @@
 package repository
 
+import "github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
+
 type GameFilters struct {
 	NameContains      string
 	Types             []string
@@ -12,8 +14,8 @@ type GameFilters struct {
 	MinBayesAverage   float64
 	MinUsersRated     float64
 	ExcludeExpansions []int64
-	SortBy            int32
-	SortOrder         int32
+	SortBy            domain.SortBy
+	SortOrder         domain.SortOrder
 	Limit             int32
 	Offset            int32
 }

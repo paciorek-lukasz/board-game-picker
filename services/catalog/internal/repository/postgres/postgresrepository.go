@@ -20,10 +20,6 @@ func NewPostgresRepository(pool *pgxpool.Pool) *postgresRepository {
 
 var _ repository.Repository = (*postgresRepository)(nil)
 
-func (r *postgresRepository) GetGames(ctx context.Context, filters *repository.GameFilters) ([]*domain.Game, error) {
-	return nil, nil
-}
-
 func (r *postgresRepository) AddGame(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error) {
 	return nil, nil
 }
