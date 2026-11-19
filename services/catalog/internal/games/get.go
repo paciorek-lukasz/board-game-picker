@@ -22,11 +22,7 @@ func (s *Service) GetGame(ctx context.Context, id domain.GameID) (*domain.GetGam
 
 	game, err := s.postgresRepository.GetGame(ctx, id)
 	if err != nil {
-		if errors.Is(err, repository.ErrNotFound) {
-			return nil, status.Errorf(codes.NotFound, "game not found: %v", err)
-		}
-
-		return nil, status.Errorf(codes.Internal, "failed to get game from storage: %v", err)
+		return nil, storageError(err, "failed to get game from storage")
 	}
 
 	return &domain.GetGameResponse{
@@ -37,11 +33,7 @@ func (s *Service) GetGame(ctx context.Context, id domain.GameID) (*domain.GetGam
 func (s *Service) GetGames(ctx context.Context, req *domain.GetGamesRequest) (*domain.GetGamesResponse, error) {
 	resp, err := s.postgresRepository.GetGames(ctx, prepareGameFilters(req))
 	if err != nil {
-		if errors.Is(err, repository.ErrNotFound) {
-			return nil, status.Errorf(codes.NotFound, "games not found: %v", err)
-		}
-
-		return nil, status.Errorf(codes.Internal, "failed to get games from storage: %v", err)
+		return nil, storageError(err, "failed to get games from storage")
 	}
 
 	return &domain.GetGamesResponse{

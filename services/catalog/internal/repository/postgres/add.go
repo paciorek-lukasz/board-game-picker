@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
+	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
 
 const insertGameQuery = `
@@ -89,7 +90,7 @@ func orEmptyStrings(s []string) []string {
 func wrapInsertGameError(err error, name string) error {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return fmt.Errorf("insert game %q: name already exists: %w", name, err)
+		return fmt.Errorf("insert game %q: name %w: %w", name, repository.ErrAlreadyExists, err)
 	}
 
 	return fmt.Errorf("insert game %q: %w", name, err)

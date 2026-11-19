@@ -211,3 +211,21 @@ func Test_applyGameUpdate_KeepsStatsAndSubranks(t *testing.T) {
 		t.Errorf("stats/subranks changed: %+v %+v", g.Stats, g.Subranks)
 	}
 }
+
+func TestService_UpdateGame_DuplicateName(t *testing.T) {
+	repo := &fakeRepository{
+		getGameFn: func(context.Context, domain.GameID) (*domain.Game, error) { return storedGame(), nil },
+		updateGameFn: func(context.Context, *domain.Game) (*domain.Game, error) {
+			return nil, fmt.Errorf("update game 9: %w", repository.ErrAlreadyExists)
+		},
+	}
+
+	resp, err := newTestService(repo).UpdateGame(context.Background(), &domain.UpdateGameRequest{ID: 9, Name: ptr("Dune")})
+
+	if got := codeOf(err); got != codes.AlreadyExists {
+		t.Fatalf("code = %v, want %v (err=%v)", got, codes.AlreadyExists, err)
+	}
+	if resp != nil {
+		t.Errorf("resp = %+v, want nil on error", resp)
+	}
+}

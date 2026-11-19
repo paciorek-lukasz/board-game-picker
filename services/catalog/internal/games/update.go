@@ -2,14 +2,12 @@ package games
 
 import (
 	"context"
-	"errors"
 	"strings"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
-	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
 
 // UpdateGame applies a partial update: only fields set in the request
@@ -30,22 +28,14 @@ func (s *Service) UpdateGame(ctx context.Context, req *domain.UpdateGameRequest)
 
 	game, err := s.postgresRepository.GetGame(ctx, id)
 	if err != nil {
-		if errors.Is(err, repository.ErrNotFound) {
-			return nil, status.Errorf(codes.NotFound, "game not found: %v", err)
-		}
-
-		return nil, status.Errorf(codes.Internal, "failed to get game from storage: %v", err)
+		return nil, storageError(err, "failed to get game from storage")
 	}
 
 	applyGameUpdate(game, req)
 
 	updated, err := s.postgresRepository.UpdateGame(ctx, game)
 	if err != nil {
-		if errors.Is(err, repository.ErrNotFound) {
-			return nil, status.Errorf(codes.NotFound, "game not found: %v", err)
-		}
-
-		return nil, status.Errorf(codes.Internal, "failed to update game in storage: %v", err)
+		return nil, storageError(err, "failed to update game in storage")
 	}
 
 	return &domain.UpdateGameResponse{Game: updated}, nil

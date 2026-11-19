@@ -27,7 +27,7 @@ func (s *Service) AddGame(ctx context.Context, req *domain.AddGameRequest) (*dom
 
 	game, err := s.postgresRepository.AddGame(ctx, req)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to add game to storage: %v", err)
+		return nil, storageError(err, "failed to add game to storage")
 	}
 
 	return game, nil

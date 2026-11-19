@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"errors"
+	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 	"strings"
 	"testing"
 
@@ -87,6 +88,10 @@ func TestWrapInsertGameError(t *testing.T) {
 		err := wrapInsertGameError(base, "Catan")
 		if !strings.Contains(err.Error(), "name already exists") {
 			t.Fatalf("error = %q, want duplicate-name hint", err)
+		}
+
+		if !errors.Is(err, repository.ErrAlreadyExists) {
+			t.Fatalf("error = %v, want it to match repository.ErrAlreadyExists", err)
 		}
 
 		var pgErr *pgconn.PgError

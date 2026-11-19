@@ -3,11 +3,13 @@ package games
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	"google.golang.org/grpc/codes"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
+	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
 
 func TestService_AddGame(t *testing.T) {
@@ -59,5 +61,22 @@ func TestService_AddGame(t *testing.T) {
 				t.Errorf("repository received %+v, want the original request", repo.gotAdd)
 			}
 		})
+	}
+}
+
+func TestService_AddGame_DuplicateName(t *testing.T) {
+	repo := &fakeRepository{
+		addGameFn: func(context.Context, *domain.AddGameRequest) (*domain.AddGameResponse, error) {
+			return nil, fmt.Errorf("insert game %q: %w", "Catan", repository.ErrAlreadyExists)
+		},
+	}
+
+	resp, err := newTestService(repo).AddGame(context.Background(), &domain.AddGameRequest{Name: "Catan"})
+
+	if got := codeOf(err); got != codes.AlreadyExists {
+		t.Fatalf("code = %v, want %v (err=%v)", got, codes.AlreadyExists, err)
+	}
+	if resp != nil {
+		t.Errorf("resp = %+v, want nil on error", resp)
 	}
 }
