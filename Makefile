@@ -1,5 +1,3 @@
-MODULE := $(shell go list -m)
-
 PROTO_DIR := proto
 OUT_DIR := .
 
