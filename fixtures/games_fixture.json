@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "total": 10000,
-    "source": "mock from CSV + random generation + translated to English + rounded times + fixed descriptions + 40% no expansions",
+    "total": 9928,
+    "source": "mock from CSV + random generation + translated to English + rounded times + fixed descriptions + 40% no expansions + deduplicated by name (first occurrence kept)",
     "csv_file": "/Users/lukaszpaciorek/tmp/boardgames_ranks.csv"
   },
   "games": [
@@ -14803,46 +14803,6 @@
       ]
     },
     {
-      "id": 372,
-      "type": "boardgame",
-      "name": "Love Letter",
-      "description": "Love Letter is a push your luck, point is a point movement, trick-taking board game from 2012. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 90-110 minutes.",
-      "yearpublished": 2012,
-      "minplayers": 1,
-      "maxplayers": 6,
-      "playingtime": 90,
-      "minplaytime": 90,
-      "maxplaytime": 110,
-      "minage": 10,
-      "mechanics": [
-        "Push Your Luck",
-        "Point to Point Movement",
-        "Trick-Taking",
-        "Campaign / Battle Card Driven",
-        "Dice Rolling"
-      ],
-      "categories": [
-        "Science Fiction",
-        "Adventure",
-        "Medieval"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 72410,
-        "average": 7.2259,
-        "bayesaverage": 7.1216,
-        "stddev": 0.77317,
-        "median": 6.90879,
-        "owned": 156472
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 100
-        }
-      ]
-    },
-    {
       "id": 373,
       "type": "boardgame",
       "name": "The King Is Dead: Second Edition",
@@ -23638,51 +23598,6 @@
       ]
     },
     {
-      "id": 593,
-      "type": "boardgame",
-      "name": "Dune",
-      "description": "Dune is a push your luck, worker placement, cooperative board game from 1979. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 115-140 minutes.",
-      "yearpublished": 1979,
-      "minplayers": 3,
-      "maxplayers": 5,
-      "playingtime": 120,
-      "minplaytime": 115,
-      "maxplaytime": 140,
-      "minage": 14,
-      "mechanics": [
-        "Push Your Luck",
-        "Worker Placement",
-        "Cooperative",
-        "Dice Rolling",
-        "Trick-Taking"
-      ],
-      "categories": [
-        "Family",
-        "Economic"
-      ],
-      "expansions": [
-        "Cities & Knights"
-      ],
-      "stats": {
-        "usersrated": 6032,
-        "average": 7.58185,
-        "bayesaverage": 6.93096,
-        "stddev": 1.34187,
-        "median": 8.28291,
-        "owned": 8019
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 374
-        },
-        {
-          "name": "thematic_rank",
-          "value": 122
-        }
-      ]
-    },
-    {
       "id": 594,
       "type": "boardgame",
       "name": "Claustrophobia",
@@ -23835,50 +23750,6 @@
         {
           "name": "strategygames_rank",
           "value": 353
-        }
-      ]
-    },
-    {
-      "id": 598,
-      "type": "boardgame",
-      "name": "Citadels",
-      "description": "Citadels is a variable player powers, worker placement, modular board board game from 2000. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 160-175 minutes.",
-      "yearpublished": 2000,
-      "minplayers": 1,
-      "maxplayers": 8,
-      "playingtime": 160,
-      "minplaytime": 160,
-      "maxplaytime": 175,
-      "minage": 12,
-      "mechanics": [
-        "Variable Player Powers",
-        "Worker Placement",
-        "Modular Board",
-        "Auction/Bidding"
-      ],
-      "categories": [
-        "Memory",
-        "Deduction"
-      ],
-      "expansions": [
-        "New Heroes"
-      ],
-      "stats": {
-        "usersrated": 57500,
-        "average": 7.05307,
-        "bayesaverage": 6.92874,
-        "stddev": 2.10229,
-        "median": 8.37752,
-        "owned": 74765
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 177
-        },
-        {
-          "name": "strategygames_rank",
-          "value": 492
         }
       ]
     },
@@ -53986,51 +53857,6 @@
       ]
     },
     {
-      "id": 1349,
-      "type": "boardgame",
-      "name": "Container",
-      "description": "Container is a trick-taking, tile placement, point is a point movement board game from 2026. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 110-135 minutes.",
-      "yearpublished": 2026,
-      "minplayers": 1,
-      "maxplayers": 5,
-      "playingtime": 120,
-      "minplaytime": 110,
-      "maxplaytime": 135,
-      "minage": 12,
-      "mechanics": [
-        "Trick-Taking",
-        "Tile Placement",
-        "Point to Point Movement",
-        "Hand Management",
-        "Grid Movement"
-      ],
-      "categories": [
-        "Adventure",
-        "Modern Age",
-        "Wargame"
-      ],
-      "expansions": [
-        "Traders & Barbarians",
-        "Expansion Pack 2",
-        "Expansion Pack 1",
-        "Cities & Knights"
-      ],
-      "stats": {
-        "usersrated": 1779,
-        "average": 7.89465,
-        "bayesaverage": 6.49915,
-        "stddev": 2.02052,
-        "median": 6.09307,
-        "owned": 2735
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 686
-        }
-      ]
-    },
-    {
       "id": 1350,
       "type": "boardgame",
       "name": "Encyclopedia",
@@ -67633,48 +67459,6 @@
       ]
     },
     {
-      "id": 1691,
-      "type": "boardgame",
-      "name": "Arkham Horror: The Card Game",
-      "description": "Arkham Horror: The Card Game is a hand management, set collection, grid movement board game from 2026. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 155-185 minutes.",
-      "yearpublished": 2026,
-      "minplayers": 3,
-      "maxplayers": 6,
-      "playingtime": 165,
-      "minplaytime": 155,
-      "maxplaytime": 185,
-      "minage": 14,
-      "mechanics": [
-        "Hand Management",
-        "Set Collection",
-        "Grid Movement",
-        "Dice Rolling",
-        "Auction/Bidding"
-      ],
-      "categories": [
-        "Bluffing"
-      ],
-      "expansions": [
-        "New Heroes",
-        "Anniversary Edition",
-        "Seafarers"
-      ],
-      "stats": {
-        "usersrated": 1028,
-        "average": 8.70778,
-        "bayesaverage": 6.36687,
-        "stddev": 1.59727,
-        "median": 7.02497,
-        "owned": 1853
-      },
-      "subranks": [
-        {
-          "name": "cgs_rank",
-          "value": 7
-        }
-      ]
-    },
-    {
       "id": 1692,
       "type": "boardgame",
       "name": "Welcome to the Dungeon",
@@ -70612,52 +70396,6 @@
         {
           "name": "strategygames_rank",
           "value": 984
-        }
-      ]
-    },
-    {
-      "id": 1766,
-      "type": "boardgame",
-      "name": "Cosmic Encounter",
-      "description": "Cosmic Encounter is a area control, set collection board game from 1977. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 145-185 minutes.",
-      "yearpublished": 1977,
-      "minplayers": 2,
-      "maxplayers": 4,
-      "playingtime": 155,
-      "minplaytime": 145,
-      "maxplaytime": 185,
-      "minage": 12,
-      "mechanics": [
-        "Area Control",
-        "Set Collection"
-      ],
-      "categories": [
-        "Economic",
-        "Science Fiction",
-        "Medieval"
-      ],
-      "expansions": [
-        "New Heroes",
-        "Legacy Edition",
-        "Explorers & Pirates",
-        "Seafarers"
-      ],
-      "stats": {
-        "usersrated": 4006,
-        "average": 6.912,
-        "bayesaverage": 6.33877,
-        "stddev": 2.47245,
-        "median": 7.8899,
-        "owned": 5608
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1051
-        },
-        {
-          "name": "thematic_rank",
-          "value": 424
         }
       ]
     },
@@ -83034,47 +82772,6 @@
       ]
     },
     {
-      "id": 2077,
-      "type": "boardgame",
-      "name": "Axis & Allies",
-      "description": "Axis & Allies is a pattern building, dice rolling, variable player powers board game from 2004. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 45-55 minutes.",
-      "yearpublished": 2004,
-      "minplayers": 3,
-      "maxplayers": 5,
-      "playingtime": 45,
-      "minplaytime": 45,
-      "maxplaytime": 55,
-      "minage": 8,
-      "mechanics": [
-        "Pattern Building",
-        "Dice Rolling",
-        "Variable Player Powers",
-        "Push Your Luck",
-        "Area Control"
-      ],
-      "categories": [
-        "Wargame",
-        "Memory"
-      ],
-      "expansions": [
-        "New Scenarios"
-      ],
-      "stats": {
-        "usersrated": 6177,
-        "average": 6.68847,
-        "bayesaverage": 6.24423,
-        "stddev": 0.58509,
-        "median": 7.98019,
-        "owned": 12572
-      },
-      "subranks": [
-        {
-          "name": "wargames_rank",
-          "value": 578
-        }
-      ]
-    },
-    {
       "id": 2078,
       "type": "boardgame",
       "name": "Sorcerer City",
@@ -95069,43 +94766,6 @@
       ]
     },
     {
-      "id": 2381,
-      "type": "boardgame",
-      "name": "Project: ELITE",
-      "description": "Project: ELITE is a variable player powers, worker placement board game from 2016. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 110-125 minutes.",
-      "yearpublished": 2016,
-      "minplayers": 2,
-      "maxplayers": 2,
-      "playingtime": 125,
-      "minplaytime": 110,
-      "maxplaytime": 125,
-      "minage": 16,
-      "mechanics": [
-        "Variable Player Powers",
-        "Worker Placement"
-      ],
-      "categories": [
-        "Adventure"
-      ],
-      "expansions": [
-        "Cities & Knights"
-      ],
-      "stats": {
-        "usersrated": 1211,
-        "average": 7.54027,
-        "bayesaverage": 6.16734,
-        "stddev": 1.21715,
-        "median": 6.05751,
-        "owned": 2084
-      },
-      "subranks": [
-        {
-          "name": "thematic_rank",
-          "value": 400
-        }
-      ]
-    },
-    {
       "id": 2382,
       "type": "boardgame",
       "name": "Dodos Riding Dinos",
@@ -95508,46 +95168,6 @@
         {
           "name": "strategygames_rank",
           "value": 1175
-        }
-      ]
-    },
-    {
-      "id": 2392,
-      "type": "boardgame",
-      "name": "Mycelia",
-      "description": "Mycelia is a auction/bidding, variable player powers, push your luck board game from 2024. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 130-155 minutes.",
-      "yearpublished": 2024,
-      "minplayers": 3,
-      "maxplayers": 8,
-      "playingtime": 140,
-      "minplaytime": 130,
-      "maxplaytime": 155,
-      "minage": 12,
-      "mechanics": [
-        "Auction/Bidding",
-        "Variable Player Powers",
-        "Push Your Luck",
-        "Grid Movement",
-        "Set Collection"
-      ],
-      "categories": [
-        "Thematic"
-      ],
-      "expansions": [
-        "Traders & Barbarians"
-      ],
-      "stats": {
-        "usersrated": 1659,
-        "average": 7.33725,
-        "bayesaverage": 6.16509,
-        "stddev": 0.93793,
-        "median": 8.46024,
-        "owned": 3843
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1265
         }
       ]
     },
@@ -123580,46 +123200,6 @@
       "subranks": []
     },
     {
-      "id": 3099,
-      "type": "boardgame",
-      "name": "Cosmic Encounter",
-      "description": "Cosmic Encounter is a deck building, tile placement, cooperative board game from 1991. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 145-160 minutes.",
-      "yearpublished": 1991,
-      "minplayers": 1,
-      "maxplayers": 7,
-      "playingtime": 155,
-      "minplaytime": 145,
-      "maxplaytime": 160,
-      "minage": 12,
-      "mechanics": [
-        "Deck Building",
-        "Tile Placement",
-        "Cooperative"
-      ],
-      "categories": [
-        "Modern Age"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1102,
-        "average": 7.20336,
-        "bayesaverage": 6.02073,
-        "stddev": 1.21195,
-        "median": 8.9744,
-        "owned": 2451
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1451
-        },
-        {
-          "name": "thematic_rank",
-          "value": 578
-        }
-      ]
-    },
-    {
       "id": 3100,
       "type": "boardgame",
       "name": "Campaign Trail",
@@ -126873,48 +126453,6 @@
       ]
     },
     {
-      "id": 3182,
-      "type": "boardgame",
-      "name": "Fjords",
-      "description": "Fjords is a pattern building, hand management, campaign / battle card driven board game from 2022. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 100-130 minutes.",
-      "yearpublished": 2022,
-      "minplayers": 3,
-      "maxplayers": 4,
-      "playingtime": 110,
-      "minplaytime": 100,
-      "maxplaytime": 130,
-      "minage": 10,
-      "mechanics": [
-        "Pattern Building",
-        "Hand Management",
-        "Campaign / Battle Card Driven",
-        "Storytelling"
-      ],
-      "categories": [
-        "Civilization",
-        "Animals"
-      ],
-      "expansions": [
-        "Legacy Edition",
-        "Cities & Knights",
-        "Anniversary Edition"
-      ],
-      "stats": {
-        "usersrated": 1361,
-        "average": 6.91838,
-        "bayesaverage": 6.00465,
-        "stddev": 0.74324,
-        "median": 8.19171,
-        "owned": 3181
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 987
-        }
-      ]
-    },
-    {
       "id": 3183,
       "type": "boardgame",
       "name": "Wormholes",
@@ -127609,52 +127147,6 @@
         {
           "name": "familygames_rank",
           "value": 1033
-        }
-      ]
-    },
-    {
-      "id": 3201,
-      "type": "boardgame",
-      "name": "History of the World",
-      "description": "History of the World is a worker placement, point is a point movement, modular board board game from 2018. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 150-180 minutes.",
-      "yearpublished": 2018,
-      "minplayers": 3,
-      "maxplayers": 5,
-      "playingtime": 155,
-      "minplaytime": 150,
-      "maxplaytime": 180,
-      "minage": 8,
-      "mechanics": [
-        "Worker Placement",
-        "Point to Point Movement",
-        "Modular Board",
-        "Set Collection"
-      ],
-      "categories": [
-        "Bluffing",
-        "Civilization"
-      ],
-      "expansions": [
-        "New Heroes",
-        "Anniversary Edition",
-        "Legacy Edition"
-      ],
-      "stats": {
-        "usersrated": 922,
-        "average": 7.30191,
-        "bayesaverage": 6.00149,
-        "stddev": 2.461,
-        "median": 6.2818,
-        "owned": 1998
-      },
-      "subranks": [
-        {
-          "name": "thematic_rank",
-          "value": 589
-        },
-        {
-          "name": "wargames_rank",
-          "value": 315
         }
       ]
     },
@@ -131584,42 +131076,6 @@
       ]
     },
     {
-      "id": 3302,
-      "type": "boardgame",
-      "name": "Robo Rally",
-      "description": "Robo Rally is a trick-taking, tile placement, campaign / battle card driven board game from 2023. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 50-50 minutes.",
-      "yearpublished": 2023,
-      "minplayers": 1,
-      "maxplayers": 2,
-      "playingtime": 50,
-      "minplaytime": 50,
-      "maxplaytime": 50,
-      "minage": 12,
-      "mechanics": [
-        "Trick-Taking",
-        "Tile Placement",
-        "Campaign / Battle Card Driven"
-      ],
-      "categories": [
-        "Family"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 825,
-        "average": 7.43918,
-        "bayesaverage": 5.98636,
-        "stddev": 1.94564,
-        "median": 7.80014,
-        "owned": 1146
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1492
-        }
-      ]
-    },
-    {
       "id": 3303,
       "type": "boardgame",
       "name": "Lost Legacy: Flying Garden",
@@ -132102,44 +131558,6 @@
         {
           "name": "wargames_rank",
           "value": 245
-        }
-      ]
-    },
-    {
-      "id": 3315,
-      "type": "boardgame",
-      "name": "Harvest",
-      "description": "Harvest is a point is a point movement, storytelling board game from 1992. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 120-150 minutes.",
-      "yearpublished": 1992,
-      "minplayers": 2,
-      "maxplayers": 5,
-      "playingtime": 125,
-      "minplaytime": 120,
-      "maxplaytime": 150,
-      "minage": 14,
-      "mechanics": [
-        "Point to Point Movement",
-        "Storytelling"
-      ],
-      "categories": [
-        "Thematic",
-        "Civilization"
-      ],
-      "expansions": [
-        "Expansion Pack 1"
-      ],
-      "stats": {
-        "usersrated": 925,
-        "average": 7.2657,
-        "bayesaverage": 5.9849,
-        "stddev": 1.34666,
-        "median": 8.97772,
-        "owned": 1971
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 989
         }
       ]
     },
@@ -135306,43 +134724,6 @@
         {
           "name": "strategygames_rank",
           "value": 1498
-        }
-      ]
-    },
-    {
-      "id": 3396,
-      "type": "boardgame",
-      "name": "Dungeon Raiders",
-      "description": "Dungeon Raiders is a cooperative, tile placement, trick-taking board game from 2018. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 50-85 minutes.",
-      "yearpublished": 2018,
-      "minplayers": 4,
-      "maxplayers": 7,
-      "playingtime": 55,
-      "minplaytime": 50,
-      "maxplaytime": 85,
-      "minage": 14,
-      "mechanics": [
-        "Cooperative",
-        "Tile Placement",
-        "Trick-Taking"
-      ],
-      "categories": [
-        "Thematic",
-        "Wargame"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1149,
-        "average": 7.08833,
-        "bayesaverage": 5.97213,
-        "stddev": 0.60535,
-        "median": 7.77483,
-        "owned": 2354
-      },
-      "subranks": [
-        {
-          "name": "partygames_rank",
-          "value": 212
         }
       ]
     },
@@ -145948,44 +145329,6 @@
       "subranks": []
     },
     {
-      "id": 3667,
-      "type": "boardgame",
-      "name": "Harvest",
-      "description": "Harvest is a campaign / battle card driven, deck building, modular board board game from 2017. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 85-115 minutes.",
-      "yearpublished": 2017,
-      "minplayers": 2,
-      "maxplayers": 5,
-      "playingtime": 85,
-      "minplaytime": 85,
-      "maxplaytime": 115,
-      "minage": 16,
-      "mechanics": [
-        "Campaign / Battle Card Driven",
-        "Deck Building",
-        "Modular Board",
-        "Cooperative"
-      ],
-      "categories": [
-        "Modern Age",
-        "Thematic"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1014,
-        "average": 7.01299,
-        "bayesaverage": 5.93107,
-        "stddev": 1.98706,
-        "median": 8.38756,
-        "owned": 2180
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1604
-        }
-      ]
-    },
-    {
       "id": 3668,
       "type": "boardgame",
       "name": "A Tale of Pirates",
@@ -147486,44 +146829,6 @@
       ]
     },
     {
-      "id": 3707,
-      "type": "boardgame",
-      "name": "Cuzco",
-      "description": "Cuzco is a auction/bidding, deck building, campaign / battle card driven board game from 2023. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 120-150 minutes.",
-      "yearpublished": 2023,
-      "minplayers": 3,
-      "maxplayers": 8,
-      "playingtime": 135,
-      "minplaytime": 120,
-      "maxplaytime": 150,
-      "minage": 12,
-      "mechanics": [
-        "Auction/Bidding",
-        "Deck Building",
-        "Campaign / Battle Card Driven",
-        "Storytelling",
-        "Set Collection"
-      ],
-      "categories": [
-        "Family"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 553,
-        "average": 7.78136,
-        "bayesaverage": 5.92621,
-        "stddev": 0.84011,
-        "median": 8.50617,
-        "owned": 1094
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1557
-        }
-      ]
-    },
-    {
       "id": 3708,
       "type": "boardgame",
       "name": "W1815",
@@ -147562,41 +146867,6 @@
         {
           "name": "wargames_rank",
           "value": 281
-        }
-      ]
-    },
-    {
-      "id": 3709,
-      "type": "boardgame",
-      "name": "Iliad",
-      "description": "Iliad is a storytelling, deck building board game from 2006. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 155-200 minutes.",
-      "yearpublished": 2006,
-      "minplayers": 3,
-      "maxplayers": 7,
-      "playingtime": 170,
-      "minplaytime": 155,
-      "maxplaytime": 200,
-      "minage": 12,
-      "mechanics": [
-        "Storytelling",
-        "Deck Building"
-      ],
-      "categories": [
-        "Party"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1882,
-        "average": 6.50182,
-        "bayesaverage": 5.92611,
-        "stddev": 1.76546,
-        "median": 6.21371,
-        "owned": 3744
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1679
         }
       ]
     },
@@ -150380,46 +149650,6 @@
         {
           "name": "familygames_rank",
           "value": 1224
-        }
-      ]
-    },
-    {
-      "id": 3781,
-      "type": "boardgame",
-      "name": "Terra Nova",
-      "description": "Terra Nova is a campaign / battle card driven, hand management, push your luck board game from 2006. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 95-125 minutes.",
-      "yearpublished": 2006,
-      "minplayers": 3,
-      "maxplayers": 4,
-      "playingtime": 105,
-      "minplaytime": 95,
-      "maxplaytime": 125,
-      "minage": 10,
-      "mechanics": [
-        "Campaign / Battle Card Driven",
-        "Hand Management",
-        "Push Your Luck"
-      ],
-      "categories": [
-        "Modern Age",
-        "Bluffing",
-        "Medieval"
-      ],
-      "expansions": [
-        "Deluxe Edition"
-      ],
-      "stats": {
-        "usersrated": 1862,
-        "average": 6.46171,
-        "bayesaverage": 5.91657,
-        "stddev": 2.16339,
-        "median": 7.67418,
-        "owned": 3443
-      },
-      "subranks": [
-        {
-          "name": "abstracts_rank",
-          "value": 161
         }
       ]
     },
@@ -156700,43 +155930,6 @@
       ]
     },
     {
-      "id": 3942,
-      "type": "boardgame",
-      "name": "Fresh Fish",
-      "description": "Fresh Fish is a tile placement, auction/bidding, trick-taking board game from 1997. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 70-75 minutes.",
-      "yearpublished": 1997,
-      "minplayers": 4,
-      "maxplayers": 4,
-      "playingtime": 70,
-      "minplaytime": 70,
-      "maxplaytime": 75,
-      "minage": 16,
-      "mechanics": [
-        "Tile Placement",
-        "Auction/Bidding",
-        "Trick-Taking",
-        "Set Collection"
-      ],
-      "categories": [
-        "Bluffing"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1033,
-        "average": 6.79286,
-        "bayesaverage": 5.89824,
-        "stddev": 2.09158,
-        "median": 7.70748,
-        "owned": 1693
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1677
-        }
-      ]
-    },
-    {
       "id": 3943,
       "type": "boardgame",
       "name": "Grand Cru",
@@ -157434,43 +156627,6 @@
         {
           "name": "wargames_rank",
           "value": 330
-        }
-      ]
-    },
-    {
-      "id": 3961,
-      "type": "boardgame",
-      "name": "Coyote",
-      "description": "Coyote is a cooperative, campaign / battle card driven, auction/bidding board game from 2020. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 85-110 minutes.",
-      "yearpublished": 2020,
-      "minplayers": 3,
-      "maxplayers": 5,
-      "playingtime": 95,
-      "minplaytime": 85,
-      "maxplaytime": 110,
-      "minage": 8,
-      "mechanics": [
-        "Cooperative",
-        "Campaign / Battle Card Driven",
-        "Auction/Bidding"
-      ],
-      "categories": [
-        "Deduction",
-        "Trivia"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1129,
-        "average": 6.76043,
-        "bayesaverage": 5.89601,
-        "stddev": 1.84508,
-        "median": 8.9238,
-        "owned": 2468
-      },
-      "subranks": [
-        {
-          "name": "partygames_rank",
-          "value": 211
         }
       ]
     },
@@ -158722,47 +157878,6 @@
         {
           "name": "wargames_rank",
           "value": 110
-        }
-      ]
-    },
-    {
-      "id": 3994,
-      "type": "boardgame",
-      "name": "Tales of the Arabian Nights",
-      "description": "Tales of the Arabian Nights is a deck building, grid movement, area control board game from 1985. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 55-85 minutes.",
-      "yearpublished": 1985,
-      "minplayers": 3,
-      "maxplayers": 8,
-      "playingtime": 65,
-      "minplaytime": 55,
-      "maxplaytime": 85,
-      "minage": 8,
-      "mechanics": [
-        "Deck Building",
-        "Grid Movement",
-        "Area Control",
-        "Worker Placement"
-      ],
-      "categories": [
-        "Economic"
-      ],
-      "expansions": [
-        "Expansion Pack 1",
-        "New Heroes",
-        "Seafarers"
-      ],
-      "stats": {
-        "usersrated": 840,
-        "average": 7.04472,
-        "bayesaverage": 5.89105,
-        "stddev": 2.35636,
-        "median": 7.28732,
-        "owned": 2001
-      },
-      "subranks": [
-        {
-          "name": "thematic_rank",
-          "value": 705
         }
       ]
     },
@@ -166564,46 +165679,6 @@
       ]
     },
     {
-      "id": 4193,
-      "type": "boardgame",
-      "name": "Cartagena",
-      "description": "Cartagena is a set collection, deck building, auction/bidding board game from 2017. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 105-125 minutes.",
-      "yearpublished": 2017,
-      "minplayers": 2,
-      "maxplayers": 4,
-      "playingtime": 110,
-      "minplaytime": 105,
-      "maxplaytime": 125,
-      "minage": 8,
-      "mechanics": [
-        "Set Collection",
-        "Deck Building",
-        "Auction/Bidding",
-        "Modular Board",
-        "Pattern Building"
-      ],
-      "categories": [
-        "Horror",
-        "Adventure",
-        "Economic"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1157,
-        "average": 6.70172,
-        "bayesaverage": 5.86826,
-        "stddev": 1.8903,
-        "median": 6.45561,
-        "owned": 2133
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 1312
-        }
-      ]
-    },
-    {
       "id": 4194,
       "type": "boardgame",
       "name": "War and Peace",
@@ -167379,46 +166454,6 @@
         {
           "name": "strategygames_rank",
           "value": 1765
-        }
-      ]
-    },
-    {
-      "id": 4214,
-      "type": "boardgame",
-      "name": "Magical Athlete",
-      "description": "Magical Athlete is a deck building, area control board game from 2003. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 30-55 minutes.",
-      "yearpublished": 2003,
-      "minplayers": 1,
-      "maxplayers": 1,
-      "playingtime": 45,
-      "minplaytime": 30,
-      "maxplaytime": 55,
-      "minage": 16,
-      "mechanics": [
-        "Deck Building",
-        "Area Control"
-      ],
-      "categories": [
-        "Party",
-        "Economic",
-        "Science Fiction"
-      ],
-      "expansions": [
-        "New Scenarios",
-        "Seafarers"
-      ],
-      "stats": {
-        "usersrated": 1315,
-        "average": 6.53849,
-        "bayesaverage": 5.86383,
-        "stddev": 1.42688,
-        "median": 7.70156,
-        "owned": 1848
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 1356
         }
       ]
     },
@@ -170791,42 +169826,6 @@
         {
           "name": "strategygames_rank",
           "value": 1879
-        }
-      ]
-    },
-    {
-      "id": 4302,
-      "type": "boardgame",
-      "name": "Fortress America",
-      "description": "Fortress America is a campaign / battle card driven, variable player powers board game from 2012. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 90-105 minutes.",
-      "yearpublished": 2012,
-      "minplayers": 4,
-      "maxplayers": 4,
-      "playingtime": 95,
-      "minplaytime": 90,
-      "maxplaytime": 105,
-      "minage": 16,
-      "mechanics": [
-        "Campaign / Battle Card Driven",
-        "Variable Player Powers"
-      ],
-      "categories": [
-        "Thematic",
-        "Adventure"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 970,
-        "average": 6.81032,
-        "bayesaverage": 5.85442,
-        "stddev": 1.30737,
-        "median": 6.59795,
-        "owned": 1507
-      },
-      "subranks": [
-        {
-          "name": "wargames_rank",
-          "value": 597
         }
       ]
     },
@@ -181365,48 +180364,6 @@
       ]
     },
     {
-      "id": 4574,
-      "type": "boardgame",
-      "name": "Cosmic Encounter",
-      "description": "Cosmic Encounter is a dice rolling, variable player powers, push your luck board game from 2000. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 75-90 minutes.",
-      "yearpublished": 2000,
-      "minplayers": 2,
-      "maxplayers": 8,
-      "playingtime": 80,
-      "minplaytime": 75,
-      "maxplaytime": 90,
-      "minage": 8,
-      "mechanics": [
-        "Dice Rolling",
-        "Variable Player Powers",
-        "Push Your Luck",
-        "Grid Movement",
-        "Tile Placement"
-      ],
-      "categories": [
-        "Civilization"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1390,
-        "average": 6.42552,
-        "bayesaverage": 5.82627,
-        "stddev": 1.43536,
-        "median": 8.19634,
-        "owned": 2611
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1940
-        },
-        {
-          "name": "thematic_rank",
-          "value": 882
-        }
-      ]
-    },
-    {
       "id": 4575,
       "type": "boardgame",
       "name": "Keltis: Das Orakel",
@@ -181701,43 +180658,6 @@
         {
           "name": "partygames_rank",
           "value": 249
-        }
-      ]
-    },
-    {
-      "id": 4582,
-      "type": "boardgame",
-      "name": "Cities",
-      "description": "Cities is a cooperative, worker placement board game from 2008. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 165-170 minutes.",
-      "yearpublished": 2008,
-      "minplayers": 2,
-      "maxplayers": 5,
-      "playingtime": 170,
-      "minplaytime": 165,
-      "maxplaytime": 170,
-      "minage": 12,
-      "mechanics": [
-        "Cooperative",
-        "Worker Placement"
-      ],
-      "categories": [
-        "Medieval",
-        "Trivia",
-        "Horror"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1250,
-        "average": 6.43612,
-        "bayesaverage": 5.82603,
-        "stddev": 2.25796,
-        "median": 8.84145,
-        "owned": 1591
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 1448
         }
       ]
     },
@@ -182083,43 +181003,6 @@
         "owned": 532
       },
       "subranks": []
-    },
-    {
-      "id": 4592,
-      "type": "boardgame",
-      "name": "War of the Ring",
-      "description": "War of the Ring is a point is a point movement, push your luck board game from 1977. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 40-55 minutes.",
-      "yearpublished": 1977,
-      "minplayers": 4,
-      "maxplayers": 6,
-      "playingtime": 45,
-      "minplaytime": 40,
-      "maxplaytime": 55,
-      "minage": 14,
-      "mechanics": [
-        "Point to Point Movement",
-        "Push Your Luck"
-      ],
-      "categories": [
-        "Adventure",
-        "Thematic",
-        "Strategy"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 1045,
-        "average": 6.70244,
-        "bayesaverage": 5.82507,
-        "stddev": 0.84013,
-        "median": 7.7446,
-        "owned": 2073
-      },
-      "subranks": [
-        {
-          "name": "wargames_rank",
-          "value": 650
-        }
-      ]
     },
     {
       "id": 4593,
@@ -187016,47 +185899,6 @@
       "subranks": []
     },
     {
-      "id": 4719,
-      "type": "boardgame",
-      "name": "Cry Havoc",
-      "description": "Cry Havoc is a push your luck, tile placement board game from 1981. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 40-55 minutes.",
-      "yearpublished": 1981,
-      "minplayers": 3,
-      "maxplayers": 3,
-      "playingtime": 50,
-      "minplaytime": 40,
-      "maxplaytime": 55,
-      "minage": 14,
-      "mechanics": [
-        "Push Your Luck",
-        "Tile Placement"
-      ],
-      "categories": [
-        "Economic",
-        "Memory"
-      ],
-      "expansions": [
-        "Cities & Knights",
-        "New Heroes",
-        "Anniversary Edition",
-        "Expansion Pack 2"
-      ],
-      "stats": {
-        "usersrated": 797,
-        "average": 6.91913,
-        "bayesaverage": 5.81233,
-        "stddev": 1.21697,
-        "median": 7.33129,
-        "owned": 1467
-      },
-      "subranks": [
-        {
-          "name": "wargames_rank",
-          "value": 596
-        }
-      ]
-    },
-    {
       "id": 4720,
       "type": "boardgame",
       "name": "Get on Board: Paris & Roma",
@@ -188293,41 +187135,6 @@
       ]
     },
     {
-      "id": 4751,
-      "type": "boardgame",
-      "name": "Hellas",
-      "description": "Hellas is a modular board, push your luck board game from 2002. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 60-75 minutes.",
-      "yearpublished": 2002,
-      "minplayers": 4,
-      "maxplayers": 4,
-      "playingtime": 70,
-      "minplaytime": 60,
-      "maxplaytime": 75,
-      "minage": 8,
-      "mechanics": [
-        "Modular Board",
-        "Push Your Luck"
-      ],
-      "categories": [
-        "Abstract"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 2151,
-        "average": 6.17372,
-        "bayesaverage": 5.8096,
-        "stddev": 2.06994,
-        "median": 6.06314,
-        "owned": 3335
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 1999
-        }
-      ]
-    },
-    {
       "id": 4752,
       "type": "boardgame",
       "name": "Kodachi",
@@ -188478,50 +187285,6 @@
         {
           "name": "partygames_rank",
           "value": 439
-        }
-      ]
-    },
-    {
-      "id": 4756,
-      "type": "boardgame",
-      "name": "Illuminati",
-      "description": "Illuminati is a dice rolling, deck building, area control board game from 1982. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 55-85 minutes.",
-      "yearpublished": 1982,
-      "minplayers": 4,
-      "maxplayers": 7,
-      "playingtime": 60,
-      "minplaytime": 55,
-      "maxplaytime": 85,
-      "minage": 12,
-      "mechanics": [
-        "Dice Rolling",
-        "Deck Building",
-        "Area Control",
-        "Grid Movement",
-        "Modular Board"
-      ],
-      "categories": [
-        "Family",
-        "Thematic",
-        "Civilization"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 2697,
-        "average": 6.17345,
-        "bayesaverage": 5.80816,
-        "stddev": 1.86789,
-        "median": 8.97426,
-        "owned": 3774
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 2152
-        },
-        {
-          "name": "thematic_rank",
-          "value": 1016
         }
       ]
     },
@@ -206221,41 +204984,6 @@
       ]
     },
     {
-      "id": 5215,
-      "type": "boardgame",
-      "name": "Black Friday",
-      "description": "Black Friday is a tile placement, push your luck, worker placement board game from 2023. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 95-100 minutes.",
-      "yearpublished": 2023,
-      "minplayers": 1,
-      "maxplayers": 6,
-      "playingtime": 95,
-      "minplaytime": 95,
-      "maxplaytime": 100,
-      "minage": 16,
-      "mechanics": [
-        "Tile Placement",
-        "Push Your Luck",
-        "Worker Placement"
-      ],
-      "categories": [
-        "Wargame",
-        "Word Game",
-        "Science Fiction"
-      ],
-      "expansions": [
-        "Deluxe Edition"
-      ],
-      "stats": {
-        "usersrated": 418,
-        "average": 7.29975,
-        "bayesaverage": 5.7701,
-        "stddev": 2.13178,
-        "median": 7.24372,
-        "owned": 937
-      },
-      "subranks": []
-    },
-    {
       "id": 5216,
       "type": "boardgame",
       "name": "Fortuna",
@@ -213750,44 +212478,6 @@
       ]
     },
     {
-      "id": 5411,
-      "type": "boardgame",
-      "name": "Barbarossa",
-      "description": "Barbarossa is a dice rolling, deck building, cooperative board game from 2010. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 130-145 minutes.",
-      "yearpublished": 2010,
-      "minplayers": 1,
-      "maxplayers": 6,
-      "playingtime": 140,
-      "minplaytime": 130,
-      "maxplaytime": 145,
-      "minage": 14,
-      "mechanics": [
-        "Dice Rolling",
-        "Deck Building",
-        "Cooperative",
-        "Pattern Building",
-        "Point to Point Movement"
-      ],
-      "categories": [
-        "Economic"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 681,
-        "average": 6.74866,
-        "bayesaverage": 5.75812,
-        "stddev": 1.48174,
-        "median": 7.17984,
-        "owned": 1144
-      },
-      "subranks": [
-        {
-          "name": "thematic_rank",
-          "value": 970
-        }
-      ]
-    },
-    {
       "id": 5412,
       "type": "boardgame",
       "name": "Captive",
@@ -217311,43 +216001,6 @@
       ]
     },
     {
-      "id": 5504,
-      "type": "boardgame",
-      "name": "Vienna",
-      "description": "Vienna is a storytelling, cooperative, modular board board game from 2023. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 35-70 minutes.",
-      "yearpublished": 2023,
-      "minplayers": 1,
-      "maxplayers": 3,
-      "playingtime": 50,
-      "minplaytime": 35,
-      "maxplaytime": 70,
-      "minage": 12,
-      "mechanics": [
-        "Storytelling",
-        "Cooperative",
-        "Modular Board",
-        "Hand Management",
-        "Deck Building"
-      ],
-      "categories": [
-        "Trivia"
-      ],
-      "expansions": [
-        "New Scenarios",
-        "Cities & Knights",
-        "Explorers & Pirates"
-      ],
-      "stats": {
-        "usersrated": 389,
-        "average": 7.34985,
-        "bayesaverage": 5.75231,
-        "stddev": 0.50635,
-        "median": 8.6574,
-        "owned": 709
-      },
-      "subranks": []
-    },
-    {
       "id": 5505,
       "type": "boardgame",
       "name": "MOW",
@@ -217894,41 +216547,6 @@
           "value": 1134
         }
       ]
-    },
-    {
-      "id": 5519,
-      "type": "boardgame",
-      "name": "Tatsu",
-      "description": "Tatsu is a trick-taking, tile placement, push your luck board game from 2022. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 30-45 minutes.",
-      "yearpublished": 2022,
-      "minplayers": 2,
-      "maxplayers": 4,
-      "playingtime": 45,
-      "minplaytime": 30,
-      "maxplaytime": 45,
-      "minage": 16,
-      "mechanics": [
-        "Trick-Taking",
-        "Tile Placement",
-        "Push Your Luck",
-        "Area Control",
-        "Worker Placement"
-      ],
-      "categories": [
-        "Medieval",
-        "Thematic",
-        "Fantasy"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 468,
-        "average": 7.05038,
-        "bayesaverage": 5.75104,
-        "stddev": 0.97363,
-        "median": 8.81182,
-        "owned": 776
-      },
-      "subranks": []
     },
     {
       "id": 5520,
@@ -220739,37 +219357,6 @@
           "value": 2103
         }
       ]
-    },
-    {
-      "id": 5595,
-      "type": "boardgame",
-      "name": "Las Vegas",
-      "description": "Las Vegas is a trick-taking, set collection, tile placement board game from 2026. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 45-70 minutes.",
-      "yearpublished": 2026,
-      "minplayers": 4,
-      "maxplayers": 4,
-      "playingtime": 55,
-      "minplaytime": 45,
-      "maxplaytime": 70,
-      "minage": 8,
-      "mechanics": [
-        "Trick-Taking",
-        "Set Collection",
-        "Tile Placement"
-      ],
-      "categories": [
-        "Word Game"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 336,
-        "average": 7.48414,
-        "bayesaverage": 5.74624,
-        "stddev": 0.77275,
-        "median": 7.04144,
-        "owned": 525
-      },
-      "subranks": []
     },
     {
       "id": 5596,
@@ -225201,54 +223788,6 @@
       ]
     },
     {
-      "id": 5712,
-      "type": "boardgame",
-      "name": "Wizard",
-      "description": "Wizard is a modular board, worker placement, tile placement board game from 1978. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 25-60 minutes.",
-      "yearpublished": 1978,
-      "minplayers": 3,
-      "maxplayers": 5,
-      "playingtime": 35,
-      "minplaytime": 25,
-      "maxplaytime": 60,
-      "minage": 16,
-      "mechanics": [
-        "Modular Board",
-        "Worker Placement",
-        "Tile Placement",
-        "Push Your Luck",
-        "Deck Building"
-      ],
-      "categories": [
-        "Civilization",
-        "Modern Age"
-      ],
-      "expansions": [
-        "Legacy Edition",
-        "Expansion Pack 1",
-        "Explorers & Pirates",
-        "Extra Content"
-      ],
-      "stats": {
-        "usersrated": 532,
-        "average": 7.31581,
-        "bayesaverage": 5.73849,
-        "stddev": 0.95931,
-        "median": 8.80392,
-        "owned": 732
-      },
-      "subranks": [
-        {
-          "name": "thematic_rank",
-          "value": 984
-        },
-        {
-          "name": "wargames_rank",
-          "value": 670
-        }
-      ]
-    },
-    {
       "id": 5713,
       "type": "boardgame",
       "name": "Amun-Re: The Card Game",
@@ -227761,41 +226300,6 @@
         "stddev": 0.77784,
         "median": 6.97705,
         "owned": 969
-      },
-      "subranks": []
-    },
-    {
-      "id": 5780,
-      "type": "boardgame",
-      "name": "Focus",
-      "description": "Focus is a trick-taking, worker placement, grid movement board game from 2023. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 25-40 minutes.",
-      "yearpublished": 2023,
-      "minplayers": 4,
-      "maxplayers": 7,
-      "playingtime": 30,
-      "minplaytime": 25,
-      "maxplaytime": 40,
-      "minage": 10,
-      "mechanics": [
-        "Trick-Taking",
-        "Worker Placement",
-        "Grid Movement"
-      ],
-      "categories": [
-        "Economic"
-      ],
-      "expansions": [
-        "Cities & Knights",
-        "Traders & Barbarians",
-        "Anniversary Edition"
-      ],
-      "stats": {
-        "usersrated": 493,
-        "average": 6.97244,
-        "bayesaverage": 5.73397,
-        "stddev": 0.55603,
-        "median": 6.36908,
-        "owned": 918
       },
       "subranks": []
     },
@@ -231334,42 +229838,6 @@
         {
           "name": "strategygames_rank",
           "value": 2142
-        }
-      ]
-    },
-    {
-      "id": 5874,
-      "type": "boardgame",
-      "name": "Santorini",
-      "description": "Santorini is a grid movement, worker placement, pattern building board game from 2004. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 60-80 minutes.",
-      "yearpublished": 2004,
-      "minplayers": 2,
-      "maxplayers": 6,
-      "playingtime": 65,
-      "minplaytime": 60,
-      "maxplaytime": 80,
-      "minage": 10,
-      "mechanics": [
-        "Grid Movement",
-        "Worker Placement",
-        "Pattern Building"
-      ],
-      "categories": [
-        "Adventure"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 398,
-        "average": 7.18559,
-        "bayesaverage": 5.72935,
-        "stddev": 2.36955,
-        "median": 7.81621,
-        "owned": 670
-      },
-      "subranks": [
-        {
-          "name": "abstracts_rank",
-          "value": 144
         }
       ]
     },
@@ -239127,48 +237595,6 @@
       "subranks": []
     },
     {
-      "id": 6079,
-      "type": "boardgame",
-      "name": "Conquest of the Empire",
-      "description": "Conquest of the Empire is a modular board, variable player powers, trick-taking board game from 1984. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 115-125 minutes.",
-      "yearpublished": 1984,
-      "minplayers": 4,
-      "maxplayers": 8,
-      "playingtime": 115,
-      "minplaytime": 115,
-      "maxplaytime": 125,
-      "minage": 12,
-      "mechanics": [
-        "Modular Board",
-        "Variable Player Powers",
-        "Trick-Taking",
-        "Tile Placement",
-        "Auction/Bidding"
-      ],
-      "categories": [
-        "Memory",
-        "Word Game"
-      ],
-      "expansions": [
-        "Anniversary Edition",
-        "Cities & Knights"
-      ],
-      "stats": {
-        "usersrated": 1093,
-        "average": 6.32077,
-        "bayesaverage": 5.71678,
-        "stddev": 1.4671,
-        "median": 7.35544,
-        "owned": 2698
-      },
-      "subranks": [
-        {
-          "name": "wargames_rank",
-          "value": 1427
-        }
-      ]
-    },
-    {
       "id": 6080,
       "type": "boardgame",
       "name": "MIL (1049)",
@@ -245863,50 +244289,6 @@
       ]
     },
     {
-      "id": 6256,
-      "type": "boardgame",
-      "name": "Warrior Knights",
-      "description": "Warrior Knights is a campaign / battle card driven, auction/bidding, pattern building board game from 1985. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 130-150 minutes.",
-      "yearpublished": 1985,
-      "minplayers": 2,
-      "maxplayers": 7,
-      "playingtime": 135,
-      "minplaytime": 130,
-      "maxplaytime": 150,
-      "minage": 16,
-      "mechanics": [
-        "Campaign / Battle Card Driven",
-        "Auction/Bidding",
-        "Pattern Building"
-      ],
-      "categories": [
-        "Modern Age"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 605,
-        "average": 6.6328,
-        "bayesaverage": 5.70697,
-        "stddev": 1.7193,
-        "median": 8.73246,
-        "owned": 955
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 2260
-        },
-        {
-          "name": "thematic_rank",
-          "value": 1040
-        },
-        {
-          "name": "wargames_rank",
-          "value": 1104
-        }
-      ]
-    },
-    {
       "id": 6257,
       "type": "boardgame",
       "name": "Neolithic",
@@ -246360,45 +244742,6 @@
         {
           "name": "strategygames_rank",
           "value": 2188
-        }
-      ]
-    },
-    {
-      "id": 6269,
-      "type": "boardgame",
-      "name": "Arkham Horror",
-      "description": "Arkham Horror is a tile placement, hand management, set collection board game from 1987. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 115-130 minutes.",
-      "yearpublished": 1987,
-      "minplayers": 4,
-      "maxplayers": 4,
-      "playingtime": 125,
-      "minplaytime": 115,
-      "maxplaytime": 130,
-      "minage": 14,
-      "mechanics": [
-        "Tile Placement",
-        "Hand Management",
-        "Set Collection"
-      ],
-      "categories": [
-        "Medieval",
-        "Bluffing"
-      ],
-      "expansions": [
-        "New Scenarios"
-      ],
-      "stats": {
-        "usersrated": 595,
-        "average": 6.68801,
-        "bayesaverage": 5.7063,
-        "stddev": 1.01216,
-        "median": 8.01967,
-        "owned": 911
-      },
-      "subranks": [
-        {
-          "name": "thematic_rank",
-          "value": 1051
         }
       ]
     },
@@ -251854,46 +250197,6 @@
       "subranks": []
     },
     {
-      "id": 6414,
-      "type": "boardgame",
-      "name": "Mogul",
-      "description": "Mogul is a worker placement, pattern building, grid movement board game from 2002. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 135-150 minutes.",
-      "yearpublished": 2002,
-      "minplayers": 4,
-      "maxplayers": 6,
-      "playingtime": 150,
-      "minplaytime": 135,
-      "maxplaytime": 150,
-      "minage": 10,
-      "mechanics": [
-        "Worker Placement",
-        "Pattern Building",
-        "Grid Movement",
-        "Dice Rolling",
-        "Cooperative"
-      ],
-      "categories": [
-        "Family",
-        "Animals",
-        "Memory"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 631,
-        "average": 6.45383,
-        "bayesaverage": 5.69983,
-        "stddev": 0.84256,
-        "median": 7.13444,
-        "owned": 962
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 2213
-        }
-      ]
-    },
-    {
       "id": 6415,
       "type": "boardgame",
       "name": "Crimson Skies",
@@ -253674,44 +251977,6 @@
         {
           "name": "wargames_rank",
           "value": 912
-        }
-      ]
-    },
-    {
-      "id": 6462,
-      "type": "boardgame",
-      "name": "Gettysburg",
-      "description": "Gettysburg is a modular board, campaign / battle card driven, trick-taking board game from 2010. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 40-75 minutes.",
-      "yearpublished": 2010,
-      "minplayers": 1,
-      "maxplayers": 8,
-      "playingtime": 50,
-      "minplaytime": 40,
-      "maxplaytime": 75,
-      "minage": 12,
-      "mechanics": [
-        "Modular Board",
-        "Campaign / Battle Card Driven",
-        "Trick-Taking"
-      ],
-      "categories": [
-        "Adventure",
-        "Economic",
-        "Deduction"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 322,
-        "average": 7.15388,
-        "bayesaverage": 5.69756,
-        "stddev": 1.95881,
-        "median": 7.6863,
-        "owned": 696
-      },
-      "subranks": [
-        {
-          "name": "wargames_rank",
-          "value": 649
         }
       ]
     },
@@ -257053,48 +255318,6 @@
         "owned": 1116
       },
       "subranks": []
-    },
-    {
-      "id": 6551,
-      "type": "boardgame",
-      "name": "Kingmaker",
-      "description": "Kingmaker is a pattern building, campaign / battle card driven, trick-taking board game from 2023. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 35-65 minutes.",
-      "yearpublished": 2023,
-      "minplayers": 3,
-      "maxplayers": 8,
-      "playingtime": 40,
-      "minplaytime": 35,
-      "maxplaytime": 65,
-      "minage": 14,
-      "mechanics": [
-        "Pattern Building",
-        "Campaign / Battle Card Driven",
-        "Trick-Taking",
-        "Deck Building",
-        "Push Your Luck"
-      ],
-      "categories": [
-        "Horror"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 311,
-        "average": 7.54905,
-        "bayesaverage": 5.69294,
-        "stddev": 2.36225,
-        "median": 8.97987,
-        "owned": 738
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 2272
-        },
-        {
-          "name": "wargames_rank",
-          "value": 647
-        }
-      ]
     },
     {
       "id": 6552,
@@ -262179,48 +260402,6 @@
         {
           "name": "wargames_rank",
           "value": 504
-        }
-      ]
-    },
-    {
-      "id": 6685,
-      "type": "boardgame",
-      "name": "Quicksand",
-      "description": "Quicksand is a variable player powers, point is a point movement, campaign / battle card driven board game from 2003. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 115-150 minutes.",
-      "yearpublished": 2003,
-      "minplayers": 3,
-      "maxplayers": 6,
-      "playingtime": 125,
-      "minplaytime": 115,
-      "maxplaytime": 150,
-      "minage": 14,
-      "mechanics": [
-        "Variable Player Powers",
-        "Point to Point Movement",
-        "Campaign / Battle Card Driven"
-      ],
-      "categories": [
-        "Bluffing",
-        "Animals",
-        "Economic"
-      ],
-      "expansions": [
-        "Traders & Barbarians",
-        "Seafarers",
-        "Expansion Pack 1"
-      ],
-      "stats": {
-        "usersrated": 1110,
-        "average": 6.11637,
-        "bayesaverage": 5.68694,
-        "stddev": 0.90035,
-        "median": 8.02997,
-        "owned": 2607
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 1959
         }
       ]
     },
@@ -269830,44 +268011,6 @@
       ]
     },
     {
-      "id": 6887,
-      "type": "boardgame",
-      "name": "Around the World in 80 Days",
-      "description": "Around the World in 80 Days is a worker placement, push your luck board game from 2016. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 105-120 minutes.",
-      "yearpublished": 2016,
-      "minplayers": 4,
-      "maxplayers": 4,
-      "playingtime": 105,
-      "minplaytime": 105,
-      "maxplaytime": 120,
-      "minage": 14,
-      "mechanics": [
-        "Worker Placement",
-        "Push Your Luck"
-      ],
-      "categories": [
-        "Fantasy",
-        "Abstract"
-      ],
-      "expansions": [
-        "Anniversary Edition"
-      ],
-      "stats": {
-        "usersrated": 690,
-        "average": 6.35772,
-        "bayesaverage": 5.67853,
-        "stddev": 1.84163,
-        "median": 6.7781,
-        "owned": 937
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 1952
-        }
-      ]
-    },
-    {
       "id": 6888,
       "type": "boardgame",
       "name": "Crime Zoom: His Last Card",
@@ -269980,47 +268123,6 @@
       "subranks": []
     },
     {
-      "id": 6891,
-      "type": "boardgame",
-      "name": "Boomerang",
-      "description": "Boomerang is a point is a point movement, area control board game from 2010. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 120-145 minutes.",
-      "yearpublished": 2010,
-      "minplayers": 1,
-      "maxplayers": 6,
-      "playingtime": 120,
-      "minplaytime": 120,
-      "maxplaytime": 145,
-      "minage": 10,
-      "mechanics": [
-        "Point to Point Movement",
-        "Area Control"
-      ],
-      "categories": [
-        "Family",
-        "Bluffing"
-      ],
-      "expansions": [
-        "New Heroes",
-        "New Scenarios",
-        "Expansion Pack 2",
-        "Seafarers"
-      ],
-      "stats": {
-        "usersrated": 611,
-        "average": 6.41832,
-        "bayesaverage": 5.67832,
-        "stddev": 1.77615,
-        "median": 7.99619,
-        "owned": 767
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 1946
-        }
-      ]
-    },
-    {
       "id": 6892,
       "type": "boardgame",
       "name": "Sergeants Miniatures Game: Day of Days",
@@ -270057,40 +268159,6 @@
           "value": 710
         }
       ]
-    },
-    {
-      "id": 6893,
-      "type": "boardgame",
-      "name": "The Hanging Gardens",
-      "description": "The Hanging Gardens is a variable player powers, deck building, point is a point movement board game from 2025. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 25-40 minutes.",
-      "yearpublished": 2025,
-      "minplayers": 3,
-      "maxplayers": 7,
-      "playingtime": 30,
-      "minplaytime": 25,
-      "maxplaytime": 40,
-      "minage": 12,
-      "mechanics": [
-        "Variable Player Powers",
-        "Deck Building",
-        "Point to Point Movement",
-        "Cooperative",
-        "Modular Board"
-      ],
-      "categories": [
-        "Wargame",
-        "Word Game"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 496,
-        "average": 6.60395,
-        "bayesaverage": 5.6782,
-        "stddev": 1.55856,
-        "median": 6.92966,
-        "owned": 1237
-      },
-      "subranks": []
     },
     {
       "id": 6894,
@@ -278182,44 +276250,6 @@
       "subranks": []
     },
     {
-      "id": 7106,
-      "type": "boardgame",
-      "name": "Founding Fathers",
-      "description": "Founding Fathers is a pattern building, variable player powers, set collection board game from 2007. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 145-180 minutes.",
-      "yearpublished": 2007,
-      "minplayers": 3,
-      "maxplayers": 7,
-      "playingtime": 155,
-      "minplaytime": 145,
-      "maxplaytime": 180,
-      "minage": 14,
-      "mechanics": [
-        "Pattern Building",
-        "Variable Player Powers",
-        "Set Collection",
-        "Storytelling",
-        "Dice Rolling"
-      ],
-      "categories": [
-        "Thematic"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 213,
-        "average": 7.69224,
-        "bayesaverage": 5.66887,
-        "stddev": 0.89874,
-        "median": 8.08515,
-        "owned": 307
-      },
-      "subranks": [
-        {
-          "name": "thematic_rank",
-          "value": 1088
-        }
-      ]
-    },
-    {
       "id": 7107,
       "type": "boardgame",
       "name": "History Maker Golf",
@@ -281267,46 +279297,6 @@
         {
           "name": "strategygames_rank",
           "value": 2334
-        }
-      ]
-    },
-    {
-      "id": 7187,
-      "type": "boardgame",
-      "name": "Elfenroads",
-      "description": "Elfenroads is a auction/bidding, campaign / battle card driven, storytelling board game from 1992. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 125-130 minutes.",
-      "yearpublished": 1992,
-      "minplayers": 2,
-      "maxplayers": 2,
-      "playingtime": 125,
-      "minplaytime": 125,
-      "maxplaytime": 130,
-      "minage": 10,
-      "mechanics": [
-        "Auction/Bidding",
-        "Campaign / Battle Card Driven",
-        "Storytelling"
-      ],
-      "categories": [
-        "Word Game"
-      ],
-      "expansions": [
-        "Seafarers",
-        "Explorers & Pirates",
-        "Deluxe Edition"
-      ],
-      "stats": {
-        "usersrated": 318,
-        "average": 6.98899,
-        "bayesaverage": 5.66522,
-        "stddev": 1.71724,
-        "median": 8.93796,
-        "owned": 513
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 2333
         }
       ]
     },
@@ -286642,38 +284632,6 @@
           "value": 421
         }
       ]
-    },
-    {
-      "id": 7332,
-      "type": "boardgame",
-      "name": "Journey to the Center of the Earth",
-      "description": "Journey is a the Center of the Earth is a tile placement, dice rolling, auction/bidding board game from 2020. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 25-40 minutes.",
-      "yearpublished": 2020,
-      "minplayers": 2,
-      "maxplayers": 7,
-      "playingtime": 35,
-      "minplaytime": 25,
-      "maxplaytime": 40,
-      "minage": 14,
-      "mechanics": [
-        "Tile Placement",
-        "Dice Rolling",
-        "Auction/Bidding"
-      ],
-      "categories": [
-        "Wargame",
-        "Deduction"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 546,
-        "average": 6.45375,
-        "bayesaverage": 5.65986,
-        "stddev": 0.6492,
-        "median": 6.63234,
-        "owned": 826
-      },
-      "subranks": []
     },
     {
       "id": 7333,
@@ -300144,43 +298102,6 @@
       "subranks": []
     },
     {
-      "id": 7688,
-      "type": "boardgame",
-      "name": "Stratego",
-      "description": "Stratego is a modular board, storytelling board game from 2011. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 180-205 minutes.",
-      "yearpublished": 2011,
-      "minplayers": 1,
-      "maxplayers": 6,
-      "playingtime": 180,
-      "minplaytime": 180,
-      "maxplaytime": 205,
-      "minage": 10,
-      "mechanics": [
-        "Modular Board",
-        "Storytelling"
-      ],
-      "categories": [
-        "Party",
-        "Medieval",
-        "Memory"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 469,
-        "average": 6.51359,
-        "bayesaverage": 5.64707,
-        "stddev": 1.76617,
-        "median": 8.14545,
-        "owned": 579
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 2185
-        }
-      ]
-    },
-    {
       "id": 7689,
       "type": "boardgame",
       "name": "Monumental Duel: Exploration",
@@ -308079,49 +306000,6 @@
         {
           "name": "familygames_rank",
           "value": 2166
-        }
-      ]
-    },
-    {
-      "id": 7899,
-      "type": "boardgame",
-      "name": "Maya",
-      "description": "Maya is a point is a point movement, pattern building, auction/bidding board game from 2019. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 120-145 minutes.",
-      "yearpublished": 2019,
-      "minplayers": 1,
-      "maxplayers": 2,
-      "playingtime": 130,
-      "minplaytime": 120,
-      "maxplaytime": 145,
-      "minage": 16,
-      "mechanics": [
-        "Point to Point Movement",
-        "Pattern Building",
-        "Auction/Bidding",
-        "Deck Building"
-      ],
-      "categories": [
-        "Party",
-        "Trivia",
-        "Science Fiction"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 268,
-        "average": 6.97082,
-        "bayesaverage": 5.6406,
-        "stddev": 2.33573,
-        "median": 6.14061,
-        "owned": 526
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 2088
-        },
-        {
-          "name": "strategygames_rank",
-          "value": 2428
         }
       ]
     },
@@ -324122,42 +322000,6 @@
       "subranks": []
     },
     {
-      "id": 8327,
-      "type": "boardgame",
-      "name": "Adamastor",
-      "description": "Adamastor is a campaign / battle card driven, variable player powers, deck building board game from 2017. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 45-65 minutes.",
-      "yearpublished": 2017,
-      "minplayers": 3,
-      "maxplayers": 6,
-      "playingtime": 50,
-      "minplaytime": 45,
-      "maxplaytime": 65,
-      "minage": 16,
-      "mechanics": [
-        "Campaign / Battle Card Driven",
-        "Variable Player Powers",
-        "Deck Building",
-        "Hand Management"
-      ],
-      "categories": [
-        "Animals",
-        "Trivia",
-        "Economic"
-      ],
-      "expansions": [
-        "Deluxe Edition"
-      ],
-      "stats": {
-        "usersrated": 202,
-        "average": 7.38243,
-        "bayesaverage": 5.62723,
-        "stddev": 1.02553,
-        "median": 8.69795,
-        "owned": 281
-      },
-      "subranks": []
-    },
-    {
       "id": 8328,
       "type": "boardgame",
       "name": "The Best of Chronology",
@@ -325048,47 +322890,6 @@
         "owned": 769
       },
       "subranks": []
-    },
-    {
-      "id": 8352,
-      "type": "boardgame",
-      "name": "Dark Horse",
-      "description": "Dark Horse is a dice rolling, pattern building, grid movement board game from 2014. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 70-100 minutes.",
-      "yearpublished": 2014,
-      "minplayers": 3,
-      "maxplayers": 7,
-      "playingtime": 70,
-      "minplaytime": 70,
-      "maxplaytime": 100,
-      "minage": 12,
-      "mechanics": [
-        "Dice Rolling",
-        "Pattern Building",
-        "Grid Movement",
-        "Point to Point Movement"
-      ],
-      "categories": [
-        "Bluffing"
-      ],
-      "expansions": [
-        "Extra Content",
-        "Deluxe Edition",
-        "New Scenarios"
-      ],
-      "stats": {
-        "usersrated": 364,
-        "average": 6.49997,
-        "bayesaverage": 5.62672,
-        "stddev": 1.05665,
-        "median": 6.50922,
-        "owned": 747
-      },
-      "subranks": [
-        {
-          "name": "partygames_rank",
-          "value": 476
-        }
-      ]
     },
     {
       "id": 8353,
@@ -327388,38 +325189,6 @@
           "value": 885
         }
       ]
-    },
-    {
-      "id": 8414,
-      "type": "boardgame",
-      "name": "Rapa Nui",
-      "description": "Rapa Nui is a modular board, cooperative, tile placement board game from 2020. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 40-40 minutes.",
-      "yearpublished": 2020,
-      "minplayers": 3,
-      "maxplayers": 7,
-      "playingtime": 40,
-      "minplaytime": 40,
-      "maxplaytime": 40,
-      "minage": 14,
-      "mechanics": [
-        "Modular Board",
-        "Cooperative",
-        "Tile Placement",
-        "Auction/Bidding"
-      ],
-      "categories": [
-        "Fantasy"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 308,
-        "average": 6.75539,
-        "bayesaverage": 5.62502,
-        "stddev": 1.44244,
-        "median": 8.47471,
-        "owned": 536
-      },
-      "subranks": []
     },
     {
       "id": 8415,
@@ -330770,39 +328539,6 @@
       ]
     },
     {
-      "id": 8505,
-      "type": "boardgame",
-      "name": "Prophecy",
-      "description": "Prophecy is a area control, point is a point movement, pattern building board game from 2022. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 165-175 minutes.",
-      "yearpublished": 2022,
-      "minplayers": 1,
-      "maxplayers": 3,
-      "playingtime": 175,
-      "minplaytime": 165,
-      "maxplaytime": 175,
-      "minage": 8,
-      "mechanics": [
-        "Area Control",
-        "Point to Point Movement",
-        "Pattern Building",
-        "Tile Placement",
-        "Modular Board"
-      ],
-      "categories": [
-        "Fantasy"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 277,
-        "average": 6.78033,
-        "bayesaverage": 5.62271,
-        "stddev": 1.86635,
-        "median": 6.55925,
-        "owned": 645
-      },
-      "subranks": []
-    },
-    {
       "id": 8506,
       "type": "boardgame",
       "name": "Bitter Woods: The Battle of the Bulge",
@@ -334150,44 +331886,6 @@
         {
           "name": "partygames_rank",
           "value": 479
-        }
-      ]
-    },
-    {
-      "id": 8597,
-      "type": "boardgame",
-      "name": "Halloween",
-      "description": "Halloween is a deck building, area control, variable player powers board game from 2017. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 115-125 minutes.",
-      "yearpublished": 2017,
-      "minplayers": 1,
-      "maxplayers": 4,
-      "playingtime": 125,
-      "minplaytime": 115,
-      "maxplaytime": 125,
-      "minage": 16,
-      "mechanics": [
-        "Deck Building",
-        "Area Control",
-        "Variable Player Powers",
-        "Trick-Taking",
-        "Pattern Building"
-      ],
-      "categories": [
-        "Abstract"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 320,
-        "average": 6.82984,
-        "bayesaverage": 5.62052,
-        "stddev": 0.9785,
-        "median": 6.70212,
-        "owned": 399
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 2508
         }
       ]
     },
@@ -348630,75 +346328,6 @@
       "subranks": []
     },
     {
-      "id": 8985,
-      "type": "boardgame",
-      "name": "Thief's Market",
-      "description": "Thief's Market is a grid movement, area control board game from 2025. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 165-175 minutes.",
-      "yearpublished": 2025,
-      "minplayers": 1,
-      "maxplayers": 6,
-      "playingtime": 165,
-      "minplaytime": 165,
-      "maxplaytime": 175,
-      "minage": 8,
-      "mechanics": [
-        "Grid Movement",
-        "Area Control"
-      ],
-      "categories": [
-        "Modern Age",
-        "Abstract",
-        "Civilization"
-      ],
-      "expansions": [
-        "Extra Content",
-        "Expansion Pack 1"
-      ],
-      "stats": {
-        "usersrated": 160,
-        "average": 7.41313,
-        "bayesaverage": 5.61177,
-        "stddev": 0.64268,
-        "median": 6.29045,
-        "owned": 253
-      },
-      "subranks": []
-    },
-    {
-      "id": 8986,
-      "type": "boardgame",
-      "name": "Medieval Academy",
-      "description": "Medieval Academy is a worker placement, set collection, point is a point movement board game from 2023. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 60-90 minutes.",
-      "yearpublished": 2023,
-      "minplayers": 1,
-      "maxplayers": 7,
-      "playingtime": 60,
-      "minplaytime": 60,
-      "maxplaytime": 90,
-      "minage": 12,
-      "mechanics": [
-        "Worker Placement",
-        "Set Collection",
-        "Point to Point Movement",
-        "Tile Placement",
-        "Campaign / Battle Card Driven"
-      ],
-      "categories": [
-        "Strategy",
-        "Abstract"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 211,
-        "average": 6.93999,
-        "bayesaverage": 5.61174,
-        "stddev": 0.90116,
-        "median": 6.60124,
-        "owned": 440
-      },
-      "subranks": []
-    },
-    {
       "id": 8987,
       "type": "boardgame",
       "name": "Legendary: Game of Thrones Deck Building Game",
@@ -357519,83 +355148,6 @@
       ]
     },
     {
-      "id": 9226,
-      "type": "boardgame",
-      "name": "The Battle of the Bulge",
-      "description": "The Battle of the Bulge is a hand management, point is a point movement, worker placement board game from 1965. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 100-125 minutes.",
-      "yearpublished": 1965,
-      "minplayers": 1,
-      "maxplayers": 8,
-      "playingtime": 105,
-      "minplaytime": 100,
-      "maxplaytime": 125,
-      "minage": 12,
-      "mechanics": [
-        "Hand Management",
-        "Point to Point Movement",
-        "Worker Placement"
-      ],
-      "categories": [
-        "Deduction"
-      ],
-      "expansions": [
-        "New Scenarios",
-        "Expansion Pack 1"
-      ],
-      "stats": {
-        "usersrated": 493,
-        "average": 6.24037,
-        "bayesaverage": 5.60665,
-        "stddev": 1.39265,
-        "median": 8.38226,
-        "owned": 905
-      },
-      "subranks": [
-        {
-          "name": "wargames_rank",
-          "value": 1711
-        }
-      ]
-    },
-    {
-      "id": 9227,
-      "type": "boardgame",
-      "name": "Equinox",
-      "description": "Equinox is a point is a point movement, variable player powers, modular board board game from 2012. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 75-95 minutes.",
-      "yearpublished": 2012,
-      "minplayers": 4,
-      "maxplayers": 5,
-      "playingtime": 90,
-      "minplaytime": 75,
-      "maxplaytime": 95,
-      "minage": 10,
-      "mechanics": [
-        "Point to Point Movement",
-        "Variable Player Powers",
-        "Modular Board",
-        "Hand Management",
-        "Pattern Building"
-      ],
-      "categories": [
-        "Trivia"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 274,
-        "average": 6.54043,
-        "bayesaverage": 5.60663,
-        "stddev": 1.50465,
-        "median": 8.93353,
-        "owned": 659
-      },
-      "subranks": [
-        {
-          "name": "abstracts_rank",
-          "value": 405
-        }
-      ]
-    },
-    {
       "id": 9228,
       "type": "boardgame",
       "name": "Blue Skies",
@@ -358095,51 +355647,6 @@
         "owned": 641
       },
       "subranks": []
-    },
-    {
-      "id": 9241,
-      "type": "boardgame",
-      "name": "Maharaja",
-      "description": "Maharaja is a variable player powers, set collection board game from 1994. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 95-135 minutes.",
-      "yearpublished": 1994,
-      "minplayers": 3,
-      "maxplayers": 3,
-      "playingtime": 105,
-      "minplaytime": 95,
-      "maxplaytime": 135,
-      "minage": 8,
-      "mechanics": [
-        "Variable Player Powers",
-        "Set Collection"
-      ],
-      "categories": [
-        "Medieval",
-        "Memory"
-      ],
-      "expansions": [
-        "New Scenarios",
-        "Deluxe Edition",
-        "Expansion Pack 2",
-        "Explorers & Pirates"
-      ],
-      "stats": {
-        "usersrated": 498,
-        "average": 6.16337,
-        "bayesaverage": 5.60628,
-        "stddev": 1.28521,
-        "median": 6.87674,
-        "owned": 941
-      },
-      "subranks": [
-        {
-          "name": "strategygames_rank",
-          "value": 2600
-        },
-        {
-          "name": "wargames_rank",
-          "value": 1829
-        }
-      ]
     },
     {
       "id": 9242,
@@ -360270,42 +357777,6 @@
         "stddev": 1.89272,
         "median": 7.67704,
         "owned": 388
-      },
-      "subranks": []
-    },
-    {
-      "id": 9301,
-      "type": "boardgame",
-      "name": "Cahoots",
-      "description": "Cahoots is a deck building, set collection, storytelling board game from 2018. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 125-140 minutes.",
-      "yearpublished": 2018,
-      "minplayers": 3,
-      "maxplayers": 5,
-      "playingtime": 130,
-      "minplaytime": 125,
-      "maxplaytime": 140,
-      "minage": 8,
-      "mechanics": [
-        "Deck Building",
-        "Set Collection",
-        "Storytelling",
-        "Worker Placement"
-      ],
-      "categories": [
-        "Civilization"
-      ],
-      "expansions": [
-        "Deluxe Edition",
-        "Anniversary Edition",
-        "New Heroes"
-      ],
-      "stats": {
-        "usersrated": 298,
-        "average": 6.42465,
-        "bayesaverage": 5.60496,
-        "stddev": 1.59056,
-        "median": 6.16703,
-        "owned": 671
       },
       "subranks": []
     },
@@ -363212,40 +360683,6 @@
         "stddev": 0.51661,
         "median": 7.59171,
         "owned": 308
-      },
-      "subranks": []
-    },
-    {
-      "id": 9379,
-      "type": "boardgame",
-      "name": "National Economy",
-      "description": "National Economy is a deck building, trick-taking, hand management board game from 2015. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 55-75 minutes.",
-      "yearpublished": 2015,
-      "minplayers": 2,
-      "maxplayers": 3,
-      "playingtime": 65,
-      "minplaytime": 55,
-      "maxplaytime": 75,
-      "minage": 10,
-      "mechanics": [
-        "Deck Building",
-        "Trick-Taking",
-        "Hand Management",
-        "Cooperative",
-        "Tile Placement"
-      ],
-      "categories": [
-        "Word Game",
-        "Science Fiction"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 222,
-        "average": 6.80474,
-        "bayesaverage": 5.60325,
-        "stddev": 0.93075,
-        "median": 7.68717,
-        "owned": 267
       },
       "subranks": []
     },
@@ -377333,48 +374770,6 @@
       ]
     },
     {
-      "id": 9759,
-      "type": "boardgame",
-      "name": "Time Bomb",
-      "description": "Time Bomb is a trick-taking, auction/bidding board game from 2016. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 115-140 minutes.",
-      "yearpublished": 2016,
-      "minplayers": 2,
-      "maxplayers": 7,
-      "playingtime": 125,
-      "minplaytime": 115,
-      "maxplaytime": 140,
-      "minage": 16,
-      "mechanics": [
-        "Trick-Taking",
-        "Auction/Bidding"
-      ],
-      "categories": [
-        "Wargame",
-        "Science Fiction",
-        "Strategy"
-      ],
-      "expansions": [
-        "Expansion Pack 1",
-        "Traders & Barbarians",
-        "Seafarers",
-        "Explorers & Pirates"
-      ],
-      "stats": {
-        "usersrated": 237,
-        "average": 6.68616,
-        "bayesaverage": 5.59653,
-        "stddev": 0.92416,
-        "median": 8.68497,
-        "owned": 519
-      },
-      "subranks": [
-        {
-          "name": "partygames_rank",
-          "value": 547
-        }
-      ]
-    },
-    {
       "id": 9760,
       "type": "boardgame",
       "name": "Infernal Contraption",
@@ -377519,49 +374914,6 @@
         {
           "name": "strategygames_rank",
           "value": 2626
-        }
-      ]
-    },
-    {
-      "id": 9764,
-      "type": "boardgame",
-      "name": "Entropy",
-      "description": "Entropy is a modular board, worker placement, auction/bidding board game from 2015. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 70-90 minutes.",
-      "yearpublished": 2015,
-      "minplayers": 3,
-      "maxplayers": 7,
-      "playingtime": 70,
-      "minplaytime": 70,
-      "maxplaytime": 90,
-      "minage": 16,
-      "mechanics": [
-        "Modular Board",
-        "Worker Placement",
-        "Auction/Bidding",
-        "Dice Rolling",
-        "Trick-Taking"
-      ],
-      "categories": [
-        "Strategy",
-        "Deduction"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 564,
-        "average": 6.08423,
-        "bayesaverage": 5.5964,
-        "stddev": 2.37789,
-        "median": 7.02621,
-        "owned": 1130
-      },
-      "subranks": [
-        {
-          "name": "familygames_rank",
-          "value": 2468
-        },
-        {
-          "name": "strategygames_rank",
-          "value": 2723
         }
       ]
     },
@@ -379231,38 +376583,6 @@
         "stddev": 1.62591,
         "median": 8.57739,
         "owned": 347
-      },
-      "subranks": []
-    },
-    {
-      "id": 9810,
-      "type": "boardgame",
-      "name": "Titan",
-      "description": "Titan is a modular board, set collection, area control board game from 2022. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 140-170 minutes.",
-      "yearpublished": 2022,
-      "minplayers": 2,
-      "maxplayers": 7,
-      "playingtime": 150,
-      "minplaytime": 140,
-      "maxplaytime": 170,
-      "minage": 12,
-      "mechanics": [
-        "Modular Board",
-        "Set Collection",
-        "Area Control"
-      ],
-      "categories": [
-        "Party",
-        "Deduction"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 208,
-        "average": 6.94431,
-        "bayesaverage": 5.59563,
-        "stddev": 0.73981,
-        "median": 6.68291,
-        "owned": 396
       },
       "subranks": []
     },
@@ -381248,45 +378568,6 @@
       "subranks": []
     },
     {
-      "id": 9864,
-      "type": "boardgame",
-      "name": "Sakura",
-      "description": "Sakura is a set collection, storytelling, cooperative board game from 2017. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 145-170 minutes.",
-      "yearpublished": 2017,
-      "minplayers": 4,
-      "maxplayers": 4,
-      "playingtime": 155,
-      "minplaytime": 145,
-      "maxplaytime": 170,
-      "minage": 10,
-      "mechanics": [
-        "Set Collection",
-        "Storytelling",
-        "Cooperative",
-        "Point to Point Movement"
-      ],
-      "categories": [
-        "Economic",
-        "Thematic",
-        "Horror"
-      ],
-      "expansions": [
-        "New Scenarios",
-        "Traders & Barbarians",
-        "Anniversary Edition",
-        "Extra Content"
-      ],
-      "stats": {
-        "usersrated": 468,
-        "average": 6.14045,
-        "bayesaverage": 5.59463,
-        "stddev": 1.16312,
-        "median": 6.79549,
-        "owned": 863
-      },
-      "subranks": []
-    },
-    {
       "id": 9865,
       "type": "boardgame",
       "name": "Songs of Far Shores: Omen Game 1",
@@ -382157,47 +379438,6 @@
         {
           "name": "thematic_rank",
           "value": 1305
-        }
-      ]
-    },
-    {
-      "id": 9888,
-      "type": "boardgame",
-      "name": "Rage",
-      "description": "Rage is a push your luck, deck building, pattern building board game from 1995. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 160-170 minutes.",
-      "yearpublished": 1995,
-      "minplayers": 4,
-      "maxplayers": 8,
-      "playingtime": 160,
-      "minplaytime": 160,
-      "maxplaytime": 170,
-      "minage": 10,
-      "mechanics": [
-        "Push Your Luck",
-        "Deck Building",
-        "Pattern Building",
-        "Point to Point Movement"
-      ],
-      "categories": [
-        "Abstract",
-        "Memory"
-      ],
-      "expansions": [
-        "Expansion Pack 1",
-        "Explorers & Pirates"
-      ],
-      "stats": {
-        "usersrated": 618,
-        "average": 6.11867,
-        "bayesaverage": 5.5942,
-        "stddev": 0.81774,
-        "median": 7.15638,
-        "owned": 918
-      },
-      "subranks": [
-        {
-          "name": "cgs_rank",
-          "value": 245
         }
       ]
     },
@@ -386180,40 +383420,6 @@
         "stddev": 0.65514,
         "median": 8.33055,
         "owned": 1060
-      },
-      "subranks": []
-    },
-    {
-      "id": 9995,
-      "type": "boardgame",
-      "name": "12 Rivers",
-      "description": "12 Rivers is a tile placement, pattern building, storytelling board game from 2022. Players compete for resources, build their empires and make strategic decisions. Ideal for 2-4 players, playing time approx. 25-45 minutes.",
-      "yearpublished": 2022,
-      "minplayers": 1,
-      "maxplayers": 4,
-      "playingtime": 40,
-      "minplaytime": 25,
-      "maxplaytime": 45,
-      "minage": 10,
-      "mechanics": [
-        "Tile Placement",
-        "Pattern Building",
-        "Storytelling",
-        "Dice Rolling"
-      ],
-      "categories": [
-        "Modern Age",
-        "Strategy",
-        "Bluffing"
-      ],
-      "expansions": [],
-      "stats": {
-        "usersrated": 181,
-        "average": 6.94343,
-        "bayesaverage": 5.59204,
-        "stddev": 1.72324,
-        "median": 8.65718,
-        "owned": 351
       },
       "subranks": []
     },
