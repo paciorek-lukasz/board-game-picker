@@ -1,0 +1,136 @@
+// Command catalog runs the catalog gRPC service.
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kelseyhightower/envconfig"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/health"
+	healthpb "google.golang.org/grpc/health/grpc_health_v1"
+	"google.golang.org/grpc/reflection"
+
+	pb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
+	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/games"
+	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/transport/rpc"
+)
+
+const (
+	dbPingTimeout       = 5 * time.Second
+	gracefulStopTimeout = 10 * time.Second
+)
+
+// config is read from CATALOG_* environment variables.
+type config struct {
+	DatabaseDSN string `envconfig:"DB_DSN" required:"true"`
+	GRPCAddr    string `envconfig:"GRPC_ADDR" default:":50051"`
+	LogLevel    string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "catalog:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	var cfg config
+	if err := envconfig.Process("catalog", &cfg); err != nil {
+		return fmt.Errorf("load config: %w", err)
+	}
+
+	logger, err := newLogger(cfg.LogLevel)
+	if err != nil {
+		return err
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := pgxpool.New(ctx, cfg.DatabaseDSN)
+	if err != nil {
+		return fmt.Errorf("create database pool: %w", err)
+	}
+	defer pool.Close()
+
+	pingCtx, cancel := context.WithTimeout(ctx, dbPingTimeout)
+	defer cancel()
+	if err := pool.Ping(pingCtx); err != nil {
+		return fmt.Errorf("ping database: %w", err)
+	}
+
+	lis, err := net.Listen("tcp", cfg.GRPCAddr)
+	if err != nil {
+		return fmt.Errorf("listen on %s: %w", cfg.GRPCAddr, err)
+	}
+
+	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(
+		rpc.RecoveryInterceptor(logger), // outermost, so the logger below sees the recovered error
+		rpc.LoggingInterceptor(logger),
+	))
+
+	pb.RegisterCatalogServiceServer(srv, rpc.NewGrpcServer(games.NewServiceWithPostgresDb(pool)))
+
+	healthServer := health.NewServer()
+	healthpb.RegisterHealthServer(srv, healthServer)
+	healthServer.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)
+
+	reflection.Register(srv)
+
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- srv.Serve(lis) }()
+
+	logger.Info("catalog service started", "addr", lis.Addr().String())
+
+	select {
+	case err := <-serveErr:
+		return fmt.Errorf("serve: %w", err)
+	case <-ctx.Done():
+		logger.Info("shutting down")
+	}
+
+	healthServer.Shutdown() // report NOT_SERVING while in-flight calls finish
+	shutdown(srv, logger)
+
+	if err := <-serveErr; err != nil && !errors.Is(err, grpc.ErrServerStopped) {
+		return fmt.Errorf("serve: %w", err)
+	}
+
+	return nil
+}
+
+// shutdown stops the server gracefully and falls back to a hard stop
+// when in-flight calls don't finish in time.
+func shutdown(srv *grpc.Server, logger *slog.Logger) {
+	done := make(chan struct{})
+	go func() {
+		srv.GracefulStop()
+		close(done)
+	}()
+
+	select {
+	case <-done:
+	case <-time.After(gracefulStopTimeout):
+		logger.Warn("graceful stop timed out, forcing stop")
+		srv.Stop()
+	}
+}
+
+func newLogger(level string) (*slog.Logger, error) {
+	var l slog.Level
+	if err := l.UnmarshalText([]byte(level)); err != nil {
+		return nil, fmt.Errorf("invalid CATALOG_LOG_LEVEL %q (use debug, info, warn or error): %w", level, err)
+	}
+
+	return slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: l})), nil
+}
