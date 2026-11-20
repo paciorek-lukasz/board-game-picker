@@ -3,6 +3,7 @@ package games
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -10,20 +11,39 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
 
+// storageStatusError is what the client and the server logs see differently:
+//   - gRPC sends the client only the status (code + safe, fixed message),
+//     because grpc-go uses GRPCStatus() when it exists;
+//   - Error() and Unwrap() keep the full cause (SQL text, hosts, ...) for logs.
+type storageStatusError struct {
+	status *status.Status
+	op     string
+	cause  error
+}
+
+func (e *storageStatusError) Error() string              { return fmt.Sprintf("%s: %v", e.op, e.cause) }
+func (e *storageStatusError) Unwrap() error              { return e.cause }
+func (e *storageStatusError) GRPCStatus() *status.Status { return e.status }
+
 // storageError translates an error returned by the repository into a gRPC
-// status error. internalMsg describes the failed operation and is only used
-// for errors that have no more specific code.
-func storageError(err error, internalMsg string) error {
+// status error. op describes the failed operation (used in logs only); the
+// client never receives text coming from the underlying error.
+func storageError(err error, op string) error {
+	var code codes.Code
+	var message string
+
 	switch {
 	case errors.Is(err, repository.ErrNotFound):
-		return status.Errorf(codes.NotFound, "game not found: %v", err)
+		code, message = codes.NotFound, "game not found"
 	case errors.Is(err, repository.ErrAlreadyExists):
-		return status.Errorf(codes.AlreadyExists, "game already exists: %v", err)
+		code, message = codes.AlreadyExists, "game with this name already exists"
 	case errors.Is(err, context.DeadlineExceeded):
-		return status.Errorf(codes.DeadlineExceeded, "%s: %v", internalMsg, err)
+		code, message = codes.DeadlineExceeded, "request timed out"
 	case errors.Is(err, context.Canceled):
-		return status.Errorf(codes.Canceled, "%s: %v", internalMsg, err)
+		code, message = codes.Canceled, "request canceled"
 	default:
-		return status.Errorf(codes.Internal, "%s: %v", internalMsg, err)
+		code, message = codes.Internal, "internal error"
 	}
+
+	return &storageStatusError{status: status.New(code, message), op: op, cause: err}
 }
