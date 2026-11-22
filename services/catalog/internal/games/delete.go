@@ -15,7 +15,7 @@ func (s *Service) DeleteGame(ctx context.Context, id domain.GameID) (*domain.Del
 	}
 
 	if err := s.postgresRepository.DeleteGame(ctx, id); err != nil {
-		return nil, storageError(err, "failed to delete game from storage")
+		return nil, toStatusError(err, "failed to delete game from storage")
 	}
 
 	return &domain.DeleteGameResponse{Deleted: true}, nil

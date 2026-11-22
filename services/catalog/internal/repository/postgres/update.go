@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
@@ -89,9 +88,8 @@ func orEmptySubranks(s []domain.Subrank) []domain.Subrank {
 }
 
 func wrapUpdateGameError(err error, id int64) error {
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return fmt.Errorf("update game %d: name %w: %w", id, repository.ErrAlreadyExists, err)
+	if isUniqueViolation(err) {
+		return fmt.Errorf("update game %d: %w: %w", id, repository.ErrAlreadyExists, err)
 	}
 
 	return fmt.Errorf("update game %d: %w", id, err)

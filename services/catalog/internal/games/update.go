@@ -28,14 +28,14 @@ func (s *Service) UpdateGame(ctx context.Context, req *domain.UpdateGameRequest)
 
 	game, err := s.postgresRepository.GetGame(ctx, id)
 	if err != nil {
-		return nil, storageError(err, "failed to get game from storage")
+		return nil, toStatusError(err, "failed to get game from storage")
 	}
 
 	applyGameUpdate(game, req)
 
 	updated, err := s.postgresRepository.UpdateGame(ctx, game)
 	if err != nil {
-		return nil, storageError(err, "failed to update game in storage")
+		return nil, toStatusError(err, "failed to update game in storage")
 	}
 
 	return &domain.UpdateGameResponse{Game: updated}, nil

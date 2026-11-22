@@ -49,3 +49,15 @@ func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 		return resp, err
 	}
 }
+
+// UnaryInterceptors returns the interceptors of the catalog server, outermost first.
+//
+// Logging wraps Recovery: a panic is turned into an Internal error by the inner
+// Recovery, so the outer Logging still sees the finished call and writes its
+// "grpc call" line (method, code, duration) for it.
+func UnaryInterceptors(logger *slog.Logger) []grpc.UnaryServerInterceptor {
+	return []grpc.UnaryServerInterceptor{
+		LoggingInterceptor(logger),
+		RecoveryInterceptor(logger),
+	}
+}

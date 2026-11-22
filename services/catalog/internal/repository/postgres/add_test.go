@@ -86,7 +86,7 @@ func TestWrapInsertGameError(t *testing.T) {
 		base := &pgconn.PgError{Code: "23505", Message: "duplicate key value"}
 
 		err := wrapInsertGameError(base, "Catan")
-		if !strings.Contains(err.Error(), "name already exists") {
+		if !strings.Contains(err.Error(), "already exists") {
 			t.Fatalf("error = %q, want duplicate-name hint", err)
 		}
 

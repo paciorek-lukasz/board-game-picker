@@ -25,10 +25,10 @@ func (e *storageStatusError) Error() string              { return fmt.Sprintf("%
 func (e *storageStatusError) Unwrap() error              { return e.cause }
 func (e *storageStatusError) GRPCStatus() *status.Status { return e.status }
 
-// storageError translates an error returned by the repository into a gRPC
+// toStatusError translates an error returned by the repository into a gRPC
 // status error. op describes the failed operation (used in logs only); the
 // client never receives text coming from the underlying error.
-func storageError(err error, op string) error {
+func toStatusError(err error, op string) error {
 	var code codes.Code
 	var message string
 

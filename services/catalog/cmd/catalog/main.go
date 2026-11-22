@@ -97,10 +97,7 @@ func run() error {
 		return fmt.Errorf("listen on %s: %w", cfg.GRPCAddr, err)
 	}
 
-	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		rpc.RecoveryInterceptor(logger), // outermost, so the logger below sees the recovered error
-		rpc.LoggingInterceptor(logger),
-	))
+	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
 
 	pb.RegisterCatalogServiceServer(srv, rpc.NewGrpcServer(games.NewServiceWithPostgresDb(pool)))
 
