@@ -1,0 +1,132 @@
+# Catalog service
+
+gRPC service that stores and serves the board game catalog. Data lives in its own PostgreSQL database; the service is an independent Go module (`services/catalog/go.mod`).
+
+## API
+
+Defined in [`proto/catalog`](../../proto/catalog) (`catalog.CatalogService`):
+
+| RPC | Description |
+|---|---|
+| `GetGame` | one game by id |
+| `GetGames` | list with filters, sorting and paging |
+| `AddGame` | create a game |
+| `UpdateGame` | partial update: only fields set in the request change |
+| `DeleteGame` | delete a game by id |
+
+`GetGames` request fields. All filters are optional and combined with AND:
+
+- `name_contains`: case-insensitive fragment of the game name
+- `types`: game type is one of the listed values (`boardgame`, `boardgameexpansion`)
+- `min_players`: the game supports **at least** this many players (its `max_players` >= value)
+- `max_players`: the game supports **at most** this many players (its `min_players` <= value)
+- `playing_time_max`: the game fits within this many minutes (uses `max_play_time`, or `playing_time` when missing; games with no time data are excluded)
+- `min_age`: the game's minimum age is <= value
+- `mechanics`: the game must have **all** listed mechanics
+- `categories`: the game must have **at least one** of the listed categories
+- `min_bayes_average`: Bayes average rating >= value
+- `min_users_rated`: number of ratings >= value
+- `exclude_expansions`: accepted by the API but **not implemented yet** (currently ignored)
+- `sort_by`: `RANK`, `BAYES_AVERAGE`, `AVERAGE`, `USERS_RATED`, `YEAR_PUBLISHED`, `NAME` or `PLAYING_TIME` (default: by id)
+- `sort_order`: `ASC` or `DESC`
+- `limit`: page size (default 50, max 500)
+- `offset`: number of games to skip
+
+The response has `games` and `total`. Note: `total` is currently the number of games returned in this page, not the total number of matches.
+
+### Errors
+
+Clients only get a fixed, safe message; the full cause (SQL text, hosts, ...) is written to the server log.
+
+| Code | When |
+|---|---|
+| `InvalidArgument` | missing/invalid id, empty name |
+| `NotFound` | game does not exist |
+| `AlreadyExists` | a game with this name already exists (names are unique) |
+| `DeadlineExceeded` / `Canceled` | request timed out / was canceled |
+| `Internal` | anything else (including recovered panics) |
+
+The server also exposes the standard gRPC health service (`grpc.health.v1.Health`) and server reflection.
+
+## Configuration
+
+Environment variables (prefix `CATALOG_`):
+
+| Variable | Default | Description |
+|---|---|---|
+| `CATALOG_DB_HOST` | **required** | PostgreSQL host |
+| `CATALOG_DB_PORT` | `5432` | PostgreSQL port |
+| `CATALOG_DB_NAME` | **required** | database name |
+| `CATALOG_DB_USER` | **required** | database user (secret) |
+| `CATALOG_DB_PASSWORD` | **required** | database password (secret) |
+| `CATALOG_DB_SSLMODE` | `disable` | PostgreSQL `sslmode` (`disable`, `require`, `verify-full`, ...) |
+| `CATALOG_GRPC_ADDR` | `:50051` | address to listen on |
+| `CATALOG_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+
+Host, port, name and sslmode are plain settings (a Kubernetes `ConfigMap` or `value:`), while user and password are meant to come from a Kubernetes `Secret` (`secretKeyRef`). The connection URL is built in code, so special characters in the password need no manual escaping.
+
+Logs are JSON lines on stderr (one line per gRPC call: method, code, duration, and the full error if any).
+
+## Local development
+
+Requirements: Go, Docker (with Compose).
+
+```sh
+cd services/catalog
+make db-up      # PostgreSQL 16 in Docker, waits until healthy
+make migrate    # create the schema (migrations/)
+make run        # start the service on :50051
+```
+
+(From the repository root use `make -C services/catalog <target>`.)
+
+Try it with [grpcurl](https://github.com/fullstorydev/grpcurl) (`brew install grpcurl`; reflection is enabled, so no `.proto` is needed):
+
+```sh
+grpcurl -plaintext localhost:50051 list
+grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check
+
+grpcurl -plaintext -d '{"type":"boardgame","name":"Catan","min_players":3,"max_players":4}' \
+  localhost:50051 catalog.CatalogService/AddGame
+grpcurl -plaintext -d '{"name_contains":"cat","min_players":3}' \
+  localhost:50051 catalog.CatalogService/GetGames
+grpcurl -plaintext -d '{"id":1}' localhost:50051 catalog.CatalogService/GetGame
+```
+
+### Make targets
+
+Run `make help`:
+
+| Target | Description |
+|---|---|
+| `db-up` / `db-down` | start / stop local PostgreSQL (data is kept in a Docker volume) |
+| `db-reset` | stop PostgreSQL and **delete** its data |
+| `migrate` / `migrate-down` | apply all migrations / revert the last one |
+| `run` | run the service locally |
+| `test` | run unit tests |
+
+The Make defaults match `docker-compose.yml`; override them like `make run CATALOG_GRPC_ADDR=:9000` or `make run CATALOG_DB_HOST=db.local`.
+
+## Project layout
+
+```
+services/catalog/
+├── cmd/catalog/            # main: config, wiring, graceful shutdown
+├── internal/
+│   ├── domain/             # domain models
+│   ├── games/              # service (validation, error mapping)
+│   ├── repository/         # repository interface and filters
+│   │   └── postgres/       # PostgreSQL implementation (pgx)
+│   └── transport/rpc/      # gRPC server, mappers, interceptors
+├── migrations/             # SQL migrations (golang-migrate format)
+├── docker-compose.yml      # local PostgreSQL + migrate tool
+└── Makefile
+```
+
+## Tests
+
+```sh
+make test
+```
+
+Unit tests cover the service, the PostgreSQL query building and error translation, the gRPC server and the interceptors. There are no integration tests against a real database yet.

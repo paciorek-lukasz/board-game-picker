@@ -1,0 +1,47 @@
+# Run from services/catalog (or `make -C services/catalog <target>`).
+
+# Local development defaults (match docker-compose.yml); override with e.g. `make run CATALOG_GRPC_ADDR=:9000`
+CATALOG_DB_HOST     ?= localhost
+CATALOG_DB_PORT     ?= 5432
+CATALOG_DB_NAME     ?= catalog
+CATALOG_DB_USER     ?= catalog
+CATALOG_DB_PASSWORD ?= catalog
+CATALOG_GRPC_ADDR   ?= :50051
+CATALOG_LOG_LEVEL   ?= info
+
+.PHONY: help db-up db-down db-reset migrate migrate-down run test
+
+help:
+	@echo "Available targets:"
+	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
+
+## db-up:        start local Postgres (docker compose) and wait until it is healthy
+db-up:
+	docker compose up -d --wait postgres
+
+## db-down:      stop local Postgres (data is kept in a volume)
+db-down:
+	docker compose down
+
+## db-reset:     stop Postgres and DELETE its data volume
+db-reset:
+	docker compose down -v
+
+## migrate:      apply all migrations
+migrate:
+	docker compose run --rm migrate up
+
+## migrate-down: revert the last migration
+migrate-down:
+	docker compose run --rm migrate down 1
+
+## run:          run the service locally (needs db-up and migrate)
+run:
+	CATALOG_DB_HOST='$(CATALOG_DB_HOST)' CATALOG_DB_PORT='$(CATALOG_DB_PORT)' CATALOG_DB_NAME='$(CATALOG_DB_NAME)' \
+	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
+	CATALOG_GRPC_ADDR='$(CATALOG_GRPC_ADDR)' CATALOG_LOG_LEVEL='$(CATALOG_LOG_LEVEL)' \
+		go run ./cmd/catalog
+
+## test:         run unit tests
+test:
+	go test ./...

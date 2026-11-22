@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/url"
 	"os"
 	"os/signal"
 	"syscall"
@@ -31,9 +32,31 @@ const (
 
 // config is read from CATALOG_* environment variables.
 type config struct {
-	DatabaseDSN string `envconfig:"DB_DSN" required:"true"`
-	GRPCAddr    string `envconfig:"GRPC_ADDR" default:":50051"`
-	LogLevel    string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
+	// Database: host, port, name and sslmode are plain settings (ConfigMap),
+	// user and password are secrets (Kubernetes Secret).
+	DBHost     string `envconfig:"DB_HOST" required:"true"`
+	DBPort     string `envconfig:"DB_PORT" default:"5432"`
+	DBName     string `envconfig:"DB_NAME" required:"true"`
+	DBUser     string `envconfig:"DB_USER" required:"true"`
+	DBPassword string `envconfig:"DB_PASSWORD" required:"true"`
+	DBSSLMode  string `envconfig:"DB_SSLMODE" default:"disable"`
+
+	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50051"`
+	LogLevel string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
+}
+
+// databaseURL builds the PostgreSQL connection URL. url.UserPassword takes
+// care of escaping special characters in the user name and password.
+func (c config) databaseURL() string {
+	u := url.URL{
+		Scheme:   "postgres",
+		User:     url.UserPassword(c.DBUser, c.DBPassword),
+		Host:     net.JoinHostPort(c.DBHost, c.DBPort),
+		Path:     "/" + c.DBName,
+		RawQuery: url.Values{"sslmode": {c.DBSSLMode}}.Encode(),
+	}
+
+	return u.String()
 }
 
 func main() {
@@ -57,7 +80,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := pgxpool.New(ctx, cfg.DatabaseDSN)
+	pool, err := pgxpool.New(ctx, cfg.databaseURL())
 	if err != nil {
 		return fmt.Errorf("create database pool: %w", err)
 	}

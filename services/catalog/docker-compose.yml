@@ -1,4 +1,6 @@
-# Local development stack. Credentials below are for local use only.
+# Local development stack for the catalog service. Credentials below are for local use only.
+name: catalog
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -25,7 +27,7 @@ services:
       postgres:
         condition: service_healthy
     volumes:
-      - ./services/catalog/migrations:/migrations:ro
+      - ./migrations:/migrations:ro
     entrypoint:
       - migrate
       - -path=/migrations
