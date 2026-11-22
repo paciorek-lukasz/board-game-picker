@@ -136,24 +136,23 @@ func (SortOrder) EnumDescriptor() ([]byte, []int) {
 
 // GetGamesRequest - filtering, sorting, pagination
 type GetGamesRequest struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	NameContains      string                 `protobuf:"bytes,1,opt,name=name_contains,json=nameContains,proto3" json:"name_contains,omitempty"`                // case-insensitive title fragment
-	Types             []string               `protobuf:"bytes,2,rep,name=types,proto3" json:"types,omitempty"`                                                  // boardgame, boardgameexpansion
-	MinPlayers        *int32                 `protobuf:"varint,3,opt,name=min_players,json=minPlayers,proto3,oneof" json:"min_players,omitempty"`               // game supports at least this many players
-	MaxPlayers        *int32                 `protobuf:"varint,4,opt,name=max_players,json=maxPlayers,proto3,oneof" json:"max_players,omitempty"`               // game supports at most this many players
-	PlayingTimeMax    *int32                 `protobuf:"varint,5,opt,name=playing_time_max,json=playingTimeMax,proto3,oneof" json:"playing_time_max,omitempty"` // game must fit within X minutes
-	MinAge            *int32                 `protobuf:"varint,6,opt,name=min_age,json=minAge,proto3,oneof" json:"min_age,omitempty"`                           // minimum player age
-	Mechanics         []string               `protobuf:"bytes,7,rep,name=mechanics,proto3" json:"mechanics,omitempty"`                                          // AND - game must have all listed mechanics
-	Categories        []string               `protobuf:"bytes,8,rep,name=categories,proto3" json:"categories,omitempty"`                                        // OR - game must have at least one
-	MinBayesAverage   *float64               `protobuf:"fixed64,9,opt,name=min_bayes_average,json=minBayesAverage,proto3,oneof" json:"min_bayes_average,omitempty"`
-	MinUsersRated     *float64               `protobuf:"fixed64,10,opt,name=min_users_rated,json=minUsersRated,proto3,oneof" json:"min_users_rated,omitempty"`
-	ExcludeExpansions []int64                `protobuf:"varint,11,rep,packed,name=exclude_expansions,json=excludeExpansions,proto3" json:"exclude_expansions,omitempty"` // skip games that expand these IDs
-	SortBy            SortBy                 `protobuf:"varint,12,opt,name=sort_by,json=sortBy,proto3,enum=catalog.SortBy" json:"sort_by,omitempty"`
-	SortOrder         SortOrder              `protobuf:"varint,13,opt,name=sort_order,json=sortOrder,proto3,enum=catalog.SortOrder" json:"sort_order,omitempty"`
-	Limit             int32                  `protobuf:"varint,14,opt,name=limit,proto3" json:"limit,omitempty"` // 0 = no limit
-	Offset            int32                  `protobuf:"varint,15,opt,name=offset,proto3" json:"offset,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	NameContains    string                 `protobuf:"bytes,1,opt,name=name_contains,json=nameContains,proto3" json:"name_contains,omitempty"`                // case-insensitive title fragment
+	Types           []string               `protobuf:"bytes,2,rep,name=types,proto3" json:"types,omitempty"`                                                  // boardgame, boardgameexpansion
+	MinPlayers      *int32                 `protobuf:"varint,3,opt,name=min_players,json=minPlayers,proto3,oneof" json:"min_players,omitempty"`               // game supports at least this many players
+	MaxPlayers      *int32                 `protobuf:"varint,4,opt,name=max_players,json=maxPlayers,proto3,oneof" json:"max_players,omitempty"`               // game supports at most this many players
+	PlayingTimeMax  *int32                 `protobuf:"varint,5,opt,name=playing_time_max,json=playingTimeMax,proto3,oneof" json:"playing_time_max,omitempty"` // game must fit within X minutes
+	MinAge          *int32                 `protobuf:"varint,6,opt,name=min_age,json=minAge,proto3,oneof" json:"min_age,omitempty"`                           // minimum player age
+	Mechanics       []string               `protobuf:"bytes,7,rep,name=mechanics,proto3" json:"mechanics,omitempty"`                                          // AND - game must have all listed mechanics
+	Categories      []string               `protobuf:"bytes,8,rep,name=categories,proto3" json:"categories,omitempty"`                                        // OR - game must have at least one
+	MinBayesAverage *float64               `protobuf:"fixed64,9,opt,name=min_bayes_average,json=minBayesAverage,proto3,oneof" json:"min_bayes_average,omitempty"`
+	MinUsersRated   *float64               `protobuf:"fixed64,10,opt,name=min_users_rated,json=minUsersRated,proto3,oneof" json:"min_users_rated,omitempty"`
+	SortBy          SortBy                 `protobuf:"varint,12,opt,name=sort_by,json=sortBy,proto3,enum=catalog.SortBy" json:"sort_by,omitempty"`
+	SortOrder       SortOrder              `protobuf:"varint,13,opt,name=sort_order,json=sortOrder,proto3,enum=catalog.SortOrder" json:"sort_order,omitempty"`
+	Limit           int32                  `protobuf:"varint,14,opt,name=limit,proto3" json:"limit,omitempty"` // 0 = no limit
+	Offset          int32                  `protobuf:"varint,15,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetGamesRequest) Reset() {
@@ -254,13 +253,6 @@ func (x *GetGamesRequest) GetMinUsersRated() float64 {
 		return *x.MinUsersRated
 	}
 	return 0
-}
-
-func (x *GetGamesRequest) GetExcludeExpansions() []int64 {
-	if x != nil {
-		return x.ExcludeExpansions
-	}
-	return nil
 }
 
 func (x *GetGamesRequest) GetSortBy() SortBy {
@@ -902,7 +894,7 @@ var File_proto_catalog_catalog_proto protoreflect.FileDescriptor
 
 const file_proto_catalog_catalog_proto_rawDesc = "" +
 	"\n" +
-	"\x1bproto/catalog/catalog.proto\x12\acatalog\x1a!proto/catalog/catalogmodels.proto\"\xa6\x05\n" +
+	"\x1bproto/catalog/catalog.proto\x12\acatalog\x1a!proto/catalog/catalogmodels.proto\"\x91\x05\n" +
 	"\x0fGetGamesRequest\x12#\n" +
 	"\rname_contains\x18\x01 \x01(\tR\fnameContains\x12\x14\n" +
 	"\x05types\x18\x02 \x03(\tR\x05types\x12$\n" +
@@ -918,8 +910,7 @@ const file_proto_catalog_catalog_proto_rawDesc = "" +
 	"categories\x12/\n" +
 	"\x11min_bayes_average\x18\t \x01(\x01H\x04R\x0fminBayesAverage\x88\x01\x01\x12+\n" +
 	"\x0fmin_users_rated\x18\n" +
-	" \x01(\x01H\x05R\rminUsersRated\x88\x01\x01\x12-\n" +
-	"\x12exclude_expansions\x18\v \x03(\x03R\x11excludeExpansions\x12(\n" +
+	" \x01(\x01H\x05R\rminUsersRated\x88\x01\x01\x12(\n" +
 	"\asort_by\x18\f \x01(\x0e2\x0f.catalog.SortByR\x06sortBy\x121\n" +
 	"\n" +
 	"sort_order\x18\r \x01(\x0e2\x12.catalog.SortOrderR\tsortOrder\x12\x14\n" +
@@ -931,7 +922,7 @@ const file_proto_catalog_catalog_proto_rawDesc = "" +
 	"\n" +
 	"\b_min_ageB\x14\n" +
 	"\x12_min_bayes_averageB\x12\n" +
-	"\x10_min_users_rated\"M\n" +
+	"\x10_min_users_ratedJ\x04\b\v\x10\fR\x12exclude_expansions\"M\n" +
 	"\x10GetGamesResponse\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12#\n" +
 	"\x05games\x18\x02 \x03(\v2\r.catalog.GameR\x05games\" \n" +

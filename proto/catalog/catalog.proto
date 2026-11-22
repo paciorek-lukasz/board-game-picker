@@ -35,7 +35,8 @@ message GetGamesRequest {
     repeated string categories = 8; // OR - game must have at least one
     optional double min_bayes_average = 9;
     optional double min_users_rated = 10;
-    repeated int64 exclude_expansions = 11; // skip games that expand these IDs
+    reserved 11; // was exclude_expansions
+    reserved "exclude_expansions";
     SortBy sort_by = 12;
     SortOrder sort_order = 13;
     int32 limit = 14;  // 0 = no limit

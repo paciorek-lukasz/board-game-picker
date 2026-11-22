@@ -11,21 +11,20 @@ func mapProtoGetGamesRequestToDomain(pbReq *pb.GetGamesRequest) *domain.GetGames
 	}
 
 	return &domain.GetGamesRequest{
-		NameContains:      pbReq.GetNameContains(),
-		Types:             pbReq.GetTypes(),
-		MinPlayers:        pbReq.GetMinPlayers(),
-		MaxPlayers:        pbReq.GetMaxPlayers(),
-		PlayingTimeMax:    pbReq.GetPlayingTimeMax(),
-		MinAge:            pbReq.GetMinAge(),
-		Mechanics:         pbReq.GetMechanics(),
-		Categories:        pbReq.GetCategories(),
-		MinBayesAverage:   pbReq.GetMinBayesAverage(),
-		MinUsersRated:     pbReq.GetMinUsersRated(),
-		ExcludeExpansions: pbReq.GetExcludeExpansions(),
-		SortBy:            mapSortBy(pbReq.GetSortBy()),
-		SortOrder:         mapSortOrder(pbReq.GetSortOrder()),
-		Limit:             pbReq.GetLimit(),
-		Offset:            pbReq.GetOffset(),
+		NameContains:    pbReq.GetNameContains(),
+		Types:           pbReq.GetTypes(),
+		MinPlayers:      pbReq.GetMinPlayers(),
+		MaxPlayers:      pbReq.GetMaxPlayers(),
+		PlayingTimeMax:  pbReq.GetPlayingTimeMax(),
+		MinAge:          pbReq.GetMinAge(),
+		Mechanics:       pbReq.GetMechanics(),
+		Categories:      pbReq.GetCategories(),
+		MinBayesAverage: pbReq.GetMinBayesAverage(),
+		MinUsersRated:   pbReq.GetMinUsersRated(),
+		SortBy:          mapSortBy(pbReq.GetSortBy()),
+		SortOrder:       mapSortOrder(pbReq.GetSortOrder()),
+		Limit:           pbReq.GetLimit(),
+		Offset:          pbReq.GetOffset(),
 	}
 }
 

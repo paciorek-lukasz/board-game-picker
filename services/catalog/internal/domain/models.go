@@ -107,9 +107,8 @@ type GetGamesRequest struct {
 	MinBayesAverage float64
 	MinUsersRated   float64 // patrz uwaga 1
 	// skip games that expand these IDs
-	ExcludeExpansions []int64
-	SortBy            SortBy
-	SortOrder         SortOrder
+	SortBy    SortBy
+	SortOrder SortOrder
 	// 0 = no limit
 	Limit  int32
 	Offset int32

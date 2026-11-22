@@ -26,7 +26,6 @@ Defined in [`proto/catalog`](../../proto/catalog) (`catalog.CatalogService`):
 - `categories`: the game must have **at least one** of the listed categories
 - `min_bayes_average`: Bayes average rating >= value
 - `min_users_rated`: number of ratings >= value
-- `exclude_expansions`: accepted by the API but **not implemented yet** (currently ignored)
 - `sort_by`: `RANK`, `BAYES_AVERAGE`, `AVERAGE`, `USERS_RATED`, `YEAR_PUBLISHED`, `NAME` or `PLAYING_TIME` (default: by id)
 - `sort_order`: `ASC` or `DESC`
 - `limit`: page size (default 50, max 500)
