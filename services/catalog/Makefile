@@ -1,13 +1,14 @@
 # Run from services/catalog (or `make -C services/catalog <target>`).
 
 # Local development defaults (match docker-compose.yml); override with e.g. `make run CATALOG_GRPC_ADDR=:9000`
-CATALOG_DB_HOST     ?= localhost
-CATALOG_DB_PORT     ?= 5432
-CATALOG_DB_NAME     ?= catalog
-CATALOG_DB_USER     ?= catalog
-CATALOG_DB_PASSWORD ?= catalog
-CATALOG_GRPC_ADDR   ?= :50051
-CATALOG_LOG_LEVEL   ?= info
+CATALOG_DB_HOST         ?= localhost
+CATALOG_DB_PORT         ?= 5432
+CATALOG_DB_NAME         ?= catalog
+CATALOG_DB_USER         ?= catalog
+CATALOG_DB_PASSWORD     ?= catalog
+CATALOG_GRPC_ADDR       ?= :50051
+CATALOG_GRPC_REFLECTION ?= true
+CATALOG_LOG_LEVEL       ?= info
 
 .PHONY: help db-up db-down db-reset migrate migrate-down seed run test docker-build up logs
 
@@ -45,7 +46,8 @@ seed:
 run:
 	CATALOG_DB_HOST='$(CATALOG_DB_HOST)' CATALOG_DB_PORT='$(CATALOG_DB_PORT)' CATALOG_DB_NAME='$(CATALOG_DB_NAME)' \
 	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
-	CATALOG_GRPC_ADDR='$(CATALOG_GRPC_ADDR)' CATALOG_LOG_LEVEL='$(CATALOG_LOG_LEVEL)' \
+	CATALOG_GRPC_ADDR='$(CATALOG_GRPC_ADDR)' CATALOG_GRPC_REFLECTION='$(CATALOG_GRPC_REFLECTION)' \
+	CATALOG_LOG_LEVEL='$(CATALOG_LOG_LEVEL)' \
 		go run ./cmd/catalog
 
 ## docker-build: build the catalog image (tag: catalog:dev)

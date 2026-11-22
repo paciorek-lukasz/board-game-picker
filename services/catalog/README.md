@@ -45,7 +45,7 @@ Clients only get a fixed, safe message; the full cause (SQL text, hosts, ...) is
 | `DeadlineExceeded` / `Canceled` | request timed out / was canceled |
 | `Internal` | anything else (including recovered panics) |
 
-The server also exposes the standard gRPC health service (`grpc.health.v1.Health`) and server reflection.
+The server also exposes the standard gRPC health service (`grpc.health.v1.Health`). Server reflection is **off by default** (it reveals the whole API to anyone who can reach the port) and is enabled for local development by `make run` and `docker-compose.yml` (see `CATALOG_GRPC_REFLECTION` below).
 
 ## Configuration
 
@@ -60,6 +60,7 @@ Environment variables (prefix `CATALOG_`):
 | `CATALOG_DB_PASSWORD` | **required** | database password (secret) |
 | `CATALOG_DB_SSLMODE` | `disable` | PostgreSQL `sslmode` (`disable`, `require`, `verify-full`, ...) |
 | `CATALOG_GRPC_ADDR` | `:50051` | address to listen on |
+| `CATALOG_GRPC_REFLECTION` | `false` | `true` enables gRPC server reflection (used by `grpcurl` without a `.proto`) |
 | `CATALOG_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 
 Host, port, name and sslmode are plain settings (a Kubernetes `ConfigMap` or `value:`), while user and password are meant to come from a Kubernetes `Secret` (`secretKeyRef`). The connection URL is built in code, so special characters in the password need no manual escaping.
@@ -80,7 +81,7 @@ make run        # start the service on :50051
 
 (From the repository root use `make -C services/catalog <target>`.)
 
-Try it with [grpcurl](https://github.com/fullstorydev/grpcurl) (`brew install grpcurl`; reflection is enabled, so no `.proto` is needed):
+Try it with [grpcurl](https://github.com/fullstorydev/grpcurl) (`brew install grpcurl`; reflection is enabled by `make run` and compose, so no `.proto` is needed):
 
 ```sh
 grpcurl -plaintext localhost:50051 list

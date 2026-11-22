@@ -42,7 +42,10 @@ type config struct {
 	DBSSLMode  string `envconfig:"DB_SSLMODE" default:"disable"`
 
 	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50051"`
-	LogLevel string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
+	// GRPCReflection exposes the full API description to anyone who can reach the
+	// port (handy for grpcurl in development), so it is off unless asked for.
+	GRPCReflection bool   `envconfig:"GRPC_REFLECTION" default:"false"`
+	LogLevel       string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
 }
 
 // databaseURL builds the PostgreSQL connection URL. url.UserPassword takes
@@ -105,12 +108,14 @@ func run() error {
 	healthpb.RegisterHealthServer(srv, healthServer)
 	healthServer.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)
 
-	reflection.Register(srv)
+	if cfg.GRPCReflection {
+		reflection.Register(srv)
+	}
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- srv.Serve(lis) }()
 
-	logger.Info("catalog service started", "addr", lis.Addr().String())
+	logger.Info("catalog service started", "addr", lis.Addr().String(), "reflection", cfg.GRPCReflection)
 
 	select {
 	case err := <-serveErr:
