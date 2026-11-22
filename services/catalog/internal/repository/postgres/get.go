@@ -83,6 +83,17 @@ func (r *postgresRepository) GetGames(ctx context.Context, filters *repository.G
 	return result, nil
 }
 
+func (r *postgresRepository) CountGames(ctx context.Context, filters *repository.GameFilters) (int64, error) {
+	q, args := buildGetGamesCountQuery(filters)
+
+	var total int64
+	if err := r.pool.QueryRow(ctx, q, args...).Scan(&total); err != nil {
+		return 0, fmt.Errorf("count games: %w", err)
+	}
+
+	return total, nil
+}
+
 func buildGetGamesQuery(f *repository.GameFilters) (string, []any) {
 	if f == nil {
 		f = &repository.GameFilters{}

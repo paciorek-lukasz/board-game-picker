@@ -31,14 +31,21 @@ func (s *Service) GetGame(ctx context.Context, id domain.GameID) (*domain.GetGam
 }
 
 func (s *Service) GetGames(ctx context.Context, req *domain.GetGamesRequest) (*domain.GetGamesResponse, error) {
-	resp, err := s.postgresRepository.GetGames(ctx, prepareGameFilters(req))
+	filters := prepareGameFilters(req)
+
+	resp, err := s.postgresRepository.GetGames(ctx, filters)
 	if err != nil {
 		return nil, storageError(err, "failed to get games from storage")
 	}
 
+	total, err := s.postgresRepository.CountGames(ctx, filters)
+	if err != nil {
+		return nil, storageError(err, "failed to count games in storage")
+	}
+
 	return &domain.GetGamesResponse{
 		Games: resp,
-		Total: int64(len(resp)),
+		Total: total,
 	}, nil
 }
 

@@ -14,6 +14,7 @@ import (
 type fakeRepository struct {
 	getGameFn    func(ctx context.Context, id domain.GameID) (*domain.Game, error)
 	getGamesFn   func(ctx context.Context, f *repository.GameFilters) ([]*domain.Game, error)
+	countGamesFn func(ctx context.Context, f *repository.GameFilters) (int64, error)
 	addGameFn    func(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error)
 	updateGameFn func(ctx context.Context, g *domain.Game) (*domain.Game, error)
 	deleteGameFn func(ctx context.Context, id domain.GameID) error
@@ -22,6 +23,7 @@ type fakeRepository struct {
 	// last inputs
 	gotID      domain.GameID
 	gotFilters *repository.GameFilters
+	gotCount   *repository.GameFilters
 	gotAdd     *domain.AddGameRequest
 	gotUpdate  *domain.Game
 }
@@ -45,6 +47,12 @@ func (f *fakeRepository) GetGames(ctx context.Context, fl *repository.GameFilter
 	f.count("GetGames")
 	f.gotFilters = fl
 	return f.getGamesFn(ctx, fl)
+}
+
+func (f *fakeRepository) CountGames(ctx context.Context, fl *repository.GameFilters) (int64, error) {
+	f.count("CountGames")
+	f.gotCount = fl
+	return f.countGamesFn(ctx, fl)
 }
 
 func (f *fakeRepository) AddGame(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error) {
