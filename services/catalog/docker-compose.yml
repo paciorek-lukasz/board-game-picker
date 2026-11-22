@@ -18,6 +18,23 @@ services:
       timeout: 3s
       retries: 20
 
+  # The service itself, built from the repository root (it needs ./proto).
+  # Apply the schema first (`make migrate`); `make up` starts postgres and catalog.
+  catalog:
+    build:
+      context: ../..
+      dockerfile: services/catalog/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CATALOG_DB_HOST: postgres
+      CATALOG_DB_NAME: catalog
+      CATALOG_DB_USER: catalog
+      CATALOG_DB_PASSWORD: catalog
+    ports:
+      - "50051:50051"
+
   # One-off tool: `docker compose run --rm migrate [up|down 1|version]` (see `make migrate`).
   # Not started by `docker compose up` because of the "tools" profile.
   migrate:

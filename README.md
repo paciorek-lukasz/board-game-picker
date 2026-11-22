@@ -6,7 +6,7 @@ The target architecture is described in [PLAN.md](PLAN.md).
 
 ## Services
 
-Each service is an independent Go module with its own database and (soon) its own Dockerfile.
+Each service is an independent Go module with its own database and its own Dockerfile.
 
 | Service | Status | Docs |
 |---|---|---|

@@ -9,7 +9,7 @@ CATALOG_DB_PASSWORD ?= catalog
 CATALOG_GRPC_ADDR   ?= :50051
 CATALOG_LOG_LEVEL   ?= info
 
-.PHONY: help db-up db-down db-reset migrate migrate-down seed run test
+.PHONY: help db-up db-down db-reset migrate migrate-down seed run test docker-build up logs
 
 help:
 	@echo "Available targets:"
@@ -47,6 +47,18 @@ run:
 	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
 	CATALOG_GRPC_ADDR='$(CATALOG_GRPC_ADDR)' CATALOG_LOG_LEVEL='$(CATALOG_LOG_LEVEL)' \
 		go run ./cmd/catalog
+
+## docker-build: build the catalog image (tag: catalog:dev)
+docker-build:
+	docker build -f Dockerfile -t catalog:dev ../..
+
+## up:           start PostgreSQL and the catalog service as containers (run migrate first)
+up:
+	docker compose up -d --build --wait postgres catalog
+
+## logs:         follow the catalog container logs
+logs:
+	docker compose logs -f catalog
 
 ## test:         run unit tests
 test:

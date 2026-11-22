@@ -103,11 +103,26 @@ Run `make help`:
 | `db-up` / `db-down` | start / stop local PostgreSQL (data is kept in a Docker volume) |
 | `db-reset` | stop PostgreSQL and **delete** its data |
 | `migrate` / `migrate-down` | apply all migrations / revert the last one |
+| `docker-build` | build the `catalog:dev` image |
+| `up` / `logs` | start PostgreSQL and the catalog container / follow its logs |
 | `seed` | load sample games from `fixtures/games_fixture.json` (needs `migrate`) |
 | `run` | run the service locally |
 | `test` | run unit tests |
 
 The Make defaults match `docker-compose.yml`; override them like `make run CATALOG_GRPC_ADDR=:9000` or `make run CATALOG_DB_HOST=db.local`.
+
+### Running in containers
+
+The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.25-alpine`, run on `distroless/static:nonroot`, ~27 MB, non-root user). It must be built from the **repository root**, because the service needs `proto/`:
+
+```sh
+make docker-build   # docker build -f Dockerfile -t catalog:dev ../..
+make db-up migrate seed
+make up             # PostgreSQL + the catalog container (port 50051)
+make logs           # follow the container logs
+```
+
+`docker-compose.yml` passes the `CATALOG_DB_*` variables to the container (`CATALOG_DB_HOST=postgres`). The image has no shell, so use `grpcurl` from the host to talk to it. Port 50051 is shared with `make run`, so run one or the other.
 
 ### Sample data
 
@@ -132,7 +147,8 @@ services/catalog/
 │   │   └── postgres/       # PostgreSQL implementation (pgx)
 │   └── transport/rpc/      # gRPC server, mappers, interceptors
 ├── migrations/             # SQL migrations (golang-migrate format)
-├── docker-compose.yml      # local PostgreSQL + migrate tool
+├── Dockerfile              # multi-stage image (build context: repo root)
+├── docker-compose.yml      # local PostgreSQL, catalog container, migrate tool
 └── Makefile
 ```
 
