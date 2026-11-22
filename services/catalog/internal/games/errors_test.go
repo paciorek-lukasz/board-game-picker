@@ -53,7 +53,7 @@ func TestService_ContextErrorsKeepTheirCode(t *testing.T) {
 				wrapped := fmt.Errorf("storage: %w", c.err)
 				repo := &fakeRepository{
 					getGameFn:  func(context.Context, domain.GameID) (*domain.Game, error) { return storedGame(), wrapped },
-					getGamesFn: func(context.Context, *repository.GameFilters) ([]*domain.Game, error) { return nil, wrapped },
+					getGamesFn: func(context.Context, *repository.GameFilters) ([]*domain.Game, int64, error) { return nil, 0, wrapped },
 					addGameFn: func(context.Context, *domain.AddGameRequest) (*domain.AddGameResponse, error) {
 						return nil, wrapped
 					},

@@ -59,39 +59,44 @@ func (r *postgresRepository) GetGame(ctx context.Context, id domain.GameID) (*do
 	return row.toDomain(), nil
 }
 
-func (r *postgresRepository) GetGames(ctx context.Context, filters *repository.GameFilters) ([]*domain.Game, error) {
+func (r *postgresRepository) GetGames(ctx context.Context, filters *repository.GameFilters) ([]*domain.Game, int64, error) {
+	// One read-only REPEATABLE READ transaction: the page and the total are
+	// computed from the same snapshot, even if games change in between.
+	tx, err := r.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, 0, fmt.Errorf("begin read transaction: %w", err)
+	}
+	defer tx.Rollback(context.WithoutCancel(ctx)) //nolint:errcheck // read-only, nothing to lose
+
 	q, args := buildGetGamesQuery(filters)
 
-	rows, err := r.pool.Query(ctx, q, args...)
+	rows, err := tx.Query(ctx, q, args...)
 	if err != nil {
-		return nil, fmt.Errorf("query game: %w", err)
+		return nil, 0, fmt.Errorf("query games: %w", err)
 	}
 
 	gameRows, err := pgx.CollectRows(rows, pgx.RowToStructByName[gameRow])
-	switch {
-	case errors.Is(err, pgx.ErrNoRows):
-		return nil, fmt.Errorf("game: %w", repository.ErrNotFound)
-	case err != nil:
-		return nil, fmt.Errorf("scan game: %w", err)
+	if err != nil {
+		return nil, 0, fmt.Errorf("scan games: %w", err)
 	}
 
-	var result []*domain.Game
-	for _, r := range gameRows {
-		result = append(result, r.toDomain())
-	}
-
-	return result, nil
-}
-
-func (r *postgresRepository) CountGames(ctx context.Context, filters *repository.GameFilters) (int64, error) {
-	q, args := buildGetGamesCountQuery(filters)
+	countQuery, countArgs := buildGetGamesCountQuery(filters)
 
 	var total int64
-	if err := r.pool.QueryRow(ctx, q, args...).Scan(&total); err != nil {
-		return 0, fmt.Errorf("count games: %w", err)
+	if err := tx.QueryRow(ctx, countQuery, countArgs...).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("count games: %w", err)
 	}
 
-	return total, nil
+	if err := tx.Commit(ctx); err != nil {
+		return nil, 0, fmt.Errorf("commit read transaction: %w", err)
+	}
+
+	result := make([]*domain.Game, 0, len(gameRows))
+	for _, row := range gameRows {
+		result = append(result, row.toDomain())
+	}
+
+	return result, total, nil
 }
 
 func buildGetGamesQuery(f *repository.GameFilters) (string, []any) {
