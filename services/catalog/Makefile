@@ -9,7 +9,7 @@ CATALOG_DB_PASSWORD ?= catalog
 CATALOG_GRPC_ADDR   ?= :50051
 CATALOG_LOG_LEVEL   ?= info
 
-.PHONY: help db-up db-down db-reset migrate migrate-down run test
+.PHONY: help db-up db-down db-reset migrate migrate-down seed run test
 
 help:
 	@echo "Available targets:"
@@ -34,6 +34,12 @@ migrate:
 ## migrate-down: revert the last migration
 migrate-down:
 	docker compose run --rm migrate down 1
+
+## seed:         load sample games from fixtures/games_fixture.json (idempotent; needs migrate)
+seed:
+	CATALOG_DB_HOST='$(CATALOG_DB_HOST)' CATALOG_DB_PORT='$(CATALOG_DB_PORT)' CATALOG_DB_NAME='$(CATALOG_DB_NAME)' \
+	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
+		go run ../../fixtures/seed -file ../../fixtures/games_fixture.json
 
 ## run:          run the service locally (needs db-up and migrate)
 run:

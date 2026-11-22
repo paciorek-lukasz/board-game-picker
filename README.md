@@ -23,13 +23,18 @@ Each service is an independent Go module with its own database and (soon) its ow
 ├── proto/                  # .proto files and generated Go code (own module)
 ├── services/
 │   └── catalog/            # catalog service (own module, Makefile, docker-compose)
-├── fixtures/               # sample data (games, users)
+├── fixtures/               # sample data (games, users) and the `seed` loader (own module)
 └── Makefile                # protobuf code generation
 ```
 
 ## Getting started
 
-Run the catalog service locally: see [services/catalog/README.md](services/catalog/README.md#local-development).
+```sh
+cd services/catalog
+make db-up migrate seed run
+```
+
+Details (configuration, `grpcurl` examples, Make targets): [services/catalog/README.md](services/catalog/README.md#local-development).
 
 ## Protobuf
 

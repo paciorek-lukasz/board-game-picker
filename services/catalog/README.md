@@ -32,7 +32,7 @@ Defined in [`proto/catalog`](../../proto/catalog) (`catalog.CatalogService`):
 - `limit`: page size (default 50, max 500)
 - `offset`: number of games to skip
 
-The response has `games` and `total`. Note: `total` is currently the number of games returned in this page, not the total number of matches.
+The response has `games` (the requested page) and `total` (the number of **all** games matching the filters, ignoring `limit` and `offset`, so clients can page through the results).
 
 ### Errors
 
@@ -75,6 +75,7 @@ Requirements: Go, Docker (with Compose).
 cd services/catalog
 make db-up      # PostgreSQL 16 in Docker, waits until healthy
 make migrate    # create the schema (migrations/)
+make seed       # load ~10k sample games from fixtures/games_fixture.json (optional)
 make run        # start the service on :50051
 ```
 
@@ -102,10 +103,22 @@ Run `make help`:
 | `db-up` / `db-down` | start / stop local PostgreSQL (data is kept in a Docker volume) |
 | `db-reset` | stop PostgreSQL and **delete** its data |
 | `migrate` / `migrate-down` | apply all migrations / revert the last one |
+| `seed` | load sample games from `fixtures/games_fixture.json` (needs `migrate`) |
 | `run` | run the service locally |
 | `test` | run unit tests |
 
 The Make defaults match `docker-compose.yml`; override them like `make run CATALOG_GRPC_ADDR=:9000` or `make run CATALOG_DB_HOST=db.local`.
+
+### Sample data
+
+`make seed` runs [`fixtures/seed`](../../fixtures/seed) (a separate Go module) which loads `fixtures/games_fixture.json` (9928 games, unique names) into the database:
+
+- it is **idempotent**: games are upserted by id, so running it again does not create duplicates;
+- it runs in a single transaction: if anything fails, nothing is written;
+- after loading it moves the `id` sequence past the largest fixture id, so `AddGame` keeps working (new games get ids above 10000);
+- it fails with a clear message if a game with the same **name** but a different id already exists (names are unique).
+
+It uses the same `CATALOG_DB_*` variables as the service, and the Make defaults match `docker-compose.yml`.
 
 ## Project layout
 
@@ -128,5 +141,7 @@ services/catalog/
 ```sh
 make test
 ```
+
+The sample-data loader has its own tests (`cd ../../fixtures/seed && go test ./...`).
 
 Unit tests cover the service, the PostgreSQL query building and error translation, the gRPC server and the interceptors. There are no integration tests against a real database yet.
