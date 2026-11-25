@@ -10,7 +10,7 @@ CATALOG_GRPC_ADDR       ?= :50051
 CATALOG_GRPC_REFLECTION ?= true
 CATALOG_LOG_LEVEL       ?= info
 
-.PHONY: help db-up db-down db-reset migrate migrate-down seed run test docker-build up logs test-integration
+.PHONY: help db-up db-down db-reset migrate migrate-down seed run test docker-build up logs test-integration k8s-build k8s-up k8s-seed k8s-forward k8s-logs k8s-down
 
 help:
 	@echo "Available targets:"
@@ -61,6 +61,38 @@ up:
 ## logs:         follow the catalog container logs
 logs:
 	docker compose logs -f catalog
+
+## k8s-build:    build the catalog and catalog-migrate images for the local cluster
+k8s-build:
+	docker build -f Dockerfile -t catalog:dev ../..
+	docker build -f Dockerfile --target migrate -t catalog-migrate:dev ../..
+
+## k8s-up:       build images, deploy PostgreSQL, migrations and the service to the local cluster
+k8s-up: k8s-build
+	kubectl -n catalog delete job catalog-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
+	kubectl apply -k deploy/k8s/overlays/local
+	kubectl -n catalog rollout status statefulset/postgres --timeout=180s
+	kubectl -n catalog wait --for=condition=complete job/catalog-migrate --timeout=180s
+	kubectl -n catalog rollout status deployment/catalog --timeout=120s
+
+## k8s-seed:     load the sample games into the cluster's PostgreSQL (via a temporary port-forward)
+k8s-seed:
+	kubectl -n catalog port-forward svc/postgres 55432:5432 >/dev/null & PF=$$!; sleep 3; \
+	CATALOG_DB_HOST=localhost CATALOG_DB_PORT=55432 CATALOG_DB_NAME='$(CATALOG_DB_NAME)' \
+	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
+		go run ../../fixtures/seed -file ../../fixtures/games_fixture.json; RC=$$?; kill $$PF; exit $$RC
+
+## k8s-forward:  forward localhost:50051 to the service in the cluster (for grpcurl)
+k8s-forward:
+	kubectl -n catalog port-forward svc/catalog 50051:50051
+
+## k8s-logs:     follow the service logs in the cluster
+k8s-logs:
+	kubectl -n catalog logs deploy/catalog -f
+
+## k8s-down:     delete the namespace (and the database data) from the local cluster
+k8s-down:
+	kubectl delete namespace catalog --ignore-not-found
 
 ## test:         run unit tests
 test:

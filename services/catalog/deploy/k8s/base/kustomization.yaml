@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Environment-independent description of the catalog service. Overlays set the namespace,
+# image tags, database host and the catalog-db Secret (see ../../README or the service README).
+resources:
+  - deployment.yaml
+  - service.yaml
+  - migrate-job.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: board-game-picker
+
+# Non-secret settings. Defaults are production-safe: TLS to the database, no gRPC reflection.
+# The ConfigMap name gets a content hash, so a change rolls the Deployment.
+configMapGenerator:
+  - name: catalog-config
+    literals:
+      - CATALOG_DB_HOST=postgres
+      - CATALOG_DB_PORT=5432
+      - CATALOG_DB_NAME=catalog
+      - CATALOG_DB_SSLMODE=require
+      - CATALOG_GRPC_ADDR=:50051
+      - CATALOG_GRPC_REFLECTION=false
+      - CATALOG_LOG_LEVEL=info
+
+# Overlays pick the real images; these names are placeholders.
+images:
+  - name: catalog
+    newName: catalog
+  - name: catalog-migrate
+    newName: catalog-migrate

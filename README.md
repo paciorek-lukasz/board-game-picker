@@ -34,7 +34,7 @@ cd services/catalog
 make db-up migrate seed run
 ```
 
-Details (configuration, `grpcurl` examples, Make targets): [services/catalog/README.md](services/catalog/README.md#local-development).
+Details (configuration, `grpcurl` examples, Make targets): [services/catalog/README.md](services/catalog/README.md#local-development). Kubernetes manifests (kustomize) and production notes: [services/catalog/README.md](services/catalog/README.md#kubernetes).
 
 ## Protobuf
 

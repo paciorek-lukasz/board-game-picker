@@ -1,0 +1,54 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Local development on Docker Desktop's Kubernetes (or any local cluster that can see
+# images built with the local Docker). Everything runs in the "catalog" namespace.
+namespace: catalog
+
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - ../../base
+
+images:
+  - name: catalog
+    newName: catalog
+    newTag: dev
+  - name: catalog-migrate
+    newName: catalog-migrate
+    newTag: dev
+
+# Locally built images are never in a registry.
+patches:
+  - target:
+      kind: Deployment
+      name: catalog
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+  - target:
+      kind: Job
+      name: catalog-migrate
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+
+configMapGenerator:
+  - name: catalog-config
+    behavior: merge
+    literals:
+      - CATALOG_DB_SSLMODE=disable # the in-cluster PostgreSQL has no TLS
+      - CATALOG_GRPC_REFLECTION=true # lets grpcurl work without .proto files
+
+# LOCAL ONLY: a throw-away password. Real environments create the Secret "catalog-db"
+# themselves (kubectl create secret / sealed secrets / an operator) and never commit it.
+secretGenerator:
+  - name: catalog-db
+    options:
+      disableNameSuffixHash: true # the base refers to the Secret by this exact name
+    literals:
+      - username=catalog
+      - password=catalog
+      - database-url=postgres://catalog:catalog@postgres:5432/catalog?sslmode=disable

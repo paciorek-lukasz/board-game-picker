@@ -105,6 +105,10 @@ Run `make help`:
 | `db-reset` | stop PostgreSQL and **delete** its data |
 | `migrate` / `migrate-down` | apply all migrations / revert the last one |
 | `docker-build` | build the `catalog:dev` image |
+| `k8s-up` | build the images and deploy PostgreSQL, migrations and the service to the local Kubernetes cluster |
+| `k8s-seed` | load the sample games into the cluster's PostgreSQL |
+| `k8s-forward` / `k8s-logs` | forward `localhost:50051` to the service / follow its logs |
+| `k8s-down` | delete the namespace (and the database data) from the local cluster |
 | `up` / `logs` | start PostgreSQL and the catalog container / follow its logs |
 | `seed` | load sample games from `fixtures/games_fixture.json` (needs `migrate`) |
 | `run` | run the service locally |
@@ -114,7 +118,7 @@ The Make defaults match `docker-compose.yml`; override them like `make run CATAL
 
 ### Running in containers
 
-The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.25-alpine`, run on `distroless/static:nonroot`, ~27 MB, non-root user). It must be built from the **repository root**, because the service needs `proto/`:
+The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.26-alpine`, run on `distroless/static:nonroot`, ~27 MB, non-root user). It must be built from the **repository root**, because the service needs `proto/`:
 
 ```sh
 make docker-build   # docker build -f Dockerfile -t catalog:dev ../..
@@ -136,6 +140,48 @@ make logs           # follow the container logs
 
 It uses the same `CATALOG_DB_*` variables as the service, and the Make defaults match `docker-compose.yml`.
 
+## Kubernetes
+
+Manifests are in [`deploy/k8s`](deploy/k8s) and built with kustomize (`kubectl apply -k`, no extra tools):
+
+- `base/`: environment-independent description: a `Deployment` (gRPC health probes, non-root, read-only root filesystem, dropped capabilities, memory limit), a `Service`, a one-off migration `Job` (image `catalog-migrate`, which contains `migrations/`) and the non-secret settings as a `ConfigMap`. Defaults are production-safe: `CATALOG_DB_SSLMODE=require`, gRPC reflection off.
+- `overlays/local/`: for a local cluster: the `catalog` namespace, a single-node PostgreSQL `StatefulSet`, a throw-away `catalog-db` Secret (`catalog` / `catalog`), the `dev` image tags with `imagePullPolicy: IfNotPresent`, `sslmode=disable` and reflection on.
+
+### Local cluster
+
+With Docker Desktop: *Settings → Kubernetes → Enable Kubernetes*. The cluster sees images built with the local Docker, so there is no registry.
+
+```sh
+make k8s-up        # builds catalog:dev and catalog-migrate:dev, deploys, waits for the migrations
+make k8s-seed      # optional: load the sample games
+make k8s-forward   # in another terminal: localhost:50051 -> the service (use grpcurl as above)
+make k8s-logs
+make k8s-down      # removes everything, including the database data
+```
+
+`make k8s-up` can be run again: it re-runs the migration Job (a no-op when nothing changed) and rolls out new images. On the very first deploy you will see a few failed `catalog-migrate` pods and restarts of the `catalog` pod: PostgreSQL is still starting, the Job retries (`backoffLimit: 6`) and the service exits when it cannot ping the database, so Kubernetes starts it again until PostgreSQL is ready.
+
+## Production notes
+
+The target is a small k3s server where RAM matters. Nothing here is specific to k3s: it is plain Kubernetes, so the same manifests work on any distribution (k3s ships with Traefik and a `local-path` storage class, neither is needed by this service).
+
+There is no production overlay in the repository yet, because it depends on the registry and the database you use. Create one next to `overlays/local` that includes `../../base` and provides:
+
+- **The `catalog-db` Secret** with three keys, created by you and never committed (`kubectl create secret generic catalog-db -n <ns> --from-literal=username=... --from-literal=password=... --from-literal=database-url=...`):
+  - `username` and `password`: used by the service (read as `CATALOG_DB_USER` and `CATALOG_DB_PASSWORD`);
+  - `database-url`: the same credentials as one URL, `postgres://USER:PASSWORD@HOST:5432/DB?sslmode=require`, used only by the migration Job (golang-migrate takes a URL). **The password in it must be URL-encoded**, e.g. `python3 -c "import urllib.parse; print(urllib.parse.quote('p@ss/w:rd', safe=''))"`. The service itself needs no encoding.
+- **The database settings** (`CATALOG_DB_HOST`, and `CATALOG_DB_PORT` / `CATALOG_DB_NAME` if they differ) through a `configMapGenerator` entry with `behavior: merge`. Keep `CATALOG_DB_SSLMODE=require` (or stricter if your database setup provides the CA certificate, which is not covered here). Use an external or operator-managed PostgreSQL; the in-cluster `StatefulSet` in `overlays/local` is for development only.
+- **The images.** Build both from the repository root (`docker build -f services/catalog/Dockerfile -t REGISTRY/catalog:TAG .` and the same with `--target migrate` for `REGISTRY/catalog-migrate:TAG`), push them to a registry the server can pull from (or import them into k3s), and set them with `images:` in the overlay. Add `imagePullSecrets` for a private registry.
+
+Also:
+
+- **Migrations** run as the `catalog-migrate` Job before (or together with) the rollout of the service. Do not seed production: `make seed` and `k8s-seed` are for sample data only.
+- **Memory.** The service uses about 7 MiB idle and about 20 MiB after pages of 500 games (measured on the 9.9k-game catalog). The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` so the Go GC stays under the limit. There is no CPU limit on purpose (a limit only causes throttling). Raise the numbers if the catalog or the page size grows.
+- **gRPC reflection stays off** (`CATALOG_GRPC_REFLECTION=false`, the default): it describes the whole API to anyone who can reach the port.
+- **Probes** are native gRPC probes on the standard health service (Kubernetes 1.24+), which k3s supports.
+- **Logs** are JSON on stderr: `kubectl logs deploy/catalog`. Clients only ever see short, safe error messages; the details are in these logs.
+- **Not included yet:** an Ingress or gateway in front of the service, NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC. They belong to the rollout of the other services.
+
 ## Project layout
 
 ```
@@ -148,7 +194,8 @@ services/catalog/
 │   │   └── postgres/       # PostgreSQL implementation (pgx)
 │   └── transport/rpc/      # gRPC server, mappers, interceptors
 ├── migrations/             # SQL migrations (golang-migrate format)
-├── Dockerfile              # multi-stage image (build context: repo root)
+├── Dockerfile              # service image and `migrate` image (build context: repo root)
+├── deploy/k8s/             # Kubernetes manifests (kustomize: base + overlays/local)
 ├── docker-compose.yml      # local PostgreSQL, catalog container, migrate tool
 └── Makefile
 ```
