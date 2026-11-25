@@ -20,13 +20,14 @@ Defined in [`proto/catalog`](../../proto/catalog) (`catalog.CatalogService`):
 - `types`: game type is one of the listed values (`boardgame`, `boardgameexpansion`)
 - `min_players`: the game supports **at least** this many players (its `max_players` >= value)
 - `max_players`: the game supports **at most** this many players (its `min_players` <= value)
+  (games whose player counts are unknown never match either of the two)
 - `playing_time_max`: the game fits within this many minutes (uses `max_play_time`, or `playing_time` when missing; games with no time data are excluded)
 - `min_age`: the game's minimum age is <= value
 - `mechanics`: the game must have **all** listed mechanics
 - `categories`: the game must have **at least one** of the listed categories
 - `min_bayes_average`: Bayes average rating >= value
 - `min_users_rated`: number of ratings >= value
-- `sort_by`: `RANK`, `BAYES_AVERAGE`, `AVERAGE`, `USERS_RATED`, `YEAR_PUBLISHED`, `NAME` or `PLAYING_TIME` (default: by id)
+- `sort_by`: `RANK` (best rank first when ascending), `BAYES_AVERAGE`, `AVERAGE`, `USERS_RATED`, `YEAR_PUBLISHED`, `NAME` or `PLAYING_TIME` (default: by id). Games with no data for the sorted attribute (e.g. no rank) are always listed last, in both directions; ties are broken by id
 - `sort_order`: `ASC` or `DESC`
 - `limit`: page size (default 50, max 500)
 - `offset`: number of games to skip
@@ -155,9 +156,19 @@ services/catalog/
 ## Tests
 
 ```sh
-make test
+make test               # unit tests
+make test-integration   # integration tests, need Docker
 ```
 
 The sample-data loader has its own tests (`cd ../../fixtures/seed && go test ./...`).
 
-Unit tests cover the service, the PostgreSQL query building and error translation, the gRPC server and the interceptors. There are no integration tests against a real database yet.
+Unit tests cover the service, the PostgreSQL query building and error translation, the gRPC server and the interceptors.
+
+Integration tests (build tag `integration`, in `internal/repository/postgres`) start a real PostgreSQL 16 with [testcontainers](https://golang.testcontainers.org/), create the schema from `migrations/` and check, against known data: the migration (up, down, up, and that the repository's columns match the schema), every `GetGames` filter, sorting, paging and `total`, and the add / get / update / delete lifecycle (not found, unique names, unknown values stored as `NULL`). `make test-integration` sets `CGO_ENABLED=0`, which testcontainers does not need and which avoids linker problems with some macOS SDKs.
+
+### Query performance
+
+Checked with `EXPLAIN ANALYZE` on the 9928 seeded games (PostgreSQL 16): typical `GetGames` queries run in about 1-3 ms. Notes:
+
+- The GIN indexes on `mechanics` and `categories` and the trigram index on `name` are usable by the queries (the planner still prefers a sequential scan on a table this small, so the indexes start to matter as the catalog grows). The filters compare the bare columns on purpose: wrapping them in a function such as `coalesce(...)` makes the GIN indexes unusable.
+- `GetGames` runs its two queries (the page and the total) in one read-only `REPEATABLE READ` transaction, so they see the same data.

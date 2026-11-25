@@ -158,7 +158,8 @@ func buildGamesWhere(f *repository.GameFilters, a *argList) string {
 	}
 
 	if f.MaxPlayers > 0 {
-		conds = append(conds, `coalesce(g.min_players, 0) <= `+a.add(f.MaxPlayers))
+		// a NULL min_players (unknown) never matches, like for MinPlayers above
+		conds = append(conds, `g.min_players <= `+a.add(f.MaxPlayers))
 	}
 
 	if f.PlayingTimeMax > 0 {
@@ -171,14 +172,16 @@ func buildGamesWhere(f *repository.GameFilters, a *argList) string {
 		conds = append(conds, `coalesce(g.min_age, 0) <= `+a.add(f.MinAge))
 	}
 
+	// mechanics and categories are NOT NULL, so no coalesce here: wrapping the column
+	// in a function would stop PostgreSQL from using the GIN indexes on it.
 	if len(f.Mechanics) > 0 {
 		conds = append(conds,
-			`coalesce(g.mechanics, '{}') @> `+a.add(f.Mechanics)+`::text[]`)
+			`g.mechanics @> `+a.add(f.Mechanics)+`::text[]`)
 	}
 
 	if len(f.Categories) > 0 {
 		conds = append(conds,
-			`coalesce(g.categories, '{}') && `+a.add(f.Categories)+`::text[]`)
+			`g.categories && `+a.add(f.Categories)+`::text[]`)
 	}
 
 	if f.MinBayesAverage > 0 {
@@ -209,7 +212,7 @@ func gameOrderBy(sortBy domain.SortBy, order domain.SortOrder) string {
 	if col == "g.id" {
 		return col + " " + dir
 	}
-	return col + " " + dir + ", g.id asc"
+	return col + " " + dir + " nulls last, g.id asc"
 }
 
 func effectiveLimit(l int32) int32 {
@@ -223,14 +226,17 @@ func effectiveLimit(l int32) int32 {
 	}
 }
 
+// gameSortColumns are the sort expressions. "No data" is NULL (not 0), so that
+// gameOrderBy can always put games without data at the end of the list.
 var gameSortColumns = map[domain.SortBy]string{
-	domain.SortByRank:          `coalesce((select min((sr->>'value')::int) from jsonb_array_elements(g.subranks) sr), 0)`,
-	domain.SortByBayesAverage:  `coalesce(g.bayes_average, 0)`,
-	domain.SortByAverage:       `coalesce(g.average, 0)`,
-	domain.SortByUsersRated:    `coalesce(g.users_rated, 0)`,
-	domain.SortByYearPublished: `coalesce(g.year_published, 0)`,
+	// best (lowest) non-zero subrank; 0 means "no rating" in the data
+	domain.SortByRank:          `(select min(nullif((sr->>'value')::int, 0)) from jsonb_array_elements(g.subranks) sr)`,
+	domain.SortByBayesAverage:  `nullif(g.bayes_average, 0)`,
+	domain.SortByAverage:       `nullif(g.average, 0)`,
+	domain.SortByUsersRated:    `nullif(g.users_rated, 0)`,
+	domain.SortByYearPublished: `g.year_published`,
 	domain.SortByName:          `g.name`,
-	domain.SortByPlayingTime:   `coalesce(g.playing_time, 0)`,
+	domain.SortByPlayingTime:   `g.playing_time`,
 }
 
 func effectiveOffset(o int32) int32 {

@@ -10,7 +10,7 @@ CATALOG_GRPC_ADDR       ?= :50051
 CATALOG_GRPC_REFLECTION ?= true
 CATALOG_LOG_LEVEL       ?= info
 
-.PHONY: help db-up db-down db-reset migrate migrate-down seed run test docker-build up logs
+.PHONY: help db-up db-down db-reset migrate migrate-down seed run test docker-build up logs test-integration
 
 help:
 	@echo "Available targets:"
@@ -65,3 +65,7 @@ logs:
 ## test:         run unit tests
 test:
 	go test ./...
+
+## test-integration: run integration tests against a real PostgreSQL started with testcontainers (needs Docker)
+test-integration:
+	CGO_ENABLED=0 go test -tags integration ./internal/repository/postgres/...
