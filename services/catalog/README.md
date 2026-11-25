@@ -70,17 +70,38 @@ Logs are JSON lines on stderr (one line per gRPC call: method, code, duration, a
 
 ## Local development
 
-Requirements: Go, Docker (with Compose).
+Requirements: Go, Docker (with Compose). The database always runs in Docker; the service runs either as a process on your machine (option A) or as a container (option B).
+
+(From the repository root use `make -C services/catalog <target>`.)
+
+### Starting
+
+**Option A: service on your machine** (fast edit-and-rerun while developing):
 
 ```sh
 cd services/catalog
-make db-up      # PostgreSQL 16 in Docker, waits until healthy
-make migrate    # create the schema (migrations/)
+make db-up      # PostgreSQL 16 in Docker (memory limit 64 MB), waits until healthy
+make migrate    # create the schema (migrations/); safe to repeat
 make seed       # load ~10k sample games from fixtures/games_fixture.json (optional)
-make run        # start the service on :50051
+make run        # start the service in this terminal, on :50051
 ```
 
-(From the repository root use `make -C services/catalog <target>`.)
+`make run` keeps running in the foreground, so use a second terminal for everything else. Logs are printed in the same terminal.
+
+**Option B: service in a container** (closest to how it will run in production):
+
+```sh
+cd services/catalog
+make db-up migrate seed   # as above (seed is optional)
+make up                   # builds the image, starts PostgreSQL + the catalog container, in the background
+make logs                 # follow the service logs (Ctrl+C stops following, not the service)
+```
+
+Run `make migrate` before `make up`: without the schema the service starts, but every query fails. Options A and B both listen on port 50051, so run only one of them at a time.
+
+Check that it works: `grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check` should answer `SERVING` (more examples in "Trying it" below).
+
+### Trying it
 
 Try it with [grpcurl](https://github.com/fullstorydev/grpcurl) (`brew install grpcurl`; reflection is enabled by `make run` and compose, so no `.proto` is needed):
 
@@ -94,6 +115,41 @@ grpcurl -plaintext -d '{"name_contains":"cat","min_players":3}' \
   localhost:50051 catalog.CatalogService/GetGames
 grpcurl -plaintext -d '{"id":1}' localhost:50051 catalog.CatalogService/GetGame
 ```
+
+### Stopping and cleaning up
+
+| What | Command | Effect on the database data |
+|---|---|---|
+| Stop the service started with `make run` | `Ctrl+C` in its terminal (graceful: finishes running calls, logs `shutting down`) | none |
+| Stop only the service container (option B) | `docker compose stop catalog` | none |
+| Stop everything (PostgreSQL and the catalog container) | `make db-down` | **kept** in the Docker volume `catalog_catalog-pgdata`; the next `make db-up` has the same games |
+| Stop everything and wipe the database | `make db-reset` | **deleted**: after the next `make db-up` run `make migrate` (and `make seed`) again |
+
+Things to know:
+
+- `make db-down` and `make db-reset` do not stop a service started with `make run` (it is just a process on your machine): stop it with `Ctrl+C`. If the database goes away while it is running, requests fail until the database is back (the connection pool reconnects by itself).
+- Stopping a container in Docker Desktop (or removing it with the trash icon) does **not** delete the data volume. Remove it in *Volumes*, or with `make db-reset`.
+- `make db-up` starts only PostgreSQL. `make up` starts PostgreSQL and the service.
+- Stopped containers use no memory. The images and the build cache stay on disk until you remove them: `docker image rm catalog:dev catalog-catalog` for our images, `docker builder prune` for the build cache (can be a few GB), `docker system df` to see what takes space. Avoid `docker system prune -a --volumes`: it removes everything that is not in use, also for your other projects.
+- The Kubernetes setup (see below) is separate: it has its own database and its own commands (`make k8s-up` / `make k8s-down`). It does not share data with the commands in this section.
+
+### What runs where
+
+| Part | Option A (`make run`) | Option B (`make up`) |
+|---|---|---|
+| PostgreSQL | container `catalog-postgres-1` (port 5432) | the same |
+| Catalog service | a process on your machine (visible in Activity Monitor, **not** in Docker Desktop) | container `catalog-catalog-1` (port 50051) |
+| Migrations | one-off container started by `make migrate`, gone when it finishes | the same |
+
+In Docker Desktop the containers are grouped in the project `catalog`. Checking resource use: `docker stats --no-stream catalog-postgres-1` (or `catalog-catalog-1`), or the *Stats* tab of a container. For the process of option A use `ps -o rss= -p "$(lsof -ti tcp:50051 -sTCP:LISTEN)"` (resident memory in KB; the process that listens on the port is the service, not `go run`).
+
+### Troubleshooting
+
+- **`address already in use` on port 50051:** another copy of the service is running (option A and B at the same time, or a forgotten process). Find it with `lsof -nP -iTCP:50051 -sTCP:LISTEN`, then stop it with `Ctrl+C` or `docker compose stop catalog`.
+- **Port 5432 is taken:** another PostgreSQL runs on your machine. Stop it, or change the port mapping in `docker-compose.yml` and `CATALOG_DB_PORT` (see Configuration).
+- **`connection refused` or `ping database` error when starting:** PostgreSQL is not up yet or not running. Run `make db-up` and try again.
+- **Empty results or `relation "games" does not exist`:** the schema or the data is missing. Run `make migrate` and `make seed`.
+- **PostgreSQL container keeps restarting or disappears under load:** it has a hard 64 MB memory limit (`mem_limit` in `docker-compose.yml`); check `docker inspect catalog-postgres-1 --format '{{.State.OOMKilled}}'` and raise the limit if it says `true`.
 
 ### Make targets
 
@@ -118,16 +174,9 @@ The Make defaults match `docker-compose.yml`; override them like `make run CATAL
 
 ### Running in containers
 
-The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.26-alpine`, run on `distroless/static:nonroot`, ~27 MB, non-root user). It must be built from the **repository root**, because the service needs `proto/`:
+The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.26-alpine`, run on `distroless/static:nonroot`, ~27 MB, non-root user). It must be built from the **repository root**, because the service needs `proto/`. `make docker-build` builds the `catalog:dev` image by hand; `make up` (option B under "Starting") builds and starts it for you.
 
-```sh
-make docker-build   # docker build -f Dockerfile -t catalog:dev ../..
-make db-up migrate seed
-make up             # PostgreSQL + the catalog container (port 50051)
-make logs           # follow the container logs
-```
-
-`docker-compose.yml` passes the `CATALOG_DB_*` variables to the container (`CATALOG_DB_HOST=postgres`). The image has no shell, so use `grpcurl` from the host to talk to it. Port 50051 is shared with `make run`, so run one or the other.
+`docker-compose.yml` passes the `CATALOG_DB_*` variables to the container (`CATALOG_DB_HOST=postgres`). The image has no shell, so use `grpcurl` from the host to talk to it.
 
 ### Sample data
 
