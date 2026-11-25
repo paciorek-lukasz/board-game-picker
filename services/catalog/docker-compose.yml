@@ -8,9 +8,6 @@ services:
       POSTGRES_USER: catalog
       POSTGRES_PASSWORD: catalog
       POSTGRES_DB: catalog
-    # hard memory limit; keeps the usage chart in Docker Desktop readable
-    # (measured: ~44 MiB with the 9.9k-game catalog)
-    mem_limit: 64m
     ports:
       - "5432:5432"
     volumes:
@@ -36,6 +33,9 @@ services:
       CATALOG_DB_USER: catalog
       CATALOG_DB_PASSWORD: catalog
       CATALOG_GRPC_REFLECTION: "true" # local only: lets grpcurl work without a .proto file
+    # hard memory limit, the same as in the Kubernetes manifests; keeps the usage chart in
+    # Docker Desktop readable (measured: ~7 MiB idle, ~20 MiB after pages of 500 games)
+    mem_limit: 64m
     ports:
       - "50051:50051"
 

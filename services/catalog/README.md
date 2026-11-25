@@ -80,7 +80,7 @@ Requirements: Go, Docker (with Compose). The database always runs in Docker; the
 
 ```sh
 cd services/catalog
-make db-up      # PostgreSQL 16 in Docker (memory limit 64 MB), waits until healthy
+make db-up      # PostgreSQL 16 in Docker, waits until healthy
 make migrate    # create the schema (migrations/); safe to repeat
 make seed       # load ~10k sample games from fixtures/games_fixture.json (optional)
 make run        # start the service in this terminal, on :50051
@@ -149,7 +149,7 @@ In Docker Desktop the containers are grouped in the project `catalog`. Checking 
 - **Port 5432 is taken:** another PostgreSQL runs on your machine. Stop it, or change the port mapping in `docker-compose.yml` and `CATALOG_DB_PORT` (see Configuration).
 - **`connection refused` or `ping database` error when starting:** PostgreSQL is not up yet or not running. Run `make db-up` and try again.
 - **Empty results or `relation "games" does not exist`:** the schema or the data is missing. Run `make migrate` and `make seed`.
-- **PostgreSQL container keeps restarting or disappears under load:** it has a hard 64 MB memory limit (`mem_limit` in `docker-compose.yml`); check `docker inspect catalog-postgres-1 --format '{{.State.OOMKilled}}'` and raise the limit if it says `true`.
+- **The catalog container (option B) restarts or disappears under load:** it has a hard 64 MB memory limit (`mem_limit` in `docker-compose.yml`, like in Kubernetes); check `docker inspect catalog-catalog-1 --format '{{.State.OOMKilled}}'` and raise the limit if it says `true`. The PostgreSQL container has no limit.
 
 ### Make targets
 
