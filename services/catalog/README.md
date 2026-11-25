@@ -175,7 +175,7 @@ There is no production overlay in the repository yet, because it depends on the 
 
 Also:
 
-- **Migrations** run as the `catalog-migrate` Job before (or together with) the rollout of the service. Do not seed production: `make seed` and `k8s-seed` are for sample data only.
+- **Migrations** run as the `catalog-migrate` Job before (or together with) the rollout of the service. A Job cannot be changed once created (it is deleted automatically an hour after it finishes), so before deploying a new image run `kubectl -n <ns> delete job catalog-migrate --ignore-not-found`, otherwise `kubectl apply` fails on the existing Job; `make k8s-up` does this for the local cluster. Keep the `sslmode` in `database-url` the same as `CATALOG_DB_SSLMODE`: the service reads the ConfigMap, the Job only reads the URL. Do not seed production: `make seed` and `k8s-seed` are for sample data only.
 - **Memory.** The service uses about 7 MiB idle and about 20 MiB after pages of 500 games (measured on the 9.9k-game catalog). The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` so the Go GC stays under the limit. There is no CPU limit on purpose (a limit only causes throttling). Raise the numbers if the catalog or the page size grows.
 - **gRPC reflection stays off** (`CATALOG_GRPC_REFLECTION=false`, the default): it describes the whole API to anyone who can reach the port.
 - **Probes** are native gRPC probes on the standard health service (Kubernetes 1.24+), which k3s supports.

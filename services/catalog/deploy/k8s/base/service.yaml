@@ -8,6 +8,7 @@ spec:
   type: ClusterIP
   selector:
     app.kubernetes.io/name: catalog
+    app.kubernetes.io/component: api # not the migration Job pods
   ports:
     - name: grpc
       port: 50051

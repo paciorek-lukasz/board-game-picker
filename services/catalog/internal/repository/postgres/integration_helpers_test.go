@@ -88,6 +88,15 @@ func applyMigration(ctx context.Context, pool *pgxpool.Pool, path string) error 
 	return err
 }
 
+// gameIDs returns the ids of the games, in order, for comparing against expected ids.
+func gameIDs(games []*domain.Game) []int64 {
+	ids := make([]int64, 0, len(games))
+	for _, g := range games {
+		ids = append(ids, g.ID)
+	}
+	return ids
+}
+
 // insertGame stores a game with a fixed id using plain SQL (independent of the code under test).
 // Zero numbers become NULL, like in the repository.
 func insertGame(t *testing.T, pool *pgxpool.Pool, g domain.Game) {

@@ -10,7 +10,9 @@ CATALOG_GRPC_ADDR       ?= :50051
 CATALOG_GRPC_REFLECTION ?= true
 CATALOG_LOG_LEVEL       ?= info
 
-.PHONY: help db-up db-down db-reset migrate migrate-down seed run test docker-build up logs test-integration k8s-build k8s-up k8s-seed k8s-forward k8s-logs k8s-down
+.PHONY: help db-up db-down db-reset migrate migrate-down seed run \
+	test test-integration docker-build up logs \
+	k8s-build k8s-up k8s-seed k8s-forward k8s-logs k8s-down
 
 help:
 	@echo "Available targets:"
@@ -77,7 +79,8 @@ k8s-up: k8s-build
 
 ## k8s-seed:     load the sample games into the cluster's PostgreSQL (via a temporary port-forward)
 k8s-seed:
-	kubectl -n catalog port-forward svc/postgres 55432:5432 >/dev/null & PF=$$!; sleep 3; \
+	kubectl -n catalog port-forward svc/postgres 55432:5432 >/dev/null & PF=$$!; \
+	for i in $$(seq 1 30); do nc -z localhost 55432 && break; sleep 1; done; \
 	CATALOG_DB_HOST=localhost CATALOG_DB_PORT=55432 CATALOG_DB_NAME='$(CATALOG_DB_NAME)' \
 	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
 		go run ../../fixtures/seed -file ../../fixtures/games_fixture.json; RC=$$?; kill $$PF; exit $$RC

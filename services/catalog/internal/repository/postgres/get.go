@@ -66,7 +66,9 @@ func (r *postgresRepository) GetGames(ctx context.Context, filters *repository.G
 	if err != nil {
 		return nil, 0, fmt.Errorf("begin read transaction: %w", err)
 	}
-	defer tx.Rollback(context.WithoutCancel(ctx)) //nolint:errcheck // read-only, nothing to lose
+	// read-only transaction: nothing is lost if the rollback fails; WithoutCancel releases
+	// the connection even when the request was canceled
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
 
 	q, args := buildGetGamesQuery(filters)
 

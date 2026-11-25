@@ -7,17 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
-
-func gameIDs(games []*domain.Game) []int64 {
-	ids := make([]int64, 0, len(games))
-	for _, g := range games {
-		ids = append(ids, g.ID)
-	}
-	return ids
-}
 
 // Known games (see seedKnownGames): 1 Catan, 2 Pandemic, 3 Wingspan, 4 Dixit,
 // 5 Catan: Seafarers (expansion), 6 Mystery Box (nothing known).

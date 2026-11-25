@@ -18,22 +18,8 @@ images:
     newName: catalog-migrate
     newTag: dev
 
-# Locally built images are never in a registry.
-patches:
-  - target:
-      kind: Deployment
-      name: catalog
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/imagePullPolicy
-        value: IfNotPresent
-  - target:
-      kind: Job
-      name: catalog-migrate
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/imagePullPolicy
-        value: IfNotPresent
+# Locally built images are never in a registry. With a tag other than "latest" Kubernetes
+# defaults to imagePullPolicy IfNotPresent, so the local images are used as they are.
 
 configMapGenerator:
   - name: catalog-config
