@@ -1,28 +1,30 @@
-# Local development stack for the catalog service. Credentials below are for local use only.
-name: catalog
+# Local development stack. One PostgreSQL instance with a separate database and role per
+# service (created by deploy/postgres/init, see `make createdb`). Credentials below are for
+# local use only.
+name: board-game-picker
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: catalog
-      POSTGRES_PASSWORD: catalog
-      POSTGRES_DB: catalog
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
-      - catalog-pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s
       timeout: 3s
       retries: 20
 
-  # The service itself, built from the repository root (it needs ./proto).
-  # Apply the schema first (`make migrate`); `make up` starts postgres and catalog.
+  # The catalog service, built from the repository root (it needs ./proto).
+  # Apply the schema first (`make migrate-catalog`); `make -C services/catalog up` starts it.
   catalog:
     build:
-      context: ../..
+      context: .
       dockerfile: services/catalog/Dockerfile
     depends_on:
       postgres:
@@ -39,16 +41,17 @@ services:
     ports:
       - "50051:50051"
 
-  # One-off tool: `docker compose run --rm migrate [up|down 1|version]` (see `make migrate`).
-  # Not started by `docker compose up` because of the "tools" profile.
-  migrate:
+  # One-off tool: `docker compose run --rm migrate-catalog [up|down 1|version]`
+  # (see `make migrate-catalog`). Not started by `docker compose up` because of the
+  # "tools" profile.
+  migrate-catalog:
     image: migrate/migrate:v4.18.1
     profiles: ["tools"]
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
-      - ./migrations:/migrations:ro
+      - ./services/catalog/migrations:/migrations:ro
     entrypoint:
       - migrate
       - -path=/migrations
@@ -56,4 +59,4 @@ services:
     command: ["up"]
 
 volumes:
-  catalog-pgdata:
+  pgdata:

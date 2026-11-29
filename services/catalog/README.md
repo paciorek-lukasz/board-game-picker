@@ -46,7 +46,7 @@ Clients only get a fixed, safe message; the full cause (SQL text, hosts, ...) is
 | `DeadlineExceeded` / `Canceled` | request timed out / was canceled |
 | `Internal` | anything else (including recovered panics) |
 
-The server also exposes the standard gRPC health service (`grpc.health.v1.Health`). Server reflection is **off by default** (it reveals the whole API to anyone who can reach the port) and is enabled for local development by `make run` and `docker-compose.yml` (see `CATALOG_GRPC_REFLECTION` below).
+The server also exposes the standard gRPC health service (`grpc.health.v1.Health`). Server reflection is **off by default** (it reveals the whole API to anyone who can reach the port) and is enabled for local development by `make run` and the root `docker-compose.yml` (see `CATALOG_GRPC_REFLECTION` below).
 
 ## Configuration
 
@@ -70,18 +70,17 @@ Logs are JSON lines on stderr (one line per gRPC call: method, code, duration, a
 
 ## Local development
 
-Requirements: Go, Docker (with Compose). The database always runs in Docker; the service runs either as a process on your machine (option A) or as a container (option B).
+Requirements: Go, Docker (with Compose). The database always runs in Docker: one PostgreSQL container shared by all services, with a separate database and role per service (`catalog`/`catalog`, ...). It is defined in the repository root ([`docker-compose.yml`](../../docker-compose.yml)) and managed with the root [`Makefile`](../../Makefile). The service runs either as a process on your machine (option A) or as a container (option B).
 
-(From the repository root use `make -C services/catalog <target>`.)
+Database and migration targets (`db-up`, `db-down`, `db-reset`, `createdb`, `migrate-catalog`) are run **from the repository root**; service targets (`seed`, `run`, `up`, `logs`, tests) from `services/catalog` or with `make -C services/catalog <target>`.
 
 ### Starting
 
 **Option A: service on your machine** (fast edit-and-rerun while developing):
 
 ```sh
+make db-up migrate-catalog       # (repository root) PostgreSQL 16 in Docker, waits until healthy, then creates the schema; safe to repeat
 cd services/catalog
-make db-up      # PostgreSQL 16 in Docker, waits until healthy
-make migrate    # create the schema (migrations/); safe to repeat
 make seed       # load ~10k sample games from fixtures/games_fixture.json (optional)
 make run        # start the service in this terminal, on :50051
 ```
@@ -91,13 +90,14 @@ make run        # start the service in this terminal, on :50051
 **Option B: service in a container** (closest to how it will run in production):
 
 ```sh
+make db-up migrate-catalog   # (repository root) as above
 cd services/catalog
-make db-up migrate seed   # as above (seed is optional)
-make up                   # builds the image, starts PostgreSQL + the catalog container, in the background
-make logs                 # follow the service logs (Ctrl+C stops following, not the service)
+make seed                    # optional
+make up                      # builds the image, starts PostgreSQL + the catalog container, in the background
+make logs                    # follow the service logs (Ctrl+C stops following, not the service)
 ```
 
-Run `make migrate` before `make up`: without the schema the service starts, but every query fails. Options A and B both listen on port 50051, so run only one of them at a time.
+Run `make migrate-catalog` before `make up`: without the schema the service starts, but every query fails. Options A and B both listen on port 50051, so run only one of them at a time.
 
 Check that it works: `grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check` should answer `SERVING` (more examples in "Trying it" below).
 
@@ -121,35 +121,37 @@ grpcurl -plaintext -d '{"id":1}' localhost:50051 catalog.CatalogService/GetGame
 | What | Command | Effect on the database data |
 |---|---|---|
 | Stop the service started with `make run` | `Ctrl+C` in its terminal (graceful: finishes running calls, logs `shutting down`) | none |
-| Stop only the service container (option B) | `docker compose stop catalog` | none |
-| Stop everything (PostgreSQL and the catalog container) | `make db-down` | **kept** in the Docker volume `catalog_catalog-pgdata`; the next `make db-up` has the same games |
-| Stop everything and wipe the database | `make db-reset` | **deleted**: after the next `make db-up` run `make migrate` (and `make seed`) again |
+| Stop only the service container (option B) | `docker compose stop catalog` (from the repository root) | none |
+| Stop everything (PostgreSQL and the catalog container), from the repository root | `make db-down` | **kept** in the Docker volume `board-game-picker_pgdata`; the next `make db-up` has the same games |
+| Stop everything and wipe the databases of **all** services, from the repository root | `make db-reset` | **deleted**: after the next `make db-up` run `make migrate-catalog` (and `make seed`) again |
 
 Things to know:
 
 - `make db-down` and `make db-reset` do not stop a service started with `make run` (it is just a process on your machine): stop it with `Ctrl+C`. If the database goes away while it is running, requests fail until the database is back (the connection pool reconnects by itself).
 - Stopping a container in Docker Desktop (or removing it with the trash icon) does **not** delete the data volume. Remove it in *Volumes*, or with `make db-reset`.
-- `make db-up` starts only PostgreSQL. `make up` starts PostgreSQL and the service.
-- Stopped containers use no memory. The images and the build cache stay on disk until you remove them: `docker image rm catalog:dev catalog-catalog` for our images, `docker builder prune` for the build cache (can be a few GB), `docker system df` to see what takes space. Avoid `docker system prune -a --volumes`: it removes everything that is not in use, also for your other projects.
+- `make db-up` (root) starts only PostgreSQL and makes sure the per-service databases exist. `make up` (in `services/catalog`) starts PostgreSQL and the service.
+- Before the shared PostgreSQL existed, the catalog had its own compose project `catalog` with the volume `catalog_catalog-pgdata`. If you still have it, stop the old containers (`docker compose -p catalog down`) and remove the volume (`docker volume rm catalog_catalog-pgdata`); the data now lives in `board-game-picker_pgdata` and has to be recreated with `make migrate-catalog` and `make seed`.
+- Stopped containers use no memory. The images and the build cache stay on disk until you remove them: `docker image rm catalog:dev board-game-picker-catalog` for our images, `docker builder prune` for the build cache (can be a few GB), `docker system df` to see what takes space. Avoid `docker system prune -a --volumes`: it removes everything that is not in use, also for your other projects.
 - The Kubernetes setup (see below) is separate: it has its own database and its own commands (`make k8s-up` / `make k8s-down`). It does not share data with the commands in this section.
 
 ### What runs where
 
 | Part | Option A (`make run`) | Option B (`make up`) |
 |---|---|---|
-| PostgreSQL | container `catalog-postgres-1` (port 5432) | the same |
-| Catalog service | a process on your machine (visible in Activity Monitor, **not** in Docker Desktop) | container `catalog-catalog-1` (port 50051) |
-| Migrations | one-off container started by `make migrate`, gone when it finishes | the same |
+| PostgreSQL | container `board-game-picker-postgres-1` (port 5432, shared with the other services) | the same |
+| Catalog service | a process on your machine (visible in Activity Monitor, **not** in Docker Desktop) | container `board-game-picker-catalog-1` (port 50051) |
+| Migrations | one-off container started by `make migrate-catalog` (root), gone when it finishes | the same |
 
-In Docker Desktop the containers are grouped in the project `catalog`. Checking resource use: `docker stats --no-stream catalog-postgres-1` (or `catalog-catalog-1`), or the *Stats* tab of a container. For the process of option A use `ps -o rss= -p "$(lsof -ti tcp:50051 -sTCP:LISTEN)"` (resident memory in KB; the process that listens on the port is the service, not `go run`).
+In Docker Desktop the containers are grouped in the project `board-game-picker`. Checking resource use: `docker stats --no-stream board-game-picker-postgres-1` (or `board-game-picker-catalog-1`), or the *Stats* tab of a container. For the process of option A use `ps -o rss= -p "$(lsof -ti tcp:50051 -sTCP:LISTEN)"` (resident memory in KB; the process that listens on the port is the service, not `go run`).
 
 ### Troubleshooting
 
 - **`address already in use` on port 50051:** another copy of the service is running (option A and B at the same time, or a forgotten process). Find it with `lsof -nP -iTCP:50051 -sTCP:LISTEN`, then stop it with `Ctrl+C` or `docker compose stop catalog`.
-- **Port 5432 is taken:** another PostgreSQL runs on your machine. Stop it, or change the port mapping in `docker-compose.yml` and `CATALOG_DB_PORT` (see Configuration).
-- **`connection refused` or `ping database` error when starting:** PostgreSQL is not up yet or not running. Run `make db-up` and try again.
-- **Empty results or `relation "games" does not exist`:** the schema or the data is missing. Run `make migrate` and `make seed`.
-- **The catalog container (option B) restarts or disappears under load:** it has a hard 64 MB memory limit (`mem_limit` in `docker-compose.yml`, like in Kubernetes); check `docker inspect catalog-catalog-1 --format '{{.State.OOMKilled}}'` and raise the limit if it says `true`. The PostgreSQL container has no limit.
+- **Port 5432 is taken:** another PostgreSQL runs on your machine. Stop it, or change the port mapping in the root `docker-compose.yml` and `CATALOG_DB_PORT` (see Configuration).
+- **`connection refused` or `ping database` error when starting:** PostgreSQL is not up yet or not running. Run `make db-up` (in the repository root) and try again.
+- **`database "catalog" does not exist` or `role "catalog" does not exist`:** the data volume was created before the per-service databases. Run `make createdb` in the repository root (`make db-up` does it too).
+- **Empty results or `relation "games" does not exist`:** the schema or the data is missing. Run `make migrate-catalog` (root) and `make seed`.
+- **The catalog container (option B) restarts or disappears under load:** it has a hard 64 MB memory limit (`mem_limit` in the root `docker-compose.yml`, like in Kubernetes); check `docker inspect board-game-picker-catalog-1 --format '{{.State.OOMKilled}}'` and raise the limit if it says `true`. The PostgreSQL container has no limit.
 
 ### Make targets
 
@@ -157,26 +159,27 @@ Run `make help`:
 
 | Target | Description |
 |---|---|
-| `db-up` / `db-down` | start / stop local PostgreSQL (data is kept in a Docker volume) |
-| `db-reset` | stop PostgreSQL and **delete** its data |
-| `migrate` / `migrate-down` | apply all migrations / revert the last one |
+| `db-up` / `db-down` (root) | start / stop the shared local PostgreSQL (data is kept in a Docker volume); `db-up` also creates missing service databases |
+| `db-reset` (root) | stop PostgreSQL and **delete** its data (all services) |
+| `createdb` (root) | create the per-service databases and roles if missing |
+| `migrate-catalog` / `migrate-down-catalog` (root) | apply all catalog migrations / revert the last one |
 | `docker-build` | build the `catalog:dev` image |
 | `k8s-up` | build the images and deploy PostgreSQL, migrations and the service to the local Kubernetes cluster |
 | `k8s-seed` | load the sample games into the cluster's PostgreSQL |
 | `k8s-forward` / `k8s-logs` | forward `localhost:50051` to the service / follow its logs |
 | `k8s-down` | delete the namespace (and the database data) from the local cluster |
 | `up` / `logs` | start PostgreSQL and the catalog container / follow its logs |
-| `seed` | load sample games from `fixtures/games_fixture.json` (needs `migrate`) |
+| `seed` | load sample games from `fixtures/games_fixture.json` (needs `migrate-catalog` in the root) |
 | `run` | run the service locally |
 | `test` | run unit tests |
 
-The Make defaults match `docker-compose.yml`; override them like `make run CATALOG_GRPC_ADDR=:9000` or `make run CATALOG_DB_HOST=db.local`.
+The Make defaults match the root `docker-compose.yml`; override them like `make run CATALOG_GRPC_ADDR=:9000` or `make run CATALOG_DB_HOST=db.local`.
 
 ### Running in containers
 
 The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.26-alpine`, run on `distroless/static:nonroot`, ~27 MB, non-root user). It must be built from the **repository root**, because the service needs `proto/`. `make docker-build` builds the `catalog:dev` image by hand; `make up` (option B under "Starting") builds and starts it for you.
 
-`docker-compose.yml` passes the `CATALOG_DB_*` variables to the container (`CATALOG_DB_HOST=postgres`). The image has no shell, so use `grpcurl` from the host to talk to it.
+The root `docker-compose.yml` passes the `CATALOG_DB_*` variables to the container (`CATALOG_DB_HOST=postgres`). The image has no shell, so use `grpcurl` from the host to talk to it.
 
 ### Sample data
 
@@ -187,7 +190,7 @@ The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.26-al
 - after loading it moves the `id` sequence past the largest fixture id, so `AddGame` keeps working (new games get ids above 10000);
 - it fails with a clear message if a game with the same **name** but a different id already exists (names are unique).
 
-It uses the same `CATALOG_DB_*` variables as the service, and the Make defaults match `docker-compose.yml`.
+It uses the same `CATALOG_DB_*` variables as the service, and the Make defaults match the root `docker-compose.yml`.
 
 ## Kubernetes
 
@@ -245,7 +248,6 @@ services/catalog/
 ├── migrations/             # SQL migrations (golang-migrate format)
 ├── Dockerfile              # service image and `migrate` image (build context: repo root)
 ├── deploy/k8s/             # Kubernetes manifests (kustomize: base + overlays/local)
-├── docker-compose.yml      # local PostgreSQL, catalog container, migrate tool
 └── Makefile
 ```
 

@@ -22,17 +22,21 @@ Each service is an independent Go module with its own database and its own Docke
 ├── go.work                 # Go workspace tying the modules together
 ├── proto/                  # .proto files and generated Go code (own module)
 ├── services/
-│   └── catalog/            # catalog service (own module, Makefile, docker-compose)
+│   └── catalog/            # catalog service (own module, Makefile)
+├── deploy/postgres/init/   # creates one database and role per service in the shared local PostgreSQL
 ├── fixtures/               # sample data (games, users) and the `seed` loader (own module)
-└── Makefile                # protobuf code generation
+├── docker-compose.yml      # local PostgreSQL (one instance, a database per service), services, migrate tools
+└── Makefile                # protobuf code generation, local PostgreSQL and migrations
 ```
 
 ## Getting started
 
 ```sh
-cd services/catalog
-make db-up migrate seed run
+make db-up migrate        # shared local PostgreSQL (a database per service) and the schemas
+make -C services/catalog seed run
 ```
+
+`make help` lists the root targets (`db-up`, `db-down`, `db-reset`, `createdb`, `migrate`, ...).
 
 Details (configuration, `grpcurl` examples, Make targets): [services/catalog/README.md](services/catalog/README.md#local-development). Kubernetes manifests (kustomize) and production notes: [services/catalog/README.md](services/catalog/README.md#kubernetes).
 
