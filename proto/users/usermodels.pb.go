@@ -21,19 +21,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// ShelfSection says where a game is on the shelf. A game is in exactly one section.
+type ShelfSection int32
+
+const (
+	ShelfSection_SHELF_SECTION_UNSPECIFIED ShelfSection = 0
+	ShelfSection_SHELF_SECTION_OWNED       ShelfSection = 1
+	ShelfSection_SHELF_SECTION_WISHLIST    ShelfSection = 2
+)
+
+// Enum value maps for ShelfSection.
+var (
+	ShelfSection_name = map[int32]string{
+		0: "SHELF_SECTION_UNSPECIFIED",
+		1: "SHELF_SECTION_OWNED",
+		2: "SHELF_SECTION_WISHLIST",
+	}
+	ShelfSection_value = map[string]int32{
+		"SHELF_SECTION_UNSPECIFIED": 0,
+		"SHELF_SECTION_OWNED":       1,
+		"SHELF_SECTION_WISHLIST":    2,
+	}
+)
+
+func (x ShelfSection) Enum() *ShelfSection {
+	p := new(ShelfSection)
+	*p = x
+	return p
+}
+
+func (x ShelfSection) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ShelfSection) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_users_usermodels_proto_enumTypes[0].Descriptor()
+}
+
+func (ShelfSection) Type() protoreflect.EnumType {
+	return &file_proto_users_usermodels_proto_enumTypes[0]
+}
+
+func (x ShelfSection) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ShelfSection.Descriptor instead.
+func (ShelfSection) EnumDescriptor() ([]byte, []int) {
+	return file_proto_users_usermodels_proto_rawDescGZIP(), []int{0}
+}
+
+// User is a public profile. Credentials, e-mail and roles belong to the auth service.
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
-	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Bio           string                 `protobuf:"bytes,5,opt,name=bio,proto3" json:"bio,omitempty"`
-	Country       string                 `protobuf:"bytes,6,opt,name=country,proto3" json:"country,omitempty"`
-	JoinedAt      string                 `protobuf:"bytes,7,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"` // ISO 8601
-	LastLoginAt   *string                `protobuf:"bytes,8,opt,name=last_login_at,json=lastLoginAt,proto3,oneof" json:"last_login_at,omitempty"`
-	IsActive      bool                   `protobuf:"varint,9,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
-	Role          string                 `protobuf:"bytes,10,opt,name=role,proto3" json:"role,omitempty"` // user, moderator, admin
-	Shelf         *Shelf                 `protobuf:"bytes,11,opt,name=shelf,proto3,oneof" json:"shelf,omitempty"`
+	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"` // unique, compared case-insensitively
+	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Bio           string                 `protobuf:"bytes,4,opt,name=bio,proto3" json:"bio,omitempty"`
+	Country       string                 `protobuf:"bytes,5,opt,name=country,proto3" json:"country,omitempty"`
+	JoinedAt      string                 `protobuf:"bytes,6,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`  // ISO 8601
+	IsActive      bool                   `protobuf:"varint,7,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"` // false = archived
+	Shelf         []*ShelfItem           `protobuf:"bytes,8,rep,name=shelf,proto3" json:"shelf,omitempty"`                        // only when requested (GetUserRequest.include_shelf)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -82,13 +130,6 @@ func (x *User) GetUsername() string {
 	return ""
 }
 
-func (x *User) GetEmail() string {
-	if x != nil {
-		return x.Email
-	}
-	return ""
-}
-
 func (x *User) GetDisplayName() string {
 	if x != nil {
 		return x.DisplayName
@@ -117,13 +158,6 @@ func (x *User) GetJoinedAt() string {
 	return ""
 }
 
-func (x *User) GetLastLoginAt() string {
-	if x != nil && x.LastLoginAt != nil {
-		return *x.LastLoginAt
-	}
-	return ""
-}
-
 func (x *User) GetIsActive() bool {
 	if x != nil {
 		return x.IsActive
@@ -131,101 +165,27 @@ func (x *User) GetIsActive() bool {
 	return false
 }
 
-func (x *User) GetRole() string {
-	if x != nil {
-		return x.Role
-	}
-	return ""
-}
-
-func (x *User) GetShelf() *Shelf {
+func (x *User) GetShelf() []*ShelfItem {
 	if x != nil {
 		return x.Shelf
 	}
 	return nil
 }
 
-type Shelf struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Owned         []*ShelfItem           `protobuf:"bytes,1,rep,name=owned,proto3" json:"owned,omitempty"`
-	Wishlist      []*ShelfItem           `protobuf:"bytes,2,rep,name=wishlist,proto3" json:"wishlist,omitempty"`
-	Borrowed      []*ShelfItem           `protobuf:"bytes,3,rep,name=borrowed,proto3" json:"borrowed,omitempty"`
-	Retired       []*ShelfItem           `protobuf:"bytes,4,rep,name=retired,proto3" json:"retired,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Shelf) Reset() {
-	*x = Shelf{}
-	mi := &file_proto_users_usermodels_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Shelf) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Shelf) ProtoMessage() {}
-
-func (x *Shelf) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_users_usermodels_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Shelf.ProtoReflect.Descriptor instead.
-func (*Shelf) Descriptor() ([]byte, []int) {
-	return file_proto_users_usermodels_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *Shelf) GetOwned() []*ShelfItem {
-	if x != nil {
-		return x.Owned
-	}
-	return nil
-}
-
-func (x *Shelf) GetWishlist() []*ShelfItem {
-	if x != nil {
-		return x.Wishlist
-	}
-	return nil
-}
-
-func (x *Shelf) GetBorrowed() []*ShelfItem {
-	if x != nil {
-		return x.Borrowed
-	}
-	return nil
-}
-
-func (x *Shelf) GetRetired() []*ShelfItem {
-	if x != nil {
-		return x.Retired
-	}
-	return nil
-}
-
 type ShelfItem struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	GameId        int64                  `protobuf:"varint,1,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
-	Rating        *int32                 `protobuf:"varint,2,opt,name=rating,proto3,oneof" json:"rating,omitempty"`                 // 1-10
-	AddedAt       *string                `protobuf:"bytes,3,opt,name=added_at,json=addedAt,proto3,oneof" json:"added_at,omitempty"` // ISO 8601
-	Notes         *string                `protobuf:"bytes,4,opt,name=notes,proto3,oneof" json:"notes,omitempty"`
+	GameId        int64                  `protobuf:"varint,1,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"` // id of a game in the catalog service
+	Section       ShelfSection           `protobuf:"varint,2,opt,name=section,proto3,enum=users.ShelfSection" json:"section,omitempty"`
+	Rating        *int32                 `protobuf:"varint,3,opt,name=rating,proto3,oneof" json:"rating,omitempty"`           // 1-10
+	AddedAt       string                 `protobuf:"bytes,4,opt,name=added_at,json=addedAt,proto3" json:"added_at,omitempty"` // ISO 8601, set by the server
+	Notes         *string                `protobuf:"bytes,5,opt,name=notes,proto3,oneof" json:"notes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ShelfItem) Reset() {
 	*x = ShelfItem{}
-	mi := &file_proto_users_usermodels_proto_msgTypes[2]
+	mi := &file_proto_users_usermodels_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -237,7 +197,7 @@ func (x *ShelfItem) String() string {
 func (*ShelfItem) ProtoMessage() {}
 
 func (x *ShelfItem) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_users_usermodels_proto_msgTypes[2]
+	mi := &file_proto_users_usermodels_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -250,7 +210,7 @@ func (x *ShelfItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShelfItem.ProtoReflect.Descriptor instead.
 func (*ShelfItem) Descriptor() ([]byte, []int) {
-	return file_proto_users_usermodels_proto_rawDescGZIP(), []int{2}
+	return file_proto_users_usermodels_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ShelfItem) GetGameId() int64 {
@@ -258,6 +218,13 @@ func (x *ShelfItem) GetGameId() int64 {
 		return x.GameId
 	}
 	return 0
+}
+
+func (x *ShelfItem) GetSection() ShelfSection {
+	if x != nil {
+		return x.Section
+	}
+	return ShelfSection_SHELF_SECTION_UNSPECIFIED
 }
 
 func (x *ShelfItem) GetRating() int32 {
@@ -268,8 +235,8 @@ func (x *ShelfItem) GetRating() int32 {
 }
 
 func (x *ShelfItem) GetAddedAt() string {
-	if x != nil && x.AddedAt != nil {
-		return *x.AddedAt
+	if x != nil {
+		return x.AddedAt
 	}
 	return ""
 }
@@ -285,35 +252,28 @@ var File_proto_users_usermodels_proto protoreflect.FileDescriptor
 
 const file_proto_users_usermodels_proto_rawDesc = "" +
 	"\n" +
-	"\x1cproto/users/usermodels.proto\x12\x05users\"\xd3\x02\n" +
+	"\x1cproto/users/usermodels.proto\x12\x05users\"\xe3\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1a\n" +
-	"\busername\x18\x02 \x01(\tR\busername\x12\x14\n" +
-	"\x05email\x18\x03 \x01(\tR\x05email\x12!\n" +
-	"\fdisplay_name\x18\x04 \x01(\tR\vdisplayName\x12\x10\n" +
-	"\x03bio\x18\x05 \x01(\tR\x03bio\x12\x18\n" +
-	"\acountry\x18\x06 \x01(\tR\acountry\x12\x1b\n" +
-	"\tjoined_at\x18\a \x01(\tR\bjoinedAt\x12'\n" +
-	"\rlast_login_at\x18\b \x01(\tH\x00R\vlastLoginAt\x88\x01\x01\x12\x1b\n" +
-	"\tis_active\x18\t \x01(\bR\bisActive\x12\x12\n" +
-	"\x04role\x18\n" +
-	" \x01(\tR\x04role\x12'\n" +
-	"\x05shelf\x18\v \x01(\v2\f.users.ShelfH\x01R\x05shelf\x88\x01\x01B\x10\n" +
-	"\x0e_last_login_atB\b\n" +
-	"\x06_shelf\"\xb7\x01\n" +
-	"\x05Shelf\x12&\n" +
-	"\x05owned\x18\x01 \x03(\v2\x10.users.ShelfItemR\x05owned\x12,\n" +
-	"\bwishlist\x18\x02 \x03(\v2\x10.users.ShelfItemR\bwishlist\x12,\n" +
-	"\bborrowed\x18\x03 \x03(\v2\x10.users.ShelfItemR\bborrowed\x12*\n" +
-	"\aretired\x18\x04 \x03(\v2\x10.users.ShelfItemR\aretired\"\x9e\x01\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x10\n" +
+	"\x03bio\x18\x04 \x01(\tR\x03bio\x12\x18\n" +
+	"\acountry\x18\x05 \x01(\tR\acountry\x12\x1b\n" +
+	"\tjoined_at\x18\x06 \x01(\tR\bjoinedAt\x12\x1b\n" +
+	"\tis_active\x18\a \x01(\bR\bisActive\x12&\n" +
+	"\x05shelf\x18\b \x03(\v2\x10.users.ShelfItemR\x05shelf\"\xbb\x01\n" +
 	"\tShelfItem\x12\x17\n" +
-	"\agame_id\x18\x01 \x01(\x03R\x06gameId\x12\x1b\n" +
-	"\x06rating\x18\x02 \x01(\x05H\x00R\x06rating\x88\x01\x01\x12\x1e\n" +
-	"\badded_at\x18\x03 \x01(\tH\x01R\aaddedAt\x88\x01\x01\x12\x19\n" +
-	"\x05notes\x18\x04 \x01(\tH\x02R\x05notes\x88\x01\x01B\t\n" +
-	"\a_ratingB\v\n" +
-	"\t_added_atB\b\n" +
-	"\x06_notesB:Z8github.com/paciorek-lukasz/board-game-picker/proto/usersb\x06proto3"
+	"\agame_id\x18\x01 \x01(\x03R\x06gameId\x12-\n" +
+	"\asection\x18\x02 \x01(\x0e2\x13.users.ShelfSectionR\asection\x12\x1b\n" +
+	"\x06rating\x18\x03 \x01(\x05H\x00R\x06rating\x88\x01\x01\x12\x19\n" +
+	"\badded_at\x18\x04 \x01(\tR\aaddedAt\x12\x19\n" +
+	"\x05notes\x18\x05 \x01(\tH\x01R\x05notes\x88\x01\x01B\t\n" +
+	"\a_ratingB\b\n" +
+	"\x06_notes*b\n" +
+	"\fShelfSection\x12\x1d\n" +
+	"\x19SHELF_SECTION_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13SHELF_SECTION_OWNED\x10\x01\x12\x1a\n" +
+	"\x16SHELF_SECTION_WISHLIST\x10\x02B:Z8github.com/paciorek-lukasz/board-game-picker/proto/usersb\x06proto3"
 
 var (
 	file_proto_users_usermodels_proto_rawDescOnce sync.Once
@@ -327,23 +287,21 @@ func file_proto_users_usermodels_proto_rawDescGZIP() []byte {
 	return file_proto_users_usermodels_proto_rawDescData
 }
 
-var file_proto_users_usermodels_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_proto_users_usermodels_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_proto_users_usermodels_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_proto_users_usermodels_proto_goTypes = []any{
-	(*User)(nil),      // 0: users.User
-	(*Shelf)(nil),     // 1: users.Shelf
+	(ShelfSection)(0), // 0: users.ShelfSection
+	(*User)(nil),      // 1: users.User
 	(*ShelfItem)(nil), // 2: users.ShelfItem
 }
 var file_proto_users_usermodels_proto_depIdxs = []int32{
-	1, // 0: users.User.shelf:type_name -> users.Shelf
-	2, // 1: users.Shelf.owned:type_name -> users.ShelfItem
-	2, // 2: users.Shelf.wishlist:type_name -> users.ShelfItem
-	2, // 3: users.Shelf.borrowed:type_name -> users.ShelfItem
-	2, // 4: users.Shelf.retired:type_name -> users.ShelfItem
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	2, // 0: users.User.shelf:type_name -> users.ShelfItem
+	0, // 1: users.ShelfItem.section:type_name -> users.ShelfSection
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_proto_users_usermodels_proto_init() }
@@ -351,20 +309,20 @@ func file_proto_users_usermodels_proto_init() {
 	if File_proto_users_usermodels_proto != nil {
 		return
 	}
-	file_proto_users_usermodels_proto_msgTypes[0].OneofWrappers = []any{}
-	file_proto_users_usermodels_proto_msgTypes[2].OneofWrappers = []any{}
+	file_proto_users_usermodels_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_users_usermodels_proto_rawDesc), len(file_proto_users_usermodels_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   3,
+			NumEnums:      1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_proto_users_usermodels_proto_goTypes,
 		DependencyIndexes: file_proto_users_usermodels_proto_depIdxs,
+		EnumInfos:         file_proto_users_usermodels_proto_enumTypes,
 		MessageInfos:      file_proto_users_usermodels_proto_msgTypes,
 	}.Build()
 	File_proto_users_usermodels_proto = out.File

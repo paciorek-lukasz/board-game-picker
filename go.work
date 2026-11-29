@@ -4,4 +4,5 @@ use (
 	./fixtures/seed
 	./proto
 	./services/catalog
+	./services/users
 )

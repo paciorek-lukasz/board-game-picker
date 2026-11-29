@@ -10,7 +10,6 @@ enum UserSortBy {
     USER_SORT_BY_UNSPECIFIED = 0;
     USER_SORT_BY_USERNAME = 1;
     USER_SORT_BY_JOINED_AT = 2;
-    USER_SORT_BY_LAST_LOGIN_AT = 3;
 }
 
 enum UserSortOrder {
@@ -21,13 +20,12 @@ enum UserSortOrder {
 
 message GetUsersRequest {
     string username_contains = 1; // case-insensitive fragment
-    repeated string roles = 2;    // user, moderator, admin
-    repeated string countries = 3;
-    optional bool is_active = 4;  // filter by active state
-    int32 limit = 5;              // 0 = no limit
-    int32 offset = 6;
-    UserSortBy sort_by = 7;
-    UserSortOrder sort_order = 8;
+    repeated string countries = 2;
+    optional bool is_active = 3;  // unset = all users, true = active only, false = archived only
+    int32 limit = 4;              // 0 = default page size
+    int32 offset = 5;
+    UserSortBy sort_by = 6;
+    UserSortOrder sort_order = 7;
 }
 
 message GetUsersResponse {
@@ -44,24 +42,21 @@ message GetUserRequest {
 }
 
 message GetUserResponse {
-    User user = 1;
+    User user = 1; // also returned for archived users
 }
 
-// AddUserRequest - password is the only sensitive field and is never returned in a response
 message AddUserRequest {
     string username = 1;
-    string email = 2;
-    string password = 3;
-    string display_name = 4;
-    string bio = 5;
-    string country = 6;
-    optional string role = 7; // defaults to "user", higher roles are admin-only
+    string display_name = 2;
+    string bio = 3;
+    string country = 4;
 }
 
 message AddUserResponse {
-    User user = 1; // never includes the password
+    User user = 1;
 }
 
+// DeleteUserRequest archives the user (is_active = false); the shelf is kept.
 message DeleteUserRequest {
     oneof selector {
         int64 id = 1;
@@ -70,7 +65,7 @@ message DeleteUserRequest {
 }
 
 message DeleteUserResponse {
-    bool deleted = 1;
+    bool deleted = 1; // true when the user was active and is now archived
 }
 
 // UpdateUserRequest - an unset optional field means "do not change"
@@ -79,12 +74,10 @@ message UpdateUserRequest {
         int64 id = 1;
         string username = 2; // identifies the user to update
     }
-    optional string email = 3;
-    optional string display_name = 4;
-    optional string bio = 5;
-    optional string country = 6;
-    optional string role = 7;
-    optional bool is_active = 8;
+    optional string display_name = 3;
+    optional string bio = 4;
+    optional string country = 5;
+    optional bool is_active = 6; // false archives, true restores
 }
 
 message UpdateUserResponse {
@@ -93,19 +86,13 @@ message UpdateUserResponse {
 
 // --- Shelf ---
 
-// ShelfItemRequest - a single shelf entry (add or update)
+// ShelfItemRequest - a single shelf entry (add, update or move between sections).
+// Merge semantics: an unset optional field keeps the stored value; to clear it send
+// notes = "" or rating = 0. A new entry starts with the fields that are set.
 message ShelfItemRequest {
-    int64 game_id = 1;
-    optional int32 rating = 2; // 1-10
-    optional string notes = 3;
-}
-
-enum ShelfSection {
-    SHELF_SECTION_UNSPECIFIED = 0;
-    SHELF_SECTION_OWNED = 1;
-    SHELF_SECTION_WISHLIST = 2;
-    SHELF_SECTION_BORROWED = 3;
-    SHELF_SECTION_RETIRED = 4;
+    int64 game_id = 1;       // must exist in the catalog service
+    optional int32 rating = 2; // 1-10, 0 clears
+    optional string notes = 3; // up to 1000 characters, "" clears
 }
 
 message AddToShelfRequest {
@@ -113,7 +100,7 @@ message AddToShelfRequest {
         int64 id = 1;
         string username = 2;
     }
-    ShelfSection section = 3;
+    ShelfSection section = 3; // required; for a game already on the shelf this moves it
     ShelfItemRequest item = 4;
 }
 
@@ -126,8 +113,7 @@ message RemoveFromShelfRequest {
         int64 id = 1;
         string username = 2;
     }
-    ShelfSection section = 3;
-    int64 game_id = 4;
+    int64 game_id = 3;
 }
 
 message RemoveFromShelfResponse {
@@ -140,11 +126,11 @@ message GetShelfRequest {
         string username = 2;
     }
     ShelfSection section = 3; // UNSPECIFIED = whole shelf
-    int32 limit = 4;         // 0 = no limit
+    int32 limit = 4;          // 0 = default page size
     int32 offset = 5;
 }
 
 message GetShelfResponse {
-    Shelf shelf = 1;
-    int64 total = 2; // entries in the requested section before limit/offset, for "has more" checks
+    repeated ShelfItem items = 1; // newest first (added_at desc, then game_id)
+    int64 total = 2; // entries matching the section before limit/offset, for "has more" checks
 }
