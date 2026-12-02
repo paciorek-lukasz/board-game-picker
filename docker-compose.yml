@@ -58,5 +58,21 @@ services:
       - -database=postgres://catalog:catalog@postgres:5432/catalog?sslmode=disable
     command: ["up"]
 
+  # One-off tool: `docker compose run --rm migrate-users [up|down 1|version]`
+  # (see `make migrate-users`).
+  migrate-users:
+    image: migrate/migrate:v4.18.1
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./services/users/migrations:/migrations:ro
+    entrypoint:
+      - migrate
+      - -path=/migrations
+      - -database=postgres://users:users@postgres:5432/users?sslmode=disable
+    command: ["up"]
+
 volumes:
   pgdata:

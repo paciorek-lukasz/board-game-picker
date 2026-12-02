@@ -7,7 +7,8 @@ OUT_DIR := .
 PROTO_FILES := $(shell find $(PROTO_DIR) -name "*.proto")
 
 .PHONY: all generate clean help install-deps \
-	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog
+	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog \
+	migrate-users migrate-down-users
 
 all: generate
 
@@ -51,7 +52,7 @@ createdb:
 	docker compose exec -T postgres sh /docker-entrypoint-initdb.d/01-create-databases.sh
 
 ## migrate:      apply the migrations of all services
-migrate: migrate-catalog
+migrate: migrate-catalog migrate-users
 
 ## migrate-catalog: apply the catalog migrations
 migrate-catalog:
@@ -60,3 +61,11 @@ migrate-catalog:
 ## migrate-down-catalog: revert the last catalog migration
 migrate-down-catalog:
 	docker compose run --rm migrate-catalog down 1
+
+## migrate-users: apply the users migrations
+migrate-users:
+	docker compose run --rm migrate-users up
+
+## migrate-down-users: revert the last users migration
+migrate-down-users:
+	docker compose run --rm migrate-users down 1
