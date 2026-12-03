@@ -385,3 +385,50 @@ func TestIntegration_GetShelf_DefaultAndMaximumPageSize(t *testing.T) {
 		t.Errorf("page above the maximum: %d items, total %d; want 500 items, total 505", len(items), total)
 	}
 }
+
+func TestIntegration_GetUserWithShelf(t *testing.T) {
+	ctx := context.Background()
+	pool := newTestPoolWithEmptyUsersTable(t)
+	repo := NewPostgresRepository(pool)
+	anna := addUserForShelfTest(t, repo, "Anna")
+	insertFiveKnownShelfItems(t, pool, anna.ID)
+
+	user, items, shelfTotal, err := repo.GetUserWithShelf(ctx, domain.UserRef{Username: "ANNA"}, &repository.ShelfFilters{Limit: 2, Offset: 1})
+	if err != nil {
+		t.Fatalf("GetUserWithShelf: %v", err)
+	}
+	if user.ID != anna.ID || user.Username != "Anna" || !user.IsActive {
+		t.Errorf("user = %+v, want the active user Anna (id %d)", user, anna.ID)
+	}
+	if got, want := extractGameIDs(items), []int64{12, 14}; !reflect.DeepEqual(got, want) {
+		t.Errorf("shelf page = %v, want %v (second and third newest)", got, want)
+	}
+	if shelfTotal != 5 {
+		t.Errorf("shelf total = %d, want 5 (the whole shelf, not the page)", shelfTotal)
+	}
+
+	// without filters: the first default page of the whole shelf
+	_, items, shelfTotal, err = repo.GetUserWithShelf(ctx, anna, nil)
+	if err != nil || len(items) != 5 || shelfTotal != 5 {
+		t.Errorf("GetUserWithShelf without filters = %d items, total %d, err %v; want 5 items, total 5", len(items), shelfTotal, err)
+	}
+
+	// section filter applies to the page and to the total
+	_, items, shelfTotal, err = repo.GetUserWithShelf(ctx, anna, &repository.ShelfFilters{Section: domain.ShelfSectionWishlist})
+	if err != nil || !reflect.DeepEqual(extractGameIDs(items), []int64{11, 13}) || shelfTotal != 2 {
+		t.Errorf("wishlist page = %v, total %d, err %v; want [11 13], total 2", extractGameIDs(items), shelfTotal, err)
+	}
+
+	// an archived user can still be read, together with the shelf
+	if _, err := repo.ArchiveUser(ctx, anna); err != nil {
+		t.Fatalf("ArchiveUser: %v", err)
+	}
+	user, items, _, err = repo.GetUserWithShelf(ctx, anna, nil)
+	if err != nil || user.IsActive || len(items) != 5 {
+		t.Errorf("archived user: %+v, %d items, err %v; want inactive user with the shelf", user, len(items), err)
+	}
+
+	if _, _, _, err := repo.GetUserWithShelf(ctx, domain.UserRef{ID: 42}, nil); !errors.Is(err, repository.ErrNotFound) {
+		t.Errorf("missing user: error = %v, want ErrNotFound", err)
+	}
+}

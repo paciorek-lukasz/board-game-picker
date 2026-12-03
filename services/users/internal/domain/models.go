@@ -77,3 +77,45 @@ type ShelfItemInput struct {
 	Rating *int32
 	Notes  *string
 }
+
+// GetUsersRequest selects and orders users. All filters are optional and combined with AND.
+type GetUsersRequest struct {
+	UsernameContains string
+	Countries        []string
+	IsActive         *bool // nil = all users, true = active only, false = archived only
+	Limit            int32 // 0 = default page size
+	Offset           int32
+	SortBy           UserSortBy
+	SortOrder        SortOrder
+}
+
+type GetUsersResponse struct {
+	Users []*User
+	Total int64 // all users matching the filters, ignoring Limit and Offset
+}
+
+// GetUserRequest asks for one user, optionally with a page of the shelf.
+type GetUserRequest struct {
+	Ref          UserRef
+	IncludeShelf bool
+	ShelfLimit   int32 // 0 = default page size
+	ShelfOffset  int32
+}
+
+type GetUserResponse struct {
+	User       *User
+	Shelf      []*ShelfItem // only with IncludeShelf
+	ShelfTotal int64        // only with IncludeShelf: all items on the shelf
+}
+
+type GetShelfRequest struct {
+	Ref     UserRef
+	Section ShelfSection // empty = both sections
+	Limit   int32        // 0 = default page size
+	Offset  int32
+}
+
+type GetShelfResponse struct {
+	Items []*ShelfItem
+	Total int64 // all items in the requested section(s), ignoring Limit and Offset
+}

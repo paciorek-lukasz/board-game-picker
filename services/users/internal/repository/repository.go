@@ -53,4 +53,7 @@ type Repository interface {
 	// GetShelf returns a page of the shelf (added_at descending, then game_id) and the number
 	// of items matching the section filter. Works for archived users.
 	GetShelf(ctx context.Context, ref domain.UserRef, filters *ShelfFilters) (items []*domain.ShelfItem, total int64, err error)
+	// GetUserWithShelf returns the user together with a page of the shelf and the shelf total,
+	// all read from one consistent snapshot. Works for archived users.
+	GetUserWithShelf(ctx context.Context, ref domain.UserRef, filters *ShelfFilters) (user *domain.User, items []*domain.ShelfItem, shelfTotal int64, err error)
 }

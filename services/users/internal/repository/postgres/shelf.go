@@ -142,6 +142,36 @@ func (repo *postgresRepository) GetShelf(ctx context.Context, ref domain.UserRef
 		return nil, 0, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrNotFound)
 	}
 
+	return readShelfPage(ctx, snapshotTx, ref, filters)
+}
+
+// GetUserWithShelf reads the user, a page of the shelf and the shelf total in one read-only
+// REPEATABLE READ transaction, so that all three come from the same snapshot.
+func (repo *postgresRepository) GetUserWithShelf(ctx context.Context, ref domain.UserRef, filters *repository.ShelfFilters) (*domain.User, []*domain.ShelfItem, int64, error) {
+	snapshotTx, err := repo.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, nil, 0, fmt.Errorf("begin read transaction: %w", err)
+	}
+	defer func() { _ = snapshotTx.Rollback(context.WithoutCancel(ctx)) }()
+
+	user, err := readUser(ctx, snapshotTx, ref)
+	if err != nil {
+		return nil, nil, 0, err
+	}
+
+	items, shelfTotal, err := readShelfPage(ctx, snapshotTx, ref, filters)
+	if err != nil {
+		return nil, nil, 0, err
+	}
+
+	return user, items, shelfTotal, nil
+}
+
+// readShelfPage reads a page of the shelf and the number of items matching the section filter.
+// Pass a transaction (not the pool) to get a page and a total from the same snapshot.
+func readShelfPage(ctx context.Context, tx pgx.Tx, ref domain.UserRef, filters *repository.ShelfFilters) ([]*domain.ShelfItem, int64, error) {
+	refCondition, refValue := userRefCondition(ref)
+
 	// $1 is the user, $2 the section (NULL = both sections)
 	var sectionFilter *string
 	var requestedPageSize, requestedOffset int32
@@ -155,7 +185,7 @@ func (repo *postgresRepository) GetShelf(ctx context.Context, ref domain.UserRef
 	const shelfFromAndWhereTemplate = ` from shelf_items s join users u on u.id = s.user_id where %s and ($2::text is null or s.section = $2)`
 	shelfFrom := fmt.Sprintf(shelfFromAndWhereTemplate, refCondition)
 
-	rows, err := snapshotTx.Query(ctx,
+	rows, err := tx.Query(ctx,
 		`select `+shelfColumns+shelfFrom+` order by s.added_at desc, s.game_id limit $3 offset $4`,
 		refValue, sectionFilter, pageSizeWithDefaultAndMax(requestedPageSize), nonNegativeOffset(requestedOffset))
 	if err != nil {
@@ -168,7 +198,7 @@ func (repo *postgresRepository) GetShelf(ctx context.Context, ref domain.UserRef
 	}
 
 	var total int64
-	if err := snapshotTx.QueryRow(ctx, `select count(*)`+shelfFrom, refValue, sectionFilter).Scan(&total); err != nil {
+	if err := tx.QueryRow(ctx, `select count(*)`+shelfFrom, refValue, sectionFilter).Scan(&total); err != nil {
 		return nil, 0, fmt.Errorf("count the shelf of user %s: %w", describeUserRef(ref), err)
 	}
 

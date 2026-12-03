@@ -1,0 +1,53 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository"
+)
+
+// storageStatusError is what the client and the server logs see differently:
+//   - gRPC sends the client only the status (code + safe, fixed message),
+//     because grpc-go uses GRPCStatus() when it exists;
+//   - Error() and Unwrap() keep the full cause (SQL text, hosts, ...) for logs.
+type storageStatusError struct {
+	status    *status.Status
+	operation string
+	cause     error
+}
+
+func (statusError *storageStatusError) Error() string {
+	return fmt.Sprintf("%s: %v", statusError.operation, statusError.cause)
+}
+func (statusError *storageStatusError) Unwrap() error              { return statusError.cause }
+func (statusError *storageStatusError) GRPCStatus() *status.Status { return statusError.status }
+
+// toStatusError translates an error returned by the repository into a gRPC status error.
+// operation describes the failed operation (used in logs only); the client never receives
+// text coming from the underlying error.
+func toStatusError(err error, operation string) error {
+	var code codes.Code
+	var clientMessage string
+
+	switch {
+	case errors.Is(err, repository.ErrNotFound):
+		code, clientMessage = codes.NotFound, "user not found"
+	case errors.Is(err, repository.ErrAlreadyExists):
+		code, clientMessage = codes.AlreadyExists, "a user with this username already exists"
+	case errors.Is(err, repository.ErrUserArchived):
+		code, clientMessage = codes.FailedPrecondition, "user is archived"
+	case errors.Is(err, context.DeadlineExceeded):
+		code, clientMessage = codes.DeadlineExceeded, "request timed out"
+	case errors.Is(err, context.Canceled):
+		code, clientMessage = codes.Canceled, "request canceled"
+	default:
+		code, clientMessage = codes.Internal, "internal error"
+	}
+
+	return &storageStatusError{status: status.New(code, clientMessage), operation: operation, cause: err}
+}

@@ -11,10 +11,20 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository"
 )
 
+// rowsQuerier is satisfied by both the pool and a transaction, so that the same read code
+// can run on its own or inside a consistent snapshot.
+type rowsQuerier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+}
+
 func (repo *postgresRepository) GetUser(ctx context.Context, ref domain.UserRef) (*domain.User, error) {
+	return readUser(ctx, repo.pool, ref)
+}
+
+func readUser(ctx context.Context, querier rowsQuerier, ref domain.UserRef) (*domain.User, error) {
 	refCondition, refValue := userRefCondition(ref)
 
-	rows, err := repo.pool.Query(ctx, `select `+userColumns+` from users u where `+refCondition, refValue)
+	rows, err := querier.Query(ctx, `select `+userColumns+` from users u where `+refCondition, refValue)
 	if err != nil {
 		return nil, fmt.Errorf("query user: %w", err)
 	}
