@@ -9,7 +9,7 @@ import (
 // DeleteUser archives the user (is_active = false) and keeps the profile and the shelf.
 // The result is true only when the user was active before the call.
 func (service *Service) DeleteUser(ctx context.Context, ref domain.UserRef) (bool, error) {
-	normalizedRef, err := normalizeUserRef(ref)
+	normalizedRef, err := validateUserRef(ref)
 	if err != nil {
 		return false, err
 	}

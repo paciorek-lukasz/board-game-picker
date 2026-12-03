@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"google.golang.org/grpc/codes"
@@ -20,7 +21,9 @@ func TestService_GetUser_RejectsAnInvalidUserReference(t *testing.T) {
 	}{
 		{"nil request", nil},
 		{"neither id nor username", &domain.GetUserRequest{}},
-		{"whitespace username", &domain.GetUserRequest{Ref: domain.UserRef{Username: "   "}}},
+		{"username longer than 100 characters", &domain.GetUserRequest{Ref: domain.UserRef{Username: strings.Repeat("a", 101)}}},
+		{"username that is not valid UTF-8", &domain.GetUserRequest{Ref: domain.UserRef{Username: "ann\xffa"}}},
+		{"username with a NUL byte", &domain.GetUserRequest{Ref: domain.UserRef{Username: "ann\x00a"}}},
 		{"negative id", &domain.GetUserRequest{Ref: domain.UserRef{ID: -5}}},
 		{"negative shelf limit with the shelf requested", &domain.GetUserRequest{Ref: domain.UserRef{ID: 1}, IncludeShelf: true, ShelfLimit: -1}},
 		{"negative shelf offset with the shelf requested", &domain.GetUserRequest{Ref: domain.UserRef{ID: 1}, IncludeShelf: true, ShelfOffset: -1}},
@@ -50,7 +53,7 @@ func TestService_GetUser_WithoutTheShelfDoesNotTouchIt(t *testing.T) {
 
 	// the shelf paging fields are ignored when the shelf is not requested, even if negative
 	response, err := newTestService(fake).GetUser(context.Background(), &domain.GetUserRequest{
-		Ref: domain.UserRef{Username: "  Anna "}, ShelfLimit: -1,
+		Ref: domain.UserRef{Username: "Anna"}, ShelfLimit: -1,
 	})
 	if err != nil {
 		t.Fatalf("GetUser: %v", err)
@@ -60,7 +63,7 @@ func TestService_GetUser_WithoutTheShelfDoesNotTouchIt(t *testing.T) {
 		t.Errorf("response = %+v, want only the user", response)
 	}
 	if fake.receivedRef != (domain.UserRef{Username: "Anna"}) {
-		t.Errorf("repository received %+v, want the username without surrounding whitespace", fake.receivedRef)
+		t.Errorf("repository received %+v, want the username Anna", fake.receivedRef)
 	}
 	if fake.callCounts["GetUser"] != 1 || fake.callCounts["GetUserWithShelf"] != 0 || fake.callCounts["GetShelf"] != 0 {
 		t.Errorf("repository calls = %v, want exactly one GetUser", fake.callCounts)
@@ -124,5 +127,27 @@ func TestService_GetUser_RepositoryErrors(t *testing.T) {
 				t.Errorf("code = %v, want %v (err=%v)", got, testCase.wantCode, err)
 			}
 		})
+	}
+}
+
+// A username is looked up exactly as given: the registration rules may change over time, and
+// an account created under older rules must stay findable. A name that cannot exist is simply
+// not found, and nothing is trimmed on the way.
+func TestService_GetUser_LooksTheUsernameUpExactlyAsGiven(t *testing.T) {
+	for _, username := range []string{" Anna", "Anna ", "  ", "ab", "anna kowalska", "Łukasz", strings.Repeat("a", 100)} {
+		fake := &fakeRepository{
+			getUserFunc: func(context.Context, domain.UserRef) (*domain.User, error) {
+				return nil, fmt.Errorf("user: %w", repository.ErrNotFound)
+			},
+		}
+
+		_, err := newTestService(fake).GetUser(context.Background(), &domain.GetUserRequest{Ref: domain.UserRef{Username: username}})
+
+		if got := codeOf(err); got != codes.NotFound {
+			t.Errorf("username %q: code = %v, want NotFound (err=%v)", username, got, err)
+		}
+		if fake.receivedRef != (domain.UserRef{Username: username}) {
+			t.Errorf("username %q: repository received %+v, want the value unchanged", username, fake.receivedRef)
+		}
 	}
 }

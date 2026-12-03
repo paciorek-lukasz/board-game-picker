@@ -7,7 +7,7 @@ import (
 )
 
 func (service *Service) UpdateUser(ctx context.Context, ref domain.UserRef, userUpdate *domain.UserUpdate) (*domain.User, error) {
-	normalizedRef, err := normalizeUserRef(ref)
+	normalizedRef, err := validateUserRef(ref)
 	if err != nil {
 		return nil, err
 	}
@@ -16,18 +16,23 @@ func (service *Service) UpdateUser(ctx context.Context, ref domain.UserRef, user
 		return nil, invalidArgument("nothing to update")
 	}
 
-	normalizedUpdate := &domain.UserUpdate{IsActive: userUpdate.IsActive}
-	if normalizedUpdate.DisplayName, err = trimAndValidateOptionalText("display name", userUpdate.DisplayName, maxDisplayNameLength); err != nil {
-		return nil, err
+	if userUpdate.DisplayName != nil {
+		if err := validateSingleLineText("display name", *userUpdate.DisplayName, maxDisplayNameLength); err != nil {
+			return nil, err
+		}
 	}
-	if normalizedUpdate.Bio, err = trimAndValidateOptionalText("bio", userUpdate.Bio, maxBioLength); err != nil {
-		return nil, err
+	if userUpdate.Bio != nil {
+		if err := validateMultiLineText("bio", *userUpdate.Bio, maxBioLength); err != nil {
+			return nil, err
+		}
 	}
-	if normalizedUpdate.Country, err = trimAndValidateOptionalText("country", userUpdate.Country, maxCountryLength); err != nil {
-		return nil, err
+	if userUpdate.Country != nil {
+		if err := validateSingleLineText("country", *userUpdate.Country, maxCountryLength); err != nil {
+			return nil, err
+		}
 	}
 
-	updatedUser, err := service.userRepository.UpdateUser(ctx, normalizedRef, normalizedUpdate)
+	updatedUser, err := service.userRepository.UpdateUser(ctx, normalizedRef, userUpdate)
 	if err != nil {
 		return nil, toStatusError(err, "failed to update user in storage")
 	}

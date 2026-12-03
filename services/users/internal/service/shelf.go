@@ -12,7 +12,7 @@ func (service *Service) GetShelf(ctx context.Context, request *domain.GetShelfRe
 		return nil, invalidArgument("missing request")
 	}
 
-	ref, err := normalizeUserRef(request.Ref)
+	ref, err := validateUserRef(request.Ref)
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +44,7 @@ const (
 // AddToShelf puts a game into a section of the user's shelf or changes the item that is
 // already there. Fields left nil keep their stored value; Rating 0 and empty Notes clear it.
 func (service *Service) AddToShelf(ctx context.Context, ref domain.UserRef, section domain.ShelfSection, input *domain.ShelfItemInput) (*domain.ShelfItem, error) {
-	normalizedRef, err := normalizeUserRef(ref)
+	normalizedRef, err := validateUserRef(ref)
 	if err != nil {
 		return nil, err
 	}
@@ -60,13 +60,13 @@ func (service *Service) AddToShelf(ctx context.Context, ref domain.UserRef, sect
 	if input.Rating != nil && (*input.Rating < 0 || *input.Rating > maxRating) {
 		return nil, invalidArgument("rating must be between 1 and 10 (0 clears it)")
 	}
-	notes, err := trimAndValidateOptionalText("notes", input.Notes, maxShelfNotesLength)
-	if err != nil {
-		return nil, err
+	if input.Notes != nil {
+		if err := validateMultiLineText("notes", *input.Notes, maxShelfNotesLength); err != nil {
+			return nil, err
+		}
 	}
 
-	storedItem, err := service.userRepository.AddToShelf(ctx, normalizedRef, section,
-		&domain.ShelfItemInput{GameID: input.GameID, Rating: input.Rating, Notes: notes})
+	storedItem, err := service.userRepository.AddToShelf(ctx, normalizedRef, section, input)
 	if err != nil {
 		return nil, toStatusError(err, "failed to add game to the shelf in storage")
 	}
@@ -76,7 +76,7 @@ func (service *Service) AddToShelf(ctx context.Context, ref domain.UserRef, sect
 
 // RemoveFromShelf takes a game off the shelf. The result is true only when the game was there.
 func (service *Service) RemoveFromShelf(ctx context.Context, ref domain.UserRef, gameID int64) (bool, error) {
-	normalizedRef, err := normalizeUserRef(ref)
+	normalizedRef, err := validateUserRef(ref)
 	if err != nil {
 		return false, err
 	}

@@ -19,6 +19,7 @@ func TestService_GetShelf_RejectsInvalidRequests(t *testing.T) {
 	}{
 		{"nil request", nil},
 		{"no user given", &domain.GetShelfRequest{}},
+		{"username that is not valid UTF-8", &domain.GetShelfRequest{Ref: domain.UserRef{Username: "ann\xffa"}}},
 		{"negative limit", &domain.GetShelfRequest{Ref: domain.UserRef{ID: 1}, Limit: -1}},
 		{"negative offset", &domain.GetShelfRequest{Ref: domain.UserRef{ID: 1}, Offset: -1}},
 		{"unknown section", &domain.GetShelfRequest{Ref: domain.UserRef{ID: 1}, Section: "borrowed"}},
@@ -60,8 +61,8 @@ func TestService_GetShelf_PassesTheRequestAndReturnsThePageWithTheTotal(t *testi
 		if !reflect.DeepEqual(response.Items, shelfPage) || response.Total != 30 {
 			t.Errorf("section %q: response = %+v, want the page and total 30", section, response)
 		}
-		if fake.receivedRef != (domain.UserRef{Username: "Anna"}) {
-			t.Errorf("section %q: repository received %+v, want the username without surrounding whitespace", section, fake.receivedRef)
+		if fake.receivedRef != (domain.UserRef{Username: " Anna "}) {
+			t.Errorf("section %q: repository received %+v, want the username exactly as given", section, fake.receivedRef)
 		}
 		wantFilters := &repository.ShelfFilters{Section: section, Limit: 2, Offset: 4}
 		if !reflect.DeepEqual(fake.receivedShelfFilters, wantFilters) {

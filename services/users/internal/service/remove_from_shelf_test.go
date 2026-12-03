@@ -19,6 +19,7 @@ func TestService_RemoveFromShelf_RejectsInvalidRequests(t *testing.T) {
 		gameID int64
 	}{
 		{"no user given", domain.UserRef{}, 100},
+		{"username that is not valid UTF-8", domain.UserRef{Username: "ann\xffa"}, 100},
 		{"game id zero", domain.UserRef{ID: 1}, 0},
 		{"negative game id", domain.UserRef{ID: 1}, -4},
 	}
@@ -54,8 +55,8 @@ func TestService_RemoveFromShelf_ReportsWhetherTheGameWasOnTheShelf(t *testing.T
 		if removed != wasOnShelf {
 			t.Errorf("removed = %v, want %v as reported by the repository", removed, wasOnShelf)
 		}
-		if fake.receivedRef != (domain.UserRef{Username: "Anna"}) || fake.receivedGameID != 100 {
-			t.Errorf("repository received user %+v and game %d, want Anna and 100", fake.receivedRef, fake.receivedGameID)
+		if fake.receivedRef != (domain.UserRef{Username: " Anna "}) || fake.receivedGameID != 100 {
+			t.Errorf("repository received user %+v and game %d, want the username exactly as given and 100", fake.receivedRef, fake.receivedGameID)
 		}
 	}
 }

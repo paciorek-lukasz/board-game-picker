@@ -1,6 +1,8 @@
 package service
 
 import (
+	"fmt"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -23,53 +25,32 @@ func invalidArgument(message string) error {
 	return status.Error(codes.InvalidArgument, message)
 }
 
-// trimAndValidateUsername returns the username without surrounding whitespace. It must have
-// 3-32 characters: letters (any alphabet), digits and '_', '.', '-'.
-func trimAndValidateUsername(username string) (string, error) {
-	trimmedUsername := strings.TrimSpace(username)
+// maxLookupUsernameLength only guards against absurd input: the registration rules (and with
+// them the usernames of existing accounts) may change, so a lookup does not apply them.
+const maxLookupUsernameLength = 100
 
-	length := utf8.RuneCountInString(trimmedUsername)
-	if length < minUsernameLength || length > maxUsernameLength {
-		return "", invalidArgument("username must have 3-32 characters")
-	}
-
-	for _, character := range trimmedUsername {
-		if !unicode.IsLetter(character) && !unicode.IsDigit(character) && character != '_' && character != '.' && character != '-' {
-			return "", invalidArgument("username may contain only letters, digits, '_', '.' and '-'")
-		}
-	}
-
-	return trimmedUsername, nil
-}
-
-// trimAndValidateText returns the text without surrounding whitespace; it may have at most
-// maxLength characters (not bytes).
-func trimAndValidateText(fieldName string, text string, maxLength int) (string, error) {
-	trimmedText := strings.TrimSpace(text)
-
-	if utf8.RuneCountInString(trimmedText) > maxLength {
-		return "", invalidArgument(fieldName + " is too long")
-	}
-
-	return trimmedText, nil
-}
-
-// normalizeUserRef checks that a user is identified by a positive id or by a non-empty
-// username (surrounding whitespace removed). A non-zero id wins over the username. Usernames
-// are not checked against the registration rules: an unknown name is just "not found".
-func normalizeUserRef(ref domain.UserRef) (domain.UserRef, error) {
+// validateUserRef checks that a user is identified by a positive id or by a username. A
+// non-zero id wins over the username. The username is used exactly as given (nothing is
+// trimmed), and only malformed input is rejected: empty, not valid UTF-8, containing a NUL
+// byte, or absurdly long. A name that cannot exist is just "not found".
+func validateUserRef(ref domain.UserRef) (domain.UserRef, error) {
 	switch {
 	case ref.ID < 0:
 		return domain.UserRef{}, invalidArgument("invalid user id")
 	case ref.ID > 0:
 		return domain.UserRef{ID: ref.ID}, nil
+	case ref.Username == "":
+		return domain.UserRef{}, invalidArgument("user id or username is required")
+	case !utf8.ValidString(ref.Username):
+		return domain.UserRef{}, invalidArgument("username is not valid UTF-8")
+	case strings.ContainsRune(ref.Username, 0):
+		return domain.UserRef{}, invalidArgument("username must not contain a NUL byte")
 	}
 
-	username := strings.TrimSpace(ref.Username)
-	if username == "" {
-		return domain.UserRef{}, invalidArgument("user id or username is required")
+	if length := utf8.RuneCountInString(ref.Username); length > maxLookupUsernameLength {
+		return domain.UserRef{}, invalidArgument(fmt.Sprintf("username is too long: %d characters, at most %d", length, maxLookupUsernameLength))
 	}
-	return domain.UserRef{Username: username}, nil
+	return domain.UserRef{Username: ref.Username}, nil
 }
 
 // validatePaging rejects negative paging values. Zero means "default", and a page size above
@@ -81,24 +62,76 @@ func validatePaging(limit int32, offset int32) error {
 	return nil
 }
 
-// trimAndValidateOptionalText is trimAndValidateText for a field that may be left out: nil
-// stays nil (do not change), anything else is trimmed and checked.
-func trimAndValidateOptionalText(fieldName string, text *string, maxLength int) (*string, error) {
-	if text == nil {
-		return nil, nil
-	}
-
-	trimmedText, err := trimAndValidateText(fieldName, *text, maxLength)
-	if err != nil {
-		return nil, err
-	}
-	return &trimmedText, nil
-}
-
 // validateShelfSection accepts only the sections a game can be in.
 func validateShelfSection(section domain.ShelfSection) error {
 	if section != domain.ShelfSectionOwned && section != domain.ShelfSectionWishlist {
 		return invalidArgument("section must be owned or wishlist")
+	}
+	return nil
+}
+
+// validateUsername checks a username without changing it: 3-32 ASCII letters, digits and
+// '_', '.', '-', with no whitespace anywhere. The error says what is wrong, so that the client
+// can fix the value.
+func validateUsername(username string) error {
+	if !utf8.ValidString(username) {
+		return invalidArgument("username is not valid UTF-8")
+	}
+	if strings.IndexFunc(username, unicode.IsSpace) >= 0 {
+		return invalidArgument("username must not contain whitespace")
+	}
+
+	if length := utf8.RuneCountInString(username); length < minUsernameLength || length > maxUsernameLength {
+		return invalidArgument(fmt.Sprintf("username must have %d-%d characters, got %d", minUsernameLength, maxUsernameLength, length))
+	}
+
+	for _, character := range username {
+		if !isAllowedUsernameCharacter(character) {
+			return invalidArgument(fmt.Sprintf("username may contain only ASCII letters, digits, '_', '.' and '-' (found %s)", strconv.QuoteRune(character)))
+		}
+	}
+
+	return nil
+}
+
+func isAllowedUsernameCharacter(character rune) bool {
+	return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') ||
+		(character >= '0' && character <= '9') || character == '_' || character == '.' || character == '-'
+}
+
+// validateSingleLineText checks a one-line value (display name, country) without changing it:
+// valid UTF-8, no control characters or line breaks, no whitespace at either end, and at most
+// maxLength characters (not bytes). An empty value is valid.
+func validateSingleLineText(fieldName string, text string, maxLength int) error {
+	if !utf8.ValidString(text) {
+		return invalidArgument(fieldName + " is not valid UTF-8")
+	}
+	if strings.IndexFunc(text, unicode.IsControl) >= 0 {
+		return invalidArgument(fieldName + " must not contain control characters or line breaks")
+	}
+	if strings.TrimSpace(text) != text {
+		return invalidArgument(fieldName + " must not start or end with whitespace")
+	}
+	return validateTextLength(fieldName, text, maxLength)
+}
+
+// validateMultiLineText checks free text (bio, notes) without changing it: valid UTF-8, no
+// control characters other than line breaks and tabs, and at most maxLength characters.
+func validateMultiLineText(fieldName string, text string, maxLength int) error {
+	if !utf8.ValidString(text) {
+		return invalidArgument(fieldName + " is not valid UTF-8")
+	}
+	for _, character := range text {
+		if unicode.IsControl(character) && character != '\n' && character != '\r' && character != '\t' {
+			return invalidArgument(fieldName + " must not contain control characters")
+		}
+	}
+	return validateTextLength(fieldName, text, maxLength)
+}
+
+func validateTextLength(fieldName string, text string, maxLength int) error {
+	if length := utf8.RuneCountInString(text); length > maxLength {
+		return invalidArgument(fmt.Sprintf("%s is too long: %d characters, at most %d", fieldName, length, maxLength))
 	}
 	return nil
 }

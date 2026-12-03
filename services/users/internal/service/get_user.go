@@ -12,7 +12,7 @@ func (service *Service) GetUser(ctx context.Context, request *domain.GetUserRequ
 		return nil, invalidArgument("missing request")
 	}
 
-	ref, err := normalizeUserRef(request.Ref)
+	ref, err := validateUserRef(request.Ref)
 	if err != nil {
 		return nil, err
 	}

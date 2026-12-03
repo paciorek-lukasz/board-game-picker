@@ -25,6 +25,7 @@ func TestService_AddToShelf_RejectsInvalidRequests(t *testing.T) {
 		input   *domain.ShelfItemInput
 	}{
 		{"no user given", domain.UserRef{}, domain.ShelfSectionOwned, validInput},
+		{"username that is not valid UTF-8", domain.UserRef{Username: "ann\xffa"}, domain.ShelfSectionOwned, validInput},
 		{"nil item", validRef, domain.ShelfSectionOwned, nil},
 		{"section missing", validRef, "", validInput},
 		{"unknown section", validRef, "borrowed", validInput},
@@ -33,6 +34,8 @@ func TestService_AddToShelf_RejectsInvalidRequests(t *testing.T) {
 		{"rating above 10", validRef, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100, Rating: int32Ptr(11)}},
 		{"negative rating", validRef, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100, Rating: int32Ptr(-1)}},
 		{"notes too long", validRef, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100, Notes: stringPtr(strings.Repeat("a", 1001))}},
+		{"notes with a control character", validRef, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100, Notes: stringPtr("bell\x07")}},
+		{"notes that are not valid UTF-8", validRef, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100, Notes: stringPtr("a\xffb")}},
 		{"notes too long in characters", validRef, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100, Notes: stringPtr(strings.Repeat("ż", 1001))}},
 	}
 
@@ -63,6 +66,8 @@ func TestService_AddToShelf_AcceptsTheLimitsOfTheFields(t *testing.T) {
 		{GameID: 1, Rating: int32Ptr(0)},  // 0 clears the rating
 		{GameID: 1, Rating: int32Ptr(10)}, // the highest rating
 		{GameID: 1, Notes: stringPtr(strings.Repeat("ż", 1000))},
+		{GameID: 1, Notes: stringPtr("first line\n\tindented second line\r\n")}, // line breaks and tabs are fine
+		{GameID: 1, Notes: stringPtr("")},                                       // an empty string clears the notes
 	} {
 		if _, err := newTestService(fake).AddToShelf(context.Background(), domain.UserRef{ID: 1}, domain.ShelfSectionWishlist, input); err != nil {
 			t.Errorf("AddToShelf(%+v): %v, want it accepted", input, err)
@@ -70,7 +75,7 @@ func TestService_AddToShelf_AcceptsTheLimitsOfTheFields(t *testing.T) {
 	}
 }
 
-func TestService_AddToShelf_PassesTheNormalizedItemAndReturnsTheStoredOne(t *testing.T) {
+func TestService_AddToShelf_PassesTheItemExactlyAsGivenAndReturnsTheStoredOne(t *testing.T) {
 	storedItem := &domain.ShelfItem{GameID: 100, Section: domain.ShelfSectionOwned}
 	fake := &fakeRepository{
 		addToShelfFunc: func(context.Context, domain.UserRef, domain.ShelfSection, *domain.ShelfItemInput) (*domain.ShelfItem, error) {
@@ -87,12 +92,12 @@ func TestService_AddToShelf_PassesTheNormalizedItemAndReturnsTheStoredOne(t *tes
 	if got != storedItem {
 		t.Errorf("AddToShelf returned %+v, want the item returned by the repository", got)
 	}
-	if fake.receivedRef != (domain.UserRef{Username: "Anna"}) || fake.receivedSection != domain.ShelfSectionOwned {
-		t.Errorf("repository received user %+v and section %q, want Anna and owned", fake.receivedRef, fake.receivedSection)
+	if fake.receivedRef != (domain.UserRef{Username: " Anna "}) || fake.receivedSection != domain.ShelfSectionOwned {
+		t.Errorf("repository received user %+v and section %q, want the username exactly as given and owned", fake.receivedRef, fake.receivedSection)
 	}
-	wantInput := &domain.ShelfItemInput{GameID: 100, Rating: int32Ptr(8), Notes: stringPtr("Great with four")}
+	wantInput := &domain.ShelfItemInput{GameID: 100, Rating: int32Ptr(8), Notes: stringPtr("  Great with four \n")}
 	if !reflect.DeepEqual(fake.receivedShelfInput, wantInput) {
-		t.Errorf("repository received %+v, want the trimmed input %+v", fake.receivedShelfInput, wantInput)
+		t.Errorf("repository received %+v, want the input exactly as given %+v", fake.receivedShelfInput, wantInput)
 	}
 }
 

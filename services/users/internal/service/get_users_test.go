@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"google.golang.org/grpc/codes"
@@ -21,6 +22,12 @@ func TestService_GetUsers_RejectsInvalidRequests(t *testing.T) {
 		{"nil request", nil},
 		{"negative limit", &domain.GetUsersRequest{Limit: -1}},
 		{"negative offset", &domain.GetUsersRequest{Offset: -1}},
+		{"username fragment longer than any username", &domain.GetUsersRequest{UsernameContains: strings.Repeat("a", 33)}},
+		{"username fragment that is not valid UTF-8", &domain.GetUsersRequest{UsernameContains: "a\xffb"}},
+		{"username fragment with a NUL byte", &domain.GetUsersRequest{UsernameContains: "a\x00b"}},
+		{"too many countries", &domain.GetUsersRequest{Countries: make([]string, 21)}},
+		{"country longer than 100 characters", &domain.GetUsersRequest{Countries: []string{strings.Repeat("a", 101)}}},
+		{"country that is not valid UTF-8", &domain.GetUsersRequest{Countries: []string{"Pol\xffand"}}},
 	}
 
 	for _, testCase := range tests {
@@ -39,7 +46,7 @@ func TestService_GetUsers_RejectsInvalidRequests(t *testing.T) {
 	}
 }
 
-func TestService_GetUsers_PassesTheNormalizedFiltersAndReturnsTheTotal(t *testing.T) {
+func TestService_GetUsers_PassesTheFiltersExactlyAsGivenAndReturnsTheTotal(t *testing.T) {
 	foundUsers := []*domain.User{{ID: 1}, {ID: 5}}
 	fake := &fakeRepository{
 		getUsersFunc: func(context.Context, *repository.UserFilters) ([]*domain.User, int64, error) {
@@ -48,7 +55,7 @@ func TestService_GetUsers_PassesTheNormalizedFiltersAndReturnsTheTotal(t *testin
 	}
 
 	response, err := newTestService(fake).GetUsers(context.Background(), &domain.GetUsersRequest{
-		UsernameContains: "  ann ",
+		UsernameContains: " ann ",
 		Countries:        []string{" Poland", "", "  ", "Italy "},
 		IsActive:         boolPtr(false),
 		Limit:            20,
@@ -65,9 +72,10 @@ func TestService_GetUsers_PassesTheNormalizedFiltersAndReturnsTheTotal(t *testin
 		t.Errorf("response = %+v, want the repository's page and total 42", response)
 	}
 
+	// nothing is trimmed or dropped: an empty country matches the users without a country
 	want := &repository.UserFilters{
-		UsernameContains: "ann",
-		Countries:        []string{"Poland", "Italy"},
+		UsernameContains: " ann ",
+		Countries:        []string{" Poland", "", "  ", "Italy "},
 		IsActive:         boolPtr(false),
 		Limit:            20,
 		Offset:           40,

@@ -14,9 +14,9 @@ import (
 
 func TestService_DeleteUser_RejectsAnInvalidUserReference(t *testing.T) {
 	for name, ref := range map[string]domain.UserRef{
-		"neither id nor username": {},
-		"whitespace username":     {Username: "  "},
-		"negative id":             {ID: -1},
+		"neither id nor username":          {},
+		"negative id":                      {ID: -1},
+		"username that is not valid UTF-8": {Username: "ann\xffa"},
 	} {
 		fake := &fakeRepository{}
 
@@ -46,8 +46,8 @@ func TestService_DeleteUser_ArchivesAndReportsWhetherAnythingChanged(t *testing.
 		if deleted != archivedNow {
 			t.Errorf("deleted = %v, want %v as reported by the repository", deleted, archivedNow)
 		}
-		if fake.receivedRef != (domain.UserRef{Username: "Anna"}) {
-			t.Errorf("repository received %+v, want the username without surrounding whitespace", fake.receivedRef)
+		if fake.receivedRef != (domain.UserRef{Username: " Anna "}) {
+			t.Errorf("repository received %+v, want the username exactly as given", fake.receivedRef)
 		}
 	}
 }
