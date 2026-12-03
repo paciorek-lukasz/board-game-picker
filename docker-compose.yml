@@ -41,6 +41,26 @@ services:
     ports:
       - "50051:50051"
 
+  # The users service, built from the repository root (it needs ./proto).
+  # Apply the schema first (`make migrate-users`); `make -C services/users up` starts it.
+  users:
+    build:
+      context: .
+      dockerfile: services/users/Dockerfile
+    image: game-night/users:dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      USERS_DB_HOST: postgres
+      USERS_DB_NAME: users
+      USERS_DB_USER: users
+      USERS_DB_PASSWORD: users
+      USERS_GRPC_REFLECTION: "true" # local only: lets grpcurl work without a .proto file
+    mem_limit: 64m # the same as in the Kubernetes manifests
+    ports:
+      - "50052:50052"
+
   # One-off tool: `docker compose run --rm migrate-catalog [up|down 1|version]`
   # (see `make migrate-catalog`). Not started by `docker compose up` because of the
   # "tools" profile.
