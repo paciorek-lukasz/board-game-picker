@@ -13,7 +13,7 @@ message User {
     string country = 5;
     string joined_at = 6; // ISO 8601
     bool is_active = 7;   // false = archived
-    repeated ShelfItem shelf = 8; // only when requested (GetUserRequest.include_shelf)
+    repeated ShelfItem shelf = 8; // one page of the shelf, newest first; only when requested (GetUserRequest.include_shelf)
 }
 
 // ShelfSection says where a game is on the shelf. A game is in exactly one section.
@@ -27,6 +27,6 @@ message ShelfItem {
     int64 game_id = 1; // id of a game in the catalog service
     ShelfSection section = 2;
     optional int32 rating = 3;  // 1-10
-    string added_at = 4;        // ISO 8601, set by the server
+    string added_at = 4;        // ISO 8601, set by the server when the game enters its current section (changes when the game moves between sections)
     optional string notes = 5;
 }

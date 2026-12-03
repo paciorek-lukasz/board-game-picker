@@ -10,7 +10,16 @@ import (
 var (
 	ErrNotFound      = errors.New("not found")
 	ErrAlreadyExists = errors.New("already exists")
+	// ErrUserArchived is returned when a shelf is changed for an archived user.
+	ErrUserArchived = errors.New("user is archived")
 )
+
+// ShelfFilters selects a page of a user's shelf, newest first.
+type ShelfFilters struct {
+	Section domain.ShelfSection // empty = both sections
+	Limit   int32               // page size: 0 or less = 50, at most 500
+	Offset  int32               // items to skip; negative = 0
+}
 
 // UserFilters selects and orders users for GetUsers. All filters are optional and combined with AND.
 type UserFilters struct {
@@ -34,4 +43,14 @@ type Repository interface {
 	// GetUsers returns the requested page of users and the total number of users matching the
 	// filters (ignoring paging). Both come from one consistent snapshot.
 	GetUsers(ctx context.Context, filters *UserFilters) (users []*domain.User, total int64, err error)
+
+	// AddToShelf puts a game into a section of the user's shelf, or changes the item that is
+	// already there (merge semantics, see domain.ShelfItemInput). Moving a game to another
+	// section sets a new added_at. ErrNotFound: no such user. ErrUserArchived: archived user.
+	AddToShelf(ctx context.Context, ref domain.UserRef, section domain.ShelfSection, input *domain.ShelfItemInput) (*domain.ShelfItem, error)
+	// RemoveFromShelf is idempotent: removed is true only when the game was on the shelf.
+	RemoveFromShelf(ctx context.Context, ref domain.UserRef, gameID int64) (removed bool, err error)
+	// GetShelf returns a page of the shelf (added_at descending, then game_id) and the number
+	// of items matching the section filter. Works for archived users.
+	GetShelf(ctx context.Context, ref domain.UserRef, filters *ShelfFilters) (items []*domain.ShelfItem, total int64, err error)
 }

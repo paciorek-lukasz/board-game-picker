@@ -4,7 +4,11 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"path/filepath"
+	"slices"
+	"sort"
 	"sync"
 	"testing"
 	"time"
@@ -17,10 +21,7 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
 )
 
-const (
-	upMigrationPath   = "../../../migrations/000001_create_users.up.sql"
-	downMigrationPath = "../../../migrations/000001_create_users.down.sql"
-)
+const migrationsDirectory = "../../../migrations"
 
 // One PostgreSQL container is shared by all integration tests in this package
 // (testcontainers' reaper removes it when the test process exits).
@@ -65,17 +66,45 @@ func newTestPoolWithEmptyUsersTable(t *testing.T) *pgxpool.Pool {
 		}
 
 		sharedPool = pool
-		sharedErr = applyMigrationFile(ctx, pool, upMigrationPath)
+		sharedErr = applyAllUpMigrations(ctx, pool)
 	})
 	if sharedErr != nil {
 		t.Fatalf("start test database: %v", sharedErr)
 	}
 
-	if _, err := sharedPool.Exec(context.Background(), `truncate users restart identity`); err != nil {
+	if _, err := sharedPool.Exec(context.Background(), `truncate users restart identity cascade`); err != nil {
 		t.Fatalf("truncate users: %v", err)
 	}
 
 	return sharedPool
+}
+
+// applyAllUpMigrations applies every *.up.sql file in order (000001, 000002, ...).
+func applyAllUpMigrations(ctx context.Context, pool *pgxpool.Pool) error {
+	return applyMigrationFiles(ctx, pool, "*.up.sql", false)
+}
+
+// applyAllDownMigrations reverts every migration, the newest first.
+func applyAllDownMigrations(ctx context.Context, pool *pgxpool.Pool) error {
+	return applyMigrationFiles(ctx, pool, "*.down.sql", true)
+}
+
+func applyMigrationFiles(ctx context.Context, pool *pgxpool.Pool, filePattern string, newestFirst bool) error {
+	migrationPaths, err := filepath.Glob(filepath.Join(migrationsDirectory, filePattern))
+	if err != nil {
+		return err
+	}
+	sort.Strings(migrationPaths)
+	if newestFirst {
+		slices.Reverse(migrationPaths)
+	}
+
+	for _, migrationPath := range migrationPaths {
+		if err := applyMigrationFile(ctx, pool, migrationPath); err != nil {
+			return fmt.Errorf("%s: %w", migrationPath, err)
+		}
+	}
+	return nil
 }
 
 func applyMigrationFile(ctx context.Context, pool *pgxpool.Pool, path string) error {
@@ -91,6 +120,8 @@ func applyMigrationFile(ctx context.Context, pool *pgxpool.Pool, path string) er
 func stringPtr(value string) *string { return &value }
 
 func boolPtr(value bool) *bool { return &value }
+
+func int32Ptr(value int32) *int32 { return &value }
 
 // extractUserIDs returns the ids of the users, in order, for comparing against expected ids.
 func extractUserIDs(users []*domain.User) []int64 {
@@ -148,4 +179,85 @@ func insertSixKnownUsers(t *testing.T, pool *pgxpool.Pool) {
 	} {
 		insertUserWithFixedID(t, pool, user)
 	}
+}
+
+func equalInt32Pointers(first, second *int32) bool {
+	if first == nil || second == nil {
+		return first == second
+	}
+	return *first == *second
+}
+
+func equalStringPointers(first, second *string) bool {
+	if first == nil || second == nil {
+		return first == second
+	}
+	return *first == *second
+}
+
+func describeInt32Pointer(value *int32) string {
+	if value == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("%d", *value)
+}
+
+func describeStringPointer(value *string) string {
+	if value == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("%q", *value)
+}
+
+// setShelfItemAddedAt overwrites added_at with plain SQL, so that tests can tell an unchanged
+// timestamp from a fresh one without sleeping.
+func setShelfItemAddedAt(t *testing.T, pool *pgxpool.Pool, userID int64, gameID int64, addedAt time.Time) {
+	t.Helper()
+
+	if _, err := pool.Exec(context.Background(),
+		`update shelf_items set added_at = $3 where user_id = $1 and game_id = $2`, userID, gameID, addedAt); err != nil {
+		t.Fatalf("set added_at of game %d: %v", gameID, err)
+	}
+}
+
+// extractGameIDs returns the game ids of the shelf items, in order, for comparing against expected ids.
+func extractGameIDs(items []*domain.ShelfItem) []int64 {
+	gameIDs := make([]int64, 0, len(items))
+	for _, item := range items {
+		gameIDs = append(gameIDs, item.GameID)
+	}
+	return gameIDs
+}
+
+// insertShelfItemWithFixedAddedAt stores a shelf item with plain SQL (independent of the code
+// under test), so that tests control the order of the shelf.
+func insertShelfItemWithFixedAddedAt(t *testing.T, pool *pgxpool.Pool, userID int64, gameID int64, section domain.ShelfSection, addedAt time.Time) {
+	t.Helper()
+
+	if _, err := pool.Exec(context.Background(),
+		`insert into shelf_items (user_id, game_id, section, added_at) values ($1, $2, $3, $4)`,
+		userID, gameID, string(section), addedAt); err != nil {
+		t.Fatalf("insert shelf item %d: %v", gameID, err)
+	}
+}
+
+// insertFiveKnownShelfItems fills the shelf of a user with known items. Whole shelf, newest
+// first (ties by game id): 11, 12, 14, 10, 13.
+//
+//	game  section   added_at
+//	10    owned     2024-01-03
+//	11    wishlist  2024-01-05
+//	12    owned     2024-01-05
+//	13    wishlist  2024-01-01
+//	14    owned     2024-01-04
+func insertFiveKnownShelfItems(t *testing.T, pool *pgxpool.Pool, userID int64) {
+	t.Helper()
+
+	day := func(dayOfJanuary int) time.Time { return time.Date(2024, 1, dayOfJanuary, 12, 0, 0, 0, time.UTC) }
+
+	insertShelfItemWithFixedAddedAt(t, pool, userID, 10, domain.ShelfSectionOwned, day(3))
+	insertShelfItemWithFixedAddedAt(t, pool, userID, 11, domain.ShelfSectionWishlist, day(5))
+	insertShelfItemWithFixedAddedAt(t, pool, userID, 12, domain.ShelfSectionOwned, day(5))
+	insertShelfItemWithFixedAddedAt(t, pool, userID, 13, domain.ShelfSectionWishlist, day(1))
+	insertShelfItemWithFixedAddedAt(t, pool, userID, 14, domain.ShelfSectionOwned, day(4))
 }

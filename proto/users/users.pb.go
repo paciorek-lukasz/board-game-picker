@@ -271,6 +271,8 @@ type GetUserRequest struct {
 	//	*GetUserRequest_Username
 	Selector      isGetUserRequest_Selector `protobuf_oneof:"selector"`
 	IncludeShelf  bool                      `protobuf:"varint,3,opt,name=include_shelf,json=includeShelf,proto3" json:"include_shelf,omitempty"` // false = skip shelf (cheaper query)
+	ShelfLimit    int32                     `protobuf:"varint,4,opt,name=shelf_limit,json=shelfLimit,proto3" json:"shelf_limit,omitempty"`       // page size of the shelf, 0 = default (50), at most 500
+	ShelfOffset   int32                     `protobuf:"varint,5,opt,name=shelf_offset,json=shelfOffset,proto3" json:"shelf_offset,omitempty"`    // shelf items to skip
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -337,6 +339,20 @@ func (x *GetUserRequest) GetIncludeShelf() bool {
 	return false
 }
 
+func (x *GetUserRequest) GetShelfLimit() int32 {
+	if x != nil {
+		return x.ShelfLimit
+	}
+	return 0
+}
+
+func (x *GetUserRequest) GetShelfOffset() int32 {
+	if x != nil {
+		return x.ShelfOffset
+	}
+	return 0
+}
+
 type isGetUserRequest_Selector interface {
 	isGetUserRequest_Selector()
 }
@@ -355,7 +371,8 @@ func (*GetUserRequest_Username) isGetUserRequest_Selector() {}
 
 type GetUserResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"` // also returned for archived users
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`                                // also returned for archived users
+	ShelfTotal    int64                  `protobuf:"varint,2,opt,name=shelf_total,json=shelfTotal,proto3" json:"shelf_total,omitempty"` // all items on the user's shelf, set only with include_shelf
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -395,6 +412,13 @@ func (x *GetUserResponse) GetUser() *User {
 		return x.User
 	}
 	return nil
+}
+
+func (x *GetUserResponse) GetShelfTotal() int64 {
+	if x != nil {
+		return x.ShelfTotal
+	}
+	return 0
 }
 
 type AddUserRequest struct {
@@ -1310,15 +1334,20 @@ const file_proto_users_users_proto_rawDesc = "" +
 	"_is_active\"K\n" +
 	"\x10GetUsersResponse\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12!\n" +
-	"\x05users\x18\x02 \x03(\v2\v.users.UserR\x05users\"q\n" +
+	"\x05users\x18\x02 \x03(\v2\v.users.UserR\x05users\"\xb5\x01\n" +
 	"\x0eGetUserRequest\x12\x10\n" +
 	"\x02id\x18\x01 \x01(\x03H\x00R\x02id\x12\x1c\n" +
 	"\busername\x18\x02 \x01(\tH\x00R\busername\x12#\n" +
-	"\rinclude_shelf\x18\x03 \x01(\bR\fincludeShelfB\n" +
+	"\rinclude_shelf\x18\x03 \x01(\bR\fincludeShelf\x12\x1f\n" +
+	"\vshelf_limit\x18\x04 \x01(\x05R\n" +
+	"shelfLimit\x12!\n" +
+	"\fshelf_offset\x18\x05 \x01(\x05R\vshelfOffsetB\n" +
 	"\n" +
-	"\bselector\"2\n" +
+	"\bselector\"S\n" +
 	"\x0fGetUserResponse\x12\x1f\n" +
-	"\x04user\x18\x01 \x01(\v2\v.users.UserR\x04user\"{\n" +
+	"\x04user\x18\x01 \x01(\v2\v.users.UserR\x04user\x12\x1f\n" +
+	"\vshelf_total\x18\x02 \x01(\x03R\n" +
+	"shelfTotal\"{\n" +
 	"\x0eAddUserRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x10\n" +

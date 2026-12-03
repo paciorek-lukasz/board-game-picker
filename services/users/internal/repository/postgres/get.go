@@ -60,8 +60,13 @@ func (repo *postgresRepository) GetUsers(ctx context.Context, filters *repositor
 
 	whereClause, filterArgs := buildUsersWhereClause(filters)
 
+	var requestedUsersPageSize, requestedUsersOffset int32
+	if filters != nil {
+		requestedUsersPageSize, requestedUsersOffset = filters.Limit, filters.Offset
+	}
+
 	pagingClause := fmt.Sprintf(` limit $%d offset $%d`, len(filterArgs)+1, len(filterArgs)+2)
-	pageQueryArgs := append(append([]any{}, filterArgs...), limitWithDefaultAndMax(filters), nonNegativeOffset(filters))
+	pageQueryArgs := append(append([]any{}, filterArgs...), pageSizeWithDefaultAndMax(requestedUsersPageSize), nonNegativeOffset(requestedUsersOffset))
 
 	rows, err := snapshotTx.Query(ctx, `select `+userColumns+` from users u`+whereClause+` order by `+buildUsersOrderByClause(filters)+pagingClause, pageQueryArgs...)
 	if err != nil {
@@ -146,20 +151,19 @@ func buildUsersOrderByClause(filters *repository.UserFilters) string {
 }
 
 const (
-	defaultUsersLimit = 50
-	maxUsersLimit     = 500
+	defaultPageSize = 50
+	maxPageSize     = 500
 )
 
-func limitWithDefaultAndMax(filters *repository.UserFilters) int32 {
-	if filters == nil || filters.Limit <= 0 {
-		return defaultUsersLimit
+// pageSizeWithDefaultAndMax turns the requested page size into the one that is used:
+// 0 or less means the default, anything above the maximum is cut down to it.
+func pageSizeWithDefaultAndMax(requestedPageSize int32) int32 {
+	if requestedPageSize <= 0 {
+		return defaultPageSize
 	}
-	return min(filters.Limit, maxUsersLimit)
+	return min(requestedPageSize, maxPageSize)
 }
 
-func nonNegativeOffset(filters *repository.UserFilters) int32 {
-	if filters == nil || filters.Offset < 0 {
-		return 0
-	}
-	return filters.Offset
+func nonNegativeOffset(requestedOffset int32) int32 {
+	return max(requestedOffset, 0)
 }

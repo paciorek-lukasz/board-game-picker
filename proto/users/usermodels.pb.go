@@ -81,7 +81,7 @@ type User struct {
 	Country       string                 `protobuf:"bytes,5,opt,name=country,proto3" json:"country,omitempty"`
 	JoinedAt      string                 `protobuf:"bytes,6,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`  // ISO 8601
 	IsActive      bool                   `protobuf:"varint,7,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"` // false = archived
-	Shelf         []*ShelfItem           `protobuf:"bytes,8,rep,name=shelf,proto3" json:"shelf,omitempty"`                        // only when requested (GetUserRequest.include_shelf)
+	Shelf         []*ShelfItem           `protobuf:"bytes,8,rep,name=shelf,proto3" json:"shelf,omitempty"`                        // one page of the shelf, newest first; only when requested (GetUserRequest.include_shelf)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -177,7 +177,7 @@ type ShelfItem struct {
 	GameId        int64                  `protobuf:"varint,1,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"` // id of a game in the catalog service
 	Section       ShelfSection           `protobuf:"varint,2,opt,name=section,proto3,enum=users.ShelfSection" json:"section,omitempty"`
 	Rating        *int32                 `protobuf:"varint,3,opt,name=rating,proto3,oneof" json:"rating,omitempty"`           // 1-10
-	AddedAt       string                 `protobuf:"bytes,4,opt,name=added_at,json=addedAt,proto3" json:"added_at,omitempty"` // ISO 8601, set by the server
+	AddedAt       string                 `protobuf:"bytes,4,opt,name=added_at,json=addedAt,proto3" json:"added_at,omitempty"` // ISO 8601, set by the server when the game enters its current section (changes when the game moves between sections)
 	Notes         *string                `protobuf:"bytes,5,opt,name=notes,proto3,oneof" json:"notes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

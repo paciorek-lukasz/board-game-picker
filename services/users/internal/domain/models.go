@@ -52,3 +52,28 @@ const (
 	SortOrderAsc         SortOrder = 1
 	SortOrderDesc        SortOrder = 2
 )
+
+// ShelfSection says where a game is on the shelf. A game is in exactly one section.
+type ShelfSection string
+
+const (
+	ShelfSectionOwned    ShelfSection = "owned"
+	ShelfSectionWishlist ShelfSection = "wishlist"
+)
+
+type ShelfItem struct {
+	GameID  int64 // id of a game in the catalog service
+	Section ShelfSection
+	Rating  *int32 // 1-10, nil = not rated
+	AddedAt time.Time
+	Notes   *string // nil = no notes
+}
+
+// ShelfItemInput holds the fields a caller sets when adding or changing a shelf item.
+// Merge semantics: nil keeps the stored value (a new item starts without it); Rating 0
+// and Notes "" clear the stored value.
+type ShelfItemInput struct {
+	GameID int64
+	Rating *int32
+	Notes  *string
+}
