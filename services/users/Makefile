@@ -15,11 +15,17 @@ USERS_LOG_LEVEL       ?= info
 
 COMPOSE := docker compose -f ../../docker-compose.yml
 
-.PHONY: help run test test-integration docker-build up logs
+.PHONY: help seed run test test-integration docker-build up logs
 
 help:
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
+
+## seed:         load sample users and shelves from fixtures/users_fixture.json (idempotent; needs migrate)
+seed:
+	USERS_DB_HOST='$(USERS_DB_HOST)' USERS_DB_PORT='$(USERS_DB_PORT)' USERS_DB_NAME='$(USERS_DB_NAME)' \
+	USERS_DB_USER='$(USERS_DB_USER)' USERS_DB_PASSWORD='$(USERS_DB_PASSWORD)' \
+		go run ../../fixtures/seed users -file ../../fixtures/users_fixture.json
 
 ## run:          run the service locally (needs `make db-up migrate-users` in the repository root; AddToShelf also needs the catalog)
 run:

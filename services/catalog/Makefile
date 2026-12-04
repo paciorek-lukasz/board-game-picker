@@ -26,7 +26,7 @@ help:
 seed:
 	CATALOG_DB_HOST='$(CATALOG_DB_HOST)' CATALOG_DB_PORT='$(CATALOG_DB_PORT)' CATALOG_DB_NAME='$(CATALOG_DB_NAME)' \
 	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
-		go run ../../fixtures/seed -file ../../fixtures/games_fixture.json
+		go run ../../fixtures/seed games -file ../../fixtures/games_fixture.json
 
 ## run:          run the service locally (needs `make db-up migrate-catalog` in the repository root)
 run:
@@ -67,7 +67,7 @@ k8s-seed:
 	for i in $$(seq 1 30); do nc -z localhost 55432 && break; sleep 1; done; \
 	CATALOG_DB_HOST=localhost CATALOG_DB_PORT=55432 CATALOG_DB_NAME='$(CATALOG_DB_NAME)' \
 	CATALOG_DB_USER='$(CATALOG_DB_USER)' CATALOG_DB_PASSWORD='$(CATALOG_DB_PASSWORD)' \
-		go run ../../fixtures/seed -file ../../fixtures/games_fixture.json; RC=$$?; kill $$PF; exit $$RC
+		go run ../../fixtures/seed games -file ../../fixtures/games_fixture.json; RC=$$?; kill $$PF; exit $$RC
 
 ## k8s-forward:  forward port 50051 on localhost to the service in the cluster (for grpcurl)
 k8s-forward:
