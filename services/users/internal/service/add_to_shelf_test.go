@@ -8,7 +8,9 @@ import (
 	"strings"
 	"testing"
 
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository"
@@ -144,5 +146,157 @@ func TestService_AddToShelf_RepositoryErrors(t *testing.T) {
 				t.Errorf("code = %v, want %v (err=%v)", got, testCase.wantCode, err)
 			}
 		})
+	}
+}
+
+// violationsOf returns the field violations attached to a status error (empty if none).
+func violationsOf(err error) []*errdetails.BadRequest_FieldViolation {
+	for _, detail := range status.Convert(err).Details() {
+		if badRequest, isBadRequest := detail.(*errdetails.BadRequest); isBadRequest {
+			return badRequest.GetFieldViolations()
+		}
+	}
+	return nil
+}
+
+func describeViolations(violations []*errdetails.BadRequest_FieldViolation) []string {
+	described := make([]string, 0, len(violations))
+	for _, violation := range violations {
+		described = append(described, violation.GetField()+": "+violation.GetDescription())
+	}
+	return described
+}
+
+func TestService_AddToShelf_ChecksTheGameInTheCatalogAndStoresIt(t *testing.T) {
+	fake := &fakeRepository{
+		addToShelfFunc: func(context.Context, domain.UserRef, domain.ShelfSection, *domain.ShelfItemInput) (*domain.ShelfItem, error) {
+			return &domain.ShelfItem{GameID: 100}, nil
+		},
+	}
+	checker := &fakeGameChecker{}
+
+	_, err := New(fake, checker).AddToShelf(context.Background(), domain.UserRef{ID: 1}, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100})
+	if err != nil {
+		t.Fatalf("AddToShelf: %v", err)
+	}
+
+	if !reflect.DeepEqual(checker.receivedGameIDs, []int64{100}) || fake.callCounts["AddToShelf"] != 1 {
+		t.Errorf("catalog was asked about %v and the repository was called %d times, want game 100 and one store",
+			checker.receivedGameIDs, fake.callCounts["AddToShelf"])
+	}
+}
+
+func TestService_AddToShelf_DoesNotAskTheCatalogAboutAnInvalidRequest(t *testing.T) {
+	checker := &fakeGameChecker{}
+
+	_, err := New(&fakeRepository{}, checker).AddToShelf(context.Background(), domain.UserRef{ID: 1}, "borrowed", &domain.ShelfItemInput{GameID: 100})
+
+	if got := codeOf(err); got != codes.InvalidArgument || len(checker.receivedGameIDs) != 0 {
+		t.Errorf("code = %v, catalog calls = %v, want InvalidArgument and no catalog call", got, checker.receivedGameIDs)
+	}
+}
+
+func TestService_AddToShelf_ReportsEveryProblemWhenTheGameIsMissing(t *testing.T) {
+	tests := []struct {
+		name           string
+		userLookup     func(context.Context, domain.UserRef) (*domain.User, error)
+		wantCode       codes.Code
+		wantViolations []string
+	}{
+		{
+			name: "only the game is missing",
+			userLookup: func(context.Context, domain.UserRef) (*domain.User, error) {
+				return &domain.User{ID: 1, IsActive: true}, nil
+			},
+			wantCode:       codes.InvalidArgument,
+			wantViolations: []string{"item.game_id: game 100 does not exist in the catalog"},
+		},
+		{
+			name:       "the user is missing too",
+			userLookup: func(context.Context, domain.UserRef) (*domain.User, error) { return nil, repository.ErrNotFound },
+			wantCode:   codes.NotFound,
+			wantViolations: []string{
+				"user: user not found",
+				"item.game_id: game 100 does not exist in the catalog",
+			},
+		},
+		{
+			name: "the user is archived too",
+			userLookup: func(context.Context, domain.UserRef) (*domain.User, error) {
+				return &domain.User{ID: 1, IsActive: false}, nil
+			},
+			wantCode: codes.FailedPrecondition,
+			wantViolations: []string{
+				"user: user is archived",
+				"item.game_id: game 100 does not exist in the catalog",
+			},
+		},
+		{
+			// the lookup is only there to give a fuller answer; its failure must not hide the game problem
+			name: "the user lookup fails",
+			userLookup: func(context.Context, domain.UserRef) (*domain.User, error) {
+				return nil, errors.New("connection refused")
+			},
+			wantCode:       codes.InvalidArgument,
+			wantViolations: []string{"item.game_id: game 100 does not exist in the catalog"},
+		},
+	}
+
+	for _, testCase := range tests {
+		t.Run(testCase.name, func(t *testing.T) {
+			fake := &fakeRepository{getUserFunc: testCase.userLookup}
+			checker := &fakeGameChecker{gameExistsFunc: func(context.Context, int64) (bool, error) { return false, nil }}
+
+			_, err := New(fake, checker).AddToShelf(context.Background(), domain.UserRef{ID: 1}, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100})
+
+			if got := codeOf(err); got != testCase.wantCode {
+				t.Fatalf("code = %v, want %v (err=%v)", got, testCase.wantCode, err)
+			}
+			if got := describeViolations(violationsOf(err)); !reflect.DeepEqual(got, testCase.wantViolations) {
+				t.Errorf("violations = %q, want %q", got, testCase.wantViolations)
+			}
+			for _, violation := range testCase.wantViolations {
+				if message := status.Convert(err).Message(); !strings.Contains(message, strings.SplitN(violation, ": ", 2)[1]) {
+					t.Errorf("message %q does not mention %q", message, violation)
+				}
+			}
+			if fake.callCounts["AddToShelf"] != 0 {
+				t.Errorf("the repository stored the item although the game does not exist")
+			}
+		})
+	}
+}
+
+func TestService_AddToShelf_WhenTheCatalogIsUnavailableTheAnswerIsUnknown(t *testing.T) {
+	catalogFailure := errors.New("dial tcp 10.0.0.5:50051: connection refused")
+	fake := &fakeRepository{}
+	checker := &fakeGameChecker{gameExistsFunc: func(context.Context, int64) (bool, error) { return false, catalogFailure }}
+
+	_, err := New(fake, checker).AddToShelf(context.Background(), domain.UserRef{ID: 1}, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100})
+
+	if got := codeOf(err); got != codes.Unavailable {
+		t.Fatalf("code = %v, want Unavailable (err=%v)", got, err)
+	}
+	if message := status.Convert(err).Message(); strings.Contains(message, "10.0.0.5") {
+		t.Errorf("message %q leaks the address of the catalog", message)
+	}
+	if !errors.Is(err, catalogFailure) {
+		t.Errorf("the cause is lost, want it kept for the logs")
+	}
+	// the game may exist, so neither the user lookup nor the store may happen
+	if fake.callCounts["GetUser"] != 0 || fake.callCounts["AddToShelf"] != 0 {
+		t.Errorf("repository calls = %v, want none", fake.callCounts)
+	}
+}
+
+func TestService_AddToShelf_KeepsTheCodeWhenTheCallerGaveUp(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	checker := &fakeGameChecker{gameExistsFunc: func(ctx context.Context, _ int64) (bool, error) { return false, ctx.Err() }}
+
+	_, err := New(&fakeRepository{}, checker).AddToShelf(ctx, domain.UserRef{ID: 1}, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100})
+
+	if got := codeOf(err); got != codes.Canceled {
+		t.Errorf("code = %v, want Canceled (the client left, the catalog is not to blame)", got)
 	}
 }

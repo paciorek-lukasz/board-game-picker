@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"time"
 
 	"github.com/kelseyhightower/envconfig"
 )
@@ -20,6 +21,18 @@ type Config struct {
 	DBPassword string `envconfig:"DB_PASSWORD" required:"true"`
 	DBSSLMode  string `envconfig:"DB_SSLMODE" default:"disable"`
 
+	// The catalog service, asked whether a game exists before it goes on a shelf.
+	CatalogAddr    string        `envconfig:"CATALOG_ADDR" required:"true"`
+	CatalogTimeout time.Duration `envconfig:"CATALOG_TIMEOUT" default:"2s"` // one call, retries included
+	CatalogTLS     bool          `envconfig:"CATALOG_TLS" default:"false"`  // plaintext unless set
+
+	// Circuit breaker of the catalog client: it opens when at least MIN_REQUESTS calls in the
+	// WINDOW were made and FAILURE_RATIO of them failed, and stays open for OPEN_TIMEOUT.
+	CatalogBreakerMinRequests  uint32        `envconfig:"CATALOG_BREAKER_MIN_REQUESTS" default:"5"`
+	CatalogBreakerFailureRatio float64       `envconfig:"CATALOG_BREAKER_FAILURE_RATIO" default:"0.6"`
+	CatalogBreakerWindow       time.Duration `envconfig:"CATALOG_BREAKER_WINDOW" default:"30s"`
+	CatalogBreakerOpenTimeout  time.Duration `envconfig:"CATALOG_BREAKER_OPEN_TIMEOUT" default:"30s"`
+
 	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50052"`
 	// GRPCReflection exposes the full API description to anyone who can reach the
 	// port (handy for grpcurl in development), so it is off unless asked for.
@@ -33,7 +46,28 @@ func Load() (Config, error) {
 	if err := envconfig.Process("users", &settings); err != nil {
 		return Config{}, fmt.Errorf("load config: %w", err)
 	}
+	if err := settings.validate(); err != nil {
+		return Config{}, err
+	}
 	return settings, nil
+}
+
+// validate rejects values that would make the catalog client misbehave silently (a zero
+// timeout, a breaker that trips on nothing or never closes).
+func (settings Config) validate() error {
+	switch {
+	case settings.CatalogTimeout <= 0:
+		return fmt.Errorf("invalid USERS_CATALOG_TIMEOUT %s: must be positive", settings.CatalogTimeout)
+	case settings.CatalogBreakerMinRequests == 0:
+		return fmt.Errorf("invalid USERS_CATALOG_BREAKER_MIN_REQUESTS 0: must be at least 1")
+	case settings.CatalogBreakerFailureRatio <= 0 || settings.CatalogBreakerFailureRatio > 1:
+		return fmt.Errorf("invalid USERS_CATALOG_BREAKER_FAILURE_RATIO %v: must be above 0 and at most 1", settings.CatalogBreakerFailureRatio)
+	case settings.CatalogBreakerWindow <= 0:
+		return fmt.Errorf("invalid USERS_CATALOG_BREAKER_WINDOW %s: must be positive", settings.CatalogBreakerWindow)
+	case settings.CatalogBreakerOpenTimeout <= 0:
+		return fmt.Errorf("invalid USERS_CATALOG_BREAKER_OPEN_TIMEOUT %s: must be positive", settings.CatalogBreakerOpenTimeout)
+	}
+	return nil
 }
 
 // DatabaseURL builds the PostgreSQL connection URL. url.UserPassword takes

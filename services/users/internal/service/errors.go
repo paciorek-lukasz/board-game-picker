@@ -4,28 +4,30 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository"
 )
 
-// storageStatusError is what the client and the server logs see differently:
+// statusErrorWithCause is what the client and the server logs see differently:
 //   - gRPC sends the client only the status (code + safe, fixed message),
 //     because grpc-go uses GRPCStatus() when it exists;
 //   - Error() and Unwrap() keep the full cause (SQL text, hosts, ...) for logs.
-type storageStatusError struct {
+type statusErrorWithCause struct {
 	status    *status.Status
 	operation string
 	cause     error
 }
 
-func (statusError *storageStatusError) Error() string {
+func (statusError *statusErrorWithCause) Error() string {
 	return fmt.Sprintf("%s: %v", statusError.operation, statusError.cause)
 }
-func (statusError *storageStatusError) Unwrap() error              { return statusError.cause }
-func (statusError *storageStatusError) GRPCStatus() *status.Status { return statusError.status }
+func (statusError *statusErrorWithCause) Unwrap() error              { return statusError.cause }
+func (statusError *statusErrorWithCause) GRPCStatus() *status.Status { return statusError.status }
 
 // toStatusError translates an error returned by the repository into a gRPC status error.
 // operation describes the failed operation (used in logs only); the client never receives
@@ -49,5 +51,21 @@ func toStatusError(err error, operation string) error {
 		code, clientMessage = codes.Internal, "internal error"
 	}
 
-	return &storageStatusError{status: status.New(code, clientMessage), operation: operation, cause: err}
+	return &statusErrorWithCause{status: status.New(code, clientMessage), operation: operation, cause: err}
+}
+
+// newBadRequestError builds a status error whose message lists every violation and whose
+// details carry them as a standard errdetails.BadRequest, so that a client can read them.
+func newBadRequestError(code codes.Code, violations []*errdetails.BadRequest_FieldViolation) error {
+	descriptions := make([]string, 0, len(violations))
+	for _, violation := range violations {
+		descriptions = append(descriptions, violation.GetDescription())
+	}
+
+	statusWithoutDetails := status.New(code, strings.Join(descriptions, "; "))
+	statusWithDetails, err := statusWithoutDetails.WithDetails(&errdetails.BadRequest{FieldViolations: violations})
+	if err != nil { // only when the code is OK, which does not happen here
+		return statusWithoutDetails.Err()
+	}
+	return statusWithDetails.Err()
 }

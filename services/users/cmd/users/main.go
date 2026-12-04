@@ -19,6 +19,7 @@ import (
 	"google.golang.org/grpc/reflection"
 
 	pb "github.com/paciorek-lukasz/board-game-picker/proto/users"
+	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/catalogclient"
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/config"
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository/postgres"
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/service"
@@ -70,7 +71,23 @@ func run() error {
 
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
 
-	usersService := service.New(postgres.NewPostgresRepository(pool))
+	catalog, err := catalogclient.New(catalogclient.Settings{
+		Address: settings.CatalogAddr,
+		Timeout: settings.CatalogTimeout,
+		UseTLS:  settings.CatalogTLS,
+		Breaker: catalogclient.BreakerSettings{
+			MinRequests:  settings.CatalogBreakerMinRequests,
+			FailureRatio: settings.CatalogBreakerFailureRatio,
+			Window:       settings.CatalogBreakerWindow,
+			OpenTimeout:  settings.CatalogBreakerOpenTimeout,
+		},
+	}, logger)
+	if err != nil {
+		return err
+	}
+	defer catalog.Close()
+
+	usersService := service.New(postgres.NewPostgresRepository(pool), catalog)
 	pb.RegisterUsersServiceServer(grpcServer, rpc.NewGrpcServer(usersService))
 
 	healthServer := health.NewServer()
@@ -84,7 +101,8 @@ func run() error {
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- grpcServer.Serve(listener) }()
 
-	logger.Info("users service started", "addr", listener.Addr().String(), "reflection", settings.GRPCReflection)
+	logger.Info("users service started", "addr", listener.Addr().String(), "reflection", settings.GRPCReflection,
+		"catalog", settings.CatalogAddr, "catalogTLS", settings.CatalogTLS)
 
 	select {
 	case err := <-serveErr:

@@ -18,9 +18,17 @@ enum UserSortOrder {
     USER_SORT_ORDER_DESC = 2;
 }
 
+// Input is never changed by the server (nothing is trimmed or normalised): a value that breaks
+// a rule is rejected with INVALID_ARGUMENT and a message saying what is wrong. Text must be
+// valid UTF-8 and free of control characters (bio and notes may contain \n, \r and \t); lengths
+// are counted in characters, not bytes. An empty string clears an optional text field.
+//
+// A user is identified by a selector: id or username. A username is looked up exactly as given
+// (case-insensitively); a name that does not exist, however malformed, is NOT_FOUND.
+
 message GetUsersRequest {
-    string username_contains = 1; // case-insensitive fragment
-    repeated string countries = 2;
+    string username_contains = 1; // case-insensitive fragment, up to 32 characters, used as given
+    repeated string countries = 2; // up to 20 values of up to 100 characters, used as given; "" matches users without a country
     optional bool is_active = 3;  // unset = all users, true = active only, false = archived only
     int32 limit = 4;              // 0 = default page size
     int32 offset = 5;
@@ -48,11 +56,12 @@ message GetUserResponse {
     int64 shelf_total = 2; // all items on the user's shelf, set only with include_shelf
 }
 
+// AddUserRequest creates a user. ALREADY_EXISTS when the username is taken (case-insensitively).
 message AddUserRequest {
-    string username = 1;
-    string display_name = 2;
-    string bio = 3;
-    string country = 4;
+    string username = 1;     // 3-32 characters: ASCII letters, digits, '_', '.' and '-'; no whitespace
+    string display_name = 2; // up to 100 characters, one line, no whitespace at either end
+    string bio = 3;          // up to 1000 characters, may have several lines
+    string country = 4;      // up to 100 characters, free text, one line, no whitespace at either end
 }
 
 message AddUserResponse {
@@ -95,9 +104,18 @@ message UpdateUserResponse {
 message ShelfItemRequest {
     int64 game_id = 1;       // must exist in the catalog service
     optional int32 rating = 2; // 1-10, 0 clears
-    optional string notes = 3; // up to 1000 characters, "" clears
+    optional string notes = 3; // up to 1000 characters, may have several lines, "" clears
 }
 
+// AddToShelfRequest puts a game into a section of the shelf or changes the item already there.
+// The game must exist in the catalog service. Errors:
+//  - NOT_FOUND: no such user; FAILED_PRECONDITION: the user is archived;
+//  - INVALID_ARGUMENT: bad section, rating or notes, or the game does not exist in the catalog;
+//  - UNAVAILABLE: the catalog could not be asked (it is down, timed out or its circuit breaker
+//    is open); nothing was stored, so the call can be repeated later.
+// When the game does not exist, the user is checked as well and every problem is listed in the
+// error details (google.rpc.BadRequest); the status code is then the most important of them
+// (NOT_FOUND, then FAILED_PRECONDITION, then INVALID_ARGUMENT).
 message AddToShelfRequest {
     oneof selector {
         int64 id = 1;

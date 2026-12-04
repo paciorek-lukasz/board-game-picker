@@ -121,10 +121,10 @@ func (UserSortOrder) EnumDescriptor() ([]byte, []int) {
 
 type GetUsersRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	UsernameContains string                 `protobuf:"bytes,1,opt,name=username_contains,json=usernameContains,proto3" json:"username_contains,omitempty"` // case-insensitive fragment
-	Countries        []string               `protobuf:"bytes,2,rep,name=countries,proto3" json:"countries,omitempty"`
-	IsActive         *bool                  `protobuf:"varint,3,opt,name=is_active,json=isActive,proto3,oneof" json:"is_active,omitempty"` // unset = all users, true = active only, false = archived only
-	Limit            int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`                             // 0 = default page size
+	UsernameContains string                 `protobuf:"bytes,1,opt,name=username_contains,json=usernameContains,proto3" json:"username_contains,omitempty"` // case-insensitive fragment, up to 32 characters, used as given
+	Countries        []string               `protobuf:"bytes,2,rep,name=countries,proto3" json:"countries,omitempty"`                                       // up to 20 values of up to 100 characters, used as given; "" matches users without a country
+	IsActive         *bool                  `protobuf:"varint,3,opt,name=is_active,json=isActive,proto3,oneof" json:"is_active,omitempty"`                  // unset = all users, true = active only, false = archived only
+	Limit            int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`                                              // 0 = default page size
 	Offset           int32                  `protobuf:"varint,5,opt,name=offset,proto3" json:"offset,omitempty"`
 	SortBy           UserSortBy             `protobuf:"varint,6,opt,name=sort_by,json=sortBy,proto3,enum=users.UserSortBy" json:"sort_by,omitempty"`
 	SortOrder        UserSortOrder          `protobuf:"varint,7,opt,name=sort_order,json=sortOrder,proto3,enum=users.UserSortOrder" json:"sort_order,omitempty"`
@@ -421,12 +421,13 @@ func (x *GetUserResponse) GetShelfTotal() int64 {
 	return 0
 }
 
+// AddUserRequest creates a user. ALREADY_EXISTS when the username is taken (case-insensitively).
 type AddUserRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Username      string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Bio           string                 `protobuf:"bytes,3,opt,name=bio,proto3" json:"bio,omitempty"`
-	Country       string                 `protobuf:"bytes,4,opt,name=country,proto3" json:"country,omitempty"`
+	Username      string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`                          // 3-32 characters: ASCII letters, digits, '_', '.' and '-'; no whitespace
+	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"` // up to 100 characters, one line, no whitespace at either end
+	Bio           string                 `protobuf:"bytes,3,opt,name=bio,proto3" json:"bio,omitempty"`                                    // up to 1000 characters, may have several lines
+	Country       string                 `protobuf:"bytes,4,opt,name=country,proto3" json:"country,omitempty"`                            // up to 100 characters, free text, one line, no whitespace at either end
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -826,7 +827,7 @@ type ShelfItemRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	GameId        int64                  `protobuf:"varint,1,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"` // must exist in the catalog service
 	Rating        *int32                 `protobuf:"varint,2,opt,name=rating,proto3,oneof" json:"rating,omitempty"`         // 1-10, 0 clears
-	Notes         *string                `protobuf:"bytes,3,opt,name=notes,proto3,oneof" json:"notes,omitempty"`            // up to 1000 characters, "" clears
+	Notes         *string                `protobuf:"bytes,3,opt,name=notes,proto3,oneof" json:"notes,omitempty"`            // up to 1000 characters, may have several lines, "" clears
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -882,6 +883,16 @@ func (x *ShelfItemRequest) GetNotes() string {
 	return ""
 }
 
+// AddToShelfRequest puts a game into a section of the shelf or changes the item already there.
+// The game must exist in the catalog service. Errors:
+//   - NOT_FOUND: no such user; FAILED_PRECONDITION: the user is archived;
+//   - INVALID_ARGUMENT: bad section, rating or notes, or the game does not exist in the catalog;
+//   - UNAVAILABLE: the catalog could not be asked (it is down, timed out or its circuit breaker
+//     is open); nothing was stored, so the call can be repeated later.
+//
+// When the game does not exist, the user is checked as well and every problem is listed in the
+// error details (google.rpc.BadRequest); the status code is then the most important of them
+// (NOT_FOUND, then FAILED_PRECONDITION, then INVALID_ARGUMENT).
 type AddToShelfRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Selector:

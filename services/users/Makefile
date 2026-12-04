@@ -8,6 +8,7 @@ USERS_DB_PORT         ?= 5432
 USERS_DB_NAME         ?= users
 USERS_DB_USER         ?= users
 USERS_DB_PASSWORD     ?= users
+USERS_CATALOG_ADDR    ?= localhost:50051
 USERS_GRPC_ADDR       ?= :50052
 USERS_GRPC_REFLECTION ?= true
 USERS_LOG_LEVEL       ?= info
@@ -20,11 +21,11 @@ help:
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
 
-## run:          run the service locally (needs `make db-up migrate-users` in the repository root)
+## run:          run the service locally (needs `make db-up migrate-users` in the repository root; AddToShelf also needs the catalog)
 run:
 	USERS_DB_HOST='$(USERS_DB_HOST)' USERS_DB_PORT='$(USERS_DB_PORT)' USERS_DB_NAME='$(USERS_DB_NAME)' \
 	USERS_DB_USER='$(USERS_DB_USER)' USERS_DB_PASSWORD='$(USERS_DB_PASSWORD)' \
-	USERS_GRPC_ADDR='$(USERS_GRPC_ADDR)' USERS_GRPC_REFLECTION='$(USERS_GRPC_REFLECTION)' \
+	USERS_CATALOG_ADDR='$(USERS_CATALOG_ADDR)' USERS_GRPC_ADDR='$(USERS_GRPC_ADDR)' USERS_GRPC_REFLECTION='$(USERS_GRPC_REFLECTION)' \
 	USERS_LOG_LEVEL='$(USERS_LOG_LEVEL)' \
 		go run ./cmd/users
 

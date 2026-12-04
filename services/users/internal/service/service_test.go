@@ -105,8 +105,25 @@ func (fake *fakeRepository) GetUserWithShelf(ctx context.Context, ref domain.Use
 	return fake.getUserWithShelfFunc(ctx, ref, filters)
 }
 
+// fakeGameChecker is a test double for GameChecker; without gameExistsFunc every game exists.
+type fakeGameChecker struct {
+	gameExistsFunc  func(ctx context.Context, gameID int64) (bool, error)
+	receivedGameIDs []int64
+}
+
+var _ GameChecker = (*fakeGameChecker)(nil)
+
+func (fake *fakeGameChecker) GameExists(ctx context.Context, gameID int64) (bool, error) {
+	fake.receivedGameIDs = append(fake.receivedGameIDs, gameID)
+	if fake.gameExistsFunc == nil {
+		return true, nil
+	}
+	return fake.gameExistsFunc(ctx, gameID)
+}
+
+// newTestService builds a service in which every game exists in the catalog.
 func newTestService(userRepository repository.Repository) *Service {
-	return New(userRepository)
+	return New(userRepository, &fakeGameChecker{})
 }
 
 func codeOf(err error) codes.Code { return status.Code(err) }

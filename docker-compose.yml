@@ -56,6 +56,9 @@ services:
       USERS_DB_NAME: users
       USERS_DB_USER: users
       USERS_DB_PASSWORD: users
+      # No depends_on: the connection is lazy, so users starts without the catalog and only
+      # AddToShelf answers Unavailable until the catalog is up.
+      USERS_CATALOG_ADDR: catalog:50051
       USERS_GRPC_REFLECTION: "true" # local only: lets grpcurl work without a .proto file
     mem_limit: 64m # the same as in the Kubernetes manifests
     ports:
