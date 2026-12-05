@@ -7,6 +7,7 @@ OUT_DIR := .
 PROTO_FILES := $(shell find $(PROTO_DIR) -name "*.proto")
 
 .PHONY: all generate clean help install-deps \
+	start stop status seed loadtest \
 	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog \
 	migrate-users migrate-down-users \
 	k8s-build k8s-up k8s-seed k8s-down
@@ -16,6 +17,29 @@ all: generate
 help:
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
+
+## start:        everything with one command - PostgreSQL, migrations, sample data, catalog and users containers
+start: db-up migrate seed
+	docker compose up -d --build --wait catalog users
+	@echo "✅ Gotowe: catalog na localhost:50051, users na localhost:50052 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
+	@echo "   Sprawdź: grpcurl -plaintext localhost:50052 list"
+
+## stop:         stop everything started by `make start` (the data is kept; `make db-reset` deletes it)
+stop:
+	docker compose down
+
+## status:       show the state of the containers
+status:
+	docker compose ps
+
+## seed:         load the sample games and users into the local PostgreSQL (idempotent; needs `make db-up migrate`)
+seed:
+	$(MAKE) -C services/catalog seed
+	$(MAKE) -C services/users seed
+
+## loadtest:     ghz load test of catalog and users at the same time (needs `make start`; DURATION=10s to shorten)
+loadtest:
+	./loadtest/run.sh
 
 ## generate:     generate Go code from the .proto files
 generate:

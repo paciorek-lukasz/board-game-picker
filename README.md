@@ -29,18 +29,54 @@ Each service is an independent Go module with its own database and its own Docke
 │   └── k8s/local/          # the whole system on a local Kubernetes cluster (kustomize)
 ├── fixtures/               # sample data (games, users) and the `seed` loader (own module)
 ├── docker-compose.yml      # local PostgreSQL (one instance, a database per service), services, migrate tools
-└── Makefile                # protobuf code generation, local PostgreSQL, migrations, local Kubernetes
+└── Makefile                # make start/stop, protobuf code generation, local PostgreSQL, migrations, local Kubernetes
 ```
 
 ## Getting started
 
+### Requirements
+
+| Tool | For | Needed |
+|---|---|---|
+| Go (see `go.work`) | `make seed` (the loader runs with `go run`), running services without Docker, tests | always |
+| Docker with Compose v2 | PostgreSQL, the services as containers, migrations | always |
+| `make` | every command below | always |
+| [`grpcurl`](https://github.com/fullstorydev/grpcurl) (`brew install grpcurl`) | trying the API | optional |
+| `protoc` (`make install-deps` adds the Go plugins) | only after changing a `.proto` file | optional |
+| `kubectl` and a local cluster (Docker Desktop: Settings > Kubernetes) | the Kubernetes variant | optional |
+
+### One command
+
 ```sh
-make db-up migrate        # shared local PostgreSQL (a database per service) and the schemas
-make -C services/catalog seed run    # the catalog on :50051 (in its own terminal)
-make -C services/users seed run      # the users service on :50052 (in another terminal; AddToShelf asks the catalog)
+make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052)
+make stop     # stops it all; the data is kept (make db-reset deletes it)
+make status   # container states
 ```
 
-`make help` lists the root targets (`db-up`, `db-down`, `db-reset`, `createdb`, `migrate`, ...).
+`make start` is safe to repeat: it starts PostgreSQL (one instance, a database per service), applies the migrations, loads the sample games and users (idempotent), then builds and starts the `catalog` and `users` containers and waits until they are healthy. The services listen with gRPC reflection on, so `grpcurl` needs no `.proto` files.
+
+Check that it works:
+
+```sh
+grpcurl -plaintext localhost:50052 grpc.health.v1.Health/Check          # {"status": "SERVING"}
+grpcurl -plaintext -d '{"limit":3,"sort_by":"USER_SORT_BY_USERNAME"}' localhost:50052 users.UsersService/GetUsers
+grpcurl -plaintext -d '{"username":"bigshelf.gamer","include_shelf":true,"shelf_limit":3}' localhost:50052 users.UsersService/GetUser
+grpcurl -plaintext -d '{"limit":3}' localhost:50051 catalog.CatalogService/GetGames
+```
+
+More calls (adding users, shelves, errors): [users README](services/users/README.md#trying-it).
+
+### Step by step and running from source
+
+Run the services with `go run` (handy for debugging) instead of containers:
+
+```sh
+make db-up migrate seed              # shared local PostgreSQL (a database per service), the schemas, sample data
+make -C services/catalog run         # the catalog on :50051 (in its own terminal)
+make -C services/users run           # the users service on :50052 (in another terminal; AddToShelf asks the catalog)
+```
+
+`make help` lists the root targets (`start`, `stop`, `db-up`, `db-down`, `db-reset`, `createdb`, `migrate`, `seed`, ...). Without the catalog the users service still starts, and only `AddToShelf` answers `Unavailable`.
 
 Details (configuration, `grpcurl` examples, Make targets): [catalog](services/catalog/README.md#local-development) and [users](services/users/README.md#local-development). Production notes: [catalog](services/catalog/README.md#production-notes) and [users](services/users/README.md#production-notes).
 
