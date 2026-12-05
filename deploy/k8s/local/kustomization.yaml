@@ -1,0 +1,68 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# The whole system on a local cluster (Docker Desktop's Kubernetes or any cluster that can see
+# images built with the local Docker): one PostgreSQL with a database per service, and the
+# catalog and users services, all in the "board-game-picker" namespace.
+#
+# Each service can also run alone with its own overlay (for the catalog:
+# services/catalog/deploy/k8s/overlays/local, with its own PostgreSQL).
+namespace: board-game-picker
+
+resources:
+  - namespace.yaml
+  - ../../postgres
+  - ../../../services/catalog/deploy/k8s/base
+  - ../../../services/users/deploy/k8s/base
+
+# Locally built images are never in a registry. With a tag other than "latest" Kubernetes
+# defaults to imagePullPolicy IfNotPresent, so the local images are used as they are.
+images:
+  - name: catalog
+    newName: catalog
+    newTag: dev
+  - name: catalog-migrate
+    newName: catalog-migrate
+    newTag: dev
+  - name: users
+    newName: game-night/users
+    newTag: dev
+  - name: users-migrate
+    newName: game-night/users-migrate
+    newTag: dev
+
+configMapGenerator:
+  - name: catalog-config
+    behavior: merge
+    literals:
+      - CATALOG_DB_SSLMODE=disable # the in-cluster PostgreSQL has no TLS
+      - CATALOG_GRPC_REFLECTION=true # lets grpcurl work without .proto files
+  - name: users-config
+    behavior: merge
+    literals:
+      - USERS_DB_SSLMODE=disable
+      - USERS_GRPC_REFLECTION=true
+
+# LOCAL ONLY: throw-away passwords. They match the ones the init script gives the roles
+# (deploy/postgres/init/01-create-databases.sh). Real environments create these Secrets
+# themselves (kubectl create secret / sealed secrets / an operator) and never commit them.
+secretGenerator:
+  - name: postgres-admin
+    options:
+      disableNameSuffixHash: true # the StatefulSet refers to the Secret by this exact name
+    literals:
+      - password=postgres
+  - name: catalog-db
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - username=catalog
+      - password=catalog
+      - database-url=postgres://catalog:catalog@postgres:5432/catalog?sslmode=disable
+  - name: users-db
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - username=users
+      - password=users
+      - database-url=postgres://users:users@postgres:5432/users?sslmode=disable

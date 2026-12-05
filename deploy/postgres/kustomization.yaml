@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# One PostgreSQL for LOCAL development of the whole system, with a database and a role per
+# service (the same init script as docker-compose.yml runs on the first start of the volume).
+# In production the database is external (managed or operator-run). Needs the Secret
+# "postgres-admin" (key: password) from the overlay that includes this directory.
+resources:
+  - postgres.yaml
+
+configMapGenerator:
+  - name: postgres-init
+    files:
+      - init/01-create-databases.sh

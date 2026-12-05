@@ -183,7 +183,7 @@ The root `docker-compose.yml` passes the `CATALOG_DB_*` variables to the contain
 
 ### Sample data
 
-`make seed` runs [`fixtures/seed`](../../fixtures/seed) (a separate Go module) which loads `fixtures/games_fixture.json` (9928 games, unique names) into the database:
+`make seed` runs [`fixtures/seed games`](../../fixtures/seed) (a separate Go module) which loads `fixtures/games_fixture.json` (9928 games, unique names) into the database:
 
 - it is **idempotent**: games are upserted by id, so running it again does not create duplicates;
 - it runs in a single transaction: if anything fails, nothing is written;
@@ -198,6 +198,8 @@ Manifests are in [`deploy/k8s`](deploy/k8s) and built with kustomize (`kubectl a
 
 - `base/`: environment-independent description: a `Deployment` (gRPC health probes, non-root, read-only root filesystem, dropped capabilities, memory limit), a `Service`, a one-off migration `Job` (image `catalog-migrate`, which contains `migrations/`) and the non-secret settings as a `ConfigMap`. Defaults are production-safe: `CATALOG_DB_SSLMODE=require`, gRPC reflection off.
 - `overlays/local/`: for a local cluster: the `catalog` namespace, a single-node PostgreSQL `StatefulSet`, a throw-away `catalog-db` Secret (`catalog` / `catalog`), the `dev` image tags with `imagePullPolicy: IfNotPresent`, `sslmode=disable` and reflection on.
+
+The catalog can run alone (this section) or together with the other services: `make k8s-up` in the repository root deploys the whole system into the `board-game-picker` namespace with **one** shared PostgreSQL (see the [users README](../users/README.md#kubernetes)). The two setups are independent (different namespaces and databases); `make k8s-forward` and `make k8s-logs` below belong to the catalog-only setup, in the shared one use `kubectl -n board-game-picker port-forward svc/catalog 50051:50051` and `kubectl -n board-game-picker logs deploy/catalog -f`.
 
 ### Local cluster
 

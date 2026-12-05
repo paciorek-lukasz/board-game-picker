@@ -8,7 +8,8 @@ PROTO_FILES := $(shell find $(PROTO_DIR) -name "*.proto")
 
 .PHONY: all generate clean help install-deps \
 	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog \
-	migrate-users migrate-down-users
+	migrate-users migrate-down-users \
+	k8s-build k8s-up k8s-seed k8s-down
 
 all: generate
 
@@ -69,3 +70,37 @@ migrate-users:
 ## migrate-down-users: revert the last users migration
 migrate-down-users:
 	docker compose run --rm migrate-users down 1
+
+# --- The whole system on a local Kubernetes cluster (Docker Desktop: Settings > Kubernetes) ---
+# One PostgreSQL with a database per service, catalog and users, in the namespace below.
+# (Each service can also run alone: `make -C services/catalog k8s-up`.)
+K8S_NAMESPACE := board-game-picker
+
+## k8s-build:    build the images of all services (and their migration images) for the local cluster
+k8s-build:
+	docker build -f services/catalog/Dockerfile -t catalog:dev .
+	docker build -f services/catalog/Dockerfile --target migrate -t catalog-migrate:dev .
+	docker build -f services/users/Dockerfile -t game-night/users:dev .
+	docker build -f services/users/Dockerfile --target migrate -t game-night/users-migrate:dev .
+
+## k8s-up:       build images, deploy PostgreSQL, the migrations and all services to the local cluster
+k8s-up: k8s-build
+	kubectl -n $(K8S_NAMESPACE) delete job catalog-migrate users-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
+	kubectl apply -k deploy/k8s/local
+	kubectl -n $(K8S_NAMESPACE) rollout status statefulset/postgres --timeout=180s
+	kubectl -n $(K8S_NAMESPACE) wait --for=condition=complete job/catalog-migrate job/users-migrate --timeout=180s
+	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users --timeout=120s
+
+## k8s-seed:     load the sample games and users into the cluster's PostgreSQL (via a temporary port-forward)
+k8s-seed:
+	kubectl -n $(K8S_NAMESPACE) port-forward svc/postgres 55432:5432 >/dev/null & PF=$$!; \
+	for i in $$(seq 1 30); do nc -z localhost 55432 && break; sleep 1; done; \
+	(cd fixtures/seed && \
+	CATALOG_DB_HOST=localhost CATALOG_DB_PORT=55432 CATALOG_DB_NAME=catalog CATALOG_DB_USER=catalog CATALOG_DB_PASSWORD=catalog \
+		go run . games -file ../games_fixture.json && \
+	USERS_DB_HOST=localhost USERS_DB_PORT=55432 USERS_DB_NAME=users USERS_DB_USER=users USERS_DB_PASSWORD=users \
+		go run . users -file ../users_fixture.json); RC=$$?; kill $$PF; exit $$RC
+
+## k8s-down:     delete the namespace (and the database data) from the local cluster
+k8s-down:
+	kubectl delete namespace $(K8S_NAMESPACE) --ignore-not-found

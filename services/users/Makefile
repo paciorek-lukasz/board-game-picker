@@ -15,7 +15,10 @@ USERS_LOG_LEVEL       ?= info
 
 COMPOSE := docker compose -f ../../docker-compose.yml
 
-.PHONY: help seed run test test-integration docker-build up logs
+# The namespace of the whole local system: `make k8s-up` in the repository root deploys it.
+K8S_NAMESPACE := board-game-picker
+
+.PHONY: help seed run test test-integration docker-build up logs k8s-forward k8s-logs
 
 help:
 	@echo "Available targets:"
@@ -46,6 +49,14 @@ up:
 ## logs:         follow the users container logs
 logs:
 	$(COMPOSE) logs -f users
+
+## k8s-forward:  forward port 50052 on localhost to the service in the local cluster (for grpcurl)
+k8s-forward:
+	kubectl -n $(K8S_NAMESPACE) port-forward svc/users 50052:50052
+
+## k8s-logs:     follow the service logs in the local cluster
+k8s-logs:
+	kubectl -n $(K8S_NAMESPACE) logs deploy/users -f
 
 ## test:         run unit tests
 test:
