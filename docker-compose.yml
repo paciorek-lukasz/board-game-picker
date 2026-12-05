@@ -9,6 +9,9 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+    # hard memory limit, the same as in the Kubernetes manifest (deploy/postgres/postgres.yaml).
+    # Measured: ~50 MiB idle, shared_buffers is 128 MB; the sample data (~100 MiB) fits in it
+    mem_limit: 256m
     ports:
       - "5432:5432"
     volumes:
