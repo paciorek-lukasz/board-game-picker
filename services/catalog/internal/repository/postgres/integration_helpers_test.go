@@ -4,7 +4,11 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"path/filepath"
+	"slices"
+	"sort"
 	"sync"
 	"testing"
 	"time"
@@ -17,10 +21,7 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
 )
 
-const (
-	upMigrationPath   = "../../../migrations/000001_create_games.up.sql"
-	downMigrationPath = "../../../migrations/000001_create_games.down.sql"
-)
+const migrationsDirectory = "../../../migrations"
 
 // One PostgreSQL container is shared by all integration tests in this package
 // (testcontainers' reaper removes it when the test process exits).
@@ -65,7 +66,7 @@ func newTestPool(t *testing.T) *pgxpool.Pool {
 		}
 
 		sharedPool = pool
-		sharedErr = applyMigration(ctx, pool, upMigrationPath)
+		sharedErr = applyAllUpMigrations(ctx, pool)
 	})
 	if sharedErr != nil {
 		t.Fatalf("start test database: %v", sharedErr)
@@ -78,14 +79,37 @@ func newTestPool(t *testing.T) *pgxpool.Pool {
 	return sharedPool
 }
 
-func applyMigration(ctx context.Context, pool *pgxpool.Pool, path string) error {
-	sql, err := os.ReadFile(path)
+// applyAllUpMigrations applies every *.up.sql file in order (000001, 000002, ...).
+func applyAllUpMigrations(ctx context.Context, pool *pgxpool.Pool) error {
+	return applyMigrationFiles(ctx, pool, "*.up.sql", false)
+}
+
+// applyAllDownMigrations reverts every migration, the newest first.
+func applyAllDownMigrations(ctx context.Context, pool *pgxpool.Pool) error {
+	return applyMigrationFiles(ctx, pool, "*.down.sql", true)
+}
+
+func applyMigrationFiles(ctx context.Context, pool *pgxpool.Pool, filePattern string, newestFirst bool) error {
+	migrationPaths, err := filepath.Glob(filepath.Join(migrationsDirectory, filePattern))
 	if err != nil {
 		return err
 	}
+	sort.Strings(migrationPaths)
+	if newestFirst {
+		slices.Reverse(migrationPaths)
+	}
 
-	_, err = pool.Exec(ctx, string(sql)) // no arguments: simple protocol, several statements allowed
-	return err
+	for _, migrationPath := range migrationPaths {
+		migrationSQL, err := os.ReadFile(migrationPath)
+		if err != nil {
+			return err
+		}
+		// no arguments: simple protocol, several statements allowed
+		if _, err := pool.Exec(ctx, string(migrationSQL)); err != nil {
+			return fmt.Errorf("%s: %w", migrationPath, err)
+		}
+	}
+	return nil
 }
 
 // gameIDs returns the ids of the games, in order, for comparing against expected ids.

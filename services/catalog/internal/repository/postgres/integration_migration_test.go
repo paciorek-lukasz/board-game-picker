@@ -23,7 +23,7 @@ func TestIntegration_Migration(t *testing.T) {
 	// whatever happens below, leave the schema in place for the other tests
 	t.Cleanup(func() {
 		if !tableExists() {
-			_ = applyMigration(ctx, pool, upMigrationPath)
+			_ = applyAllUpMigrations(ctx, pool)
 		}
 	})
 
@@ -36,14 +36,14 @@ func TestIntegration_Migration(t *testing.T) {
 		t.Errorf("repository columns do not match the schema: %v", err)
 	}
 
-	if err := applyMigration(ctx, pool, downMigrationPath); err != nil {
+	if err := applyAllDownMigrations(ctx, pool); err != nil {
 		t.Fatalf("down migration: %v", err)
 	}
 	if tableExists() {
 		t.Error("games table still exists after the down migration")
 	}
 
-	if err := applyMigration(ctx, pool, upMigrationPath); err != nil {
+	if err := applyAllUpMigrations(ctx, pool); err != nil {
 		t.Fatalf("up migration after down: %v", err)
 	}
 	if !tableExists() {

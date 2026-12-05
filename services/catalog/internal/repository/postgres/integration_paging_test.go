@@ -5,8 +5,10 @@ package postgres
 import (
 	"context"
 	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
 	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/repository"
 )
@@ -95,5 +97,94 @@ func TestIntegration_GetGames_PagingAndTotal(t *testing.T) {
 				t.Errorf("total = %d, want %d", total, tt.wantTotal)
 			}
 		})
+	}
+}
+
+// The listings sorted by rating or popularity must not sort the whole table for every page:
+// an index has to serve the order, so that PostgreSQL stops after the first rows that match
+// the filters. A tiny test table makes the planner prefer a sequential scan whatever the
+// indexes, so the test forbids sequential scans and sorts, and then checks which index the
+// plan of the real query uses.
+func TestIntegration_GetGames_SortedListingsAreServedByAnIndexInTheirOrder(t *testing.T) {
+	ctx := context.Background()
+	pool := newTestPool(t)
+
+	tests := []struct {
+		sortBy    domain.SortBy
+		wantIndex string
+	}{
+		{domain.SortByBayesAverage, "games_by_bayes_average"},
+		{domain.SortByAverage, "games_by_average"},
+		{domain.SortByUsersRated, "games_by_users_rated"},
+	}
+
+	for _, testCase := range tests {
+		t.Run(testCase.wantIndex, func(t *testing.T) {
+			query, args := buildGetGamesQuery(&repository.GameFilters{
+				MinPlayers: 2, PlayingTimeMax: 90, SortBy: testCase.sortBy, SortOrder: domain.SortOrderDesc, Limit: 20,
+			})
+
+			transaction, err := pool.Begin(ctx)
+			if err != nil {
+				t.Fatalf("begin: %v", err)
+			}
+			defer func() { _ = transaction.Rollback(ctx) }()
+			if _, err := transaction.Exec(ctx, `set local enable_seqscan = off; set local enable_sort = off`); err != nil {
+				t.Fatalf("set planner options: %v", err)
+			}
+
+			rows, err := transaction.Query(ctx, "explain "+query, args...)
+			if err != nil {
+				t.Fatalf("explain: %v", err)
+			}
+			planLines, err := pgx.CollectRows(rows, pgx.RowTo[string])
+			if err != nil {
+				t.Fatalf("read the plan: %v", err)
+			}
+
+			plan := strings.Join(planLines, "\n")
+			if !strings.Contains(plan, testCase.wantIndex) || strings.Contains(plan, "Sort") {
+				t.Errorf("plan:\n%s\nwant it to use the index %s for the order, without a sort", plan, testCase.wantIndex)
+			}
+		})
+	}
+}
+
+// Without statistics on the expressions of the filters, PostgreSQL underestimates how many games
+// match them (the estimate was 17 for 3,088 real matches), takes the index for a long walk
+// and prefers to scan and sort the whole table. This test runs the real planner, with no
+// planner options changed, on a table of a realistic size and shape.
+func TestIntegration_GetGames_ThePlannerChoosesTheIndexForTheUsualFilters(t *testing.T) {
+	ctx := context.Background()
+	pool := newTestPool(t)
+
+	if _, err := pool.Exec(ctx, `
+		insert into games (type, name, min_players, max_players, playing_time, max_play_time, min_age, bayes_average, average, users_rated)
+		select 'boardgame', 'generated game ' || n,
+			1 + (random() * 2)::int, 2 + (random() * 6)::int,
+			(15 + random() * 240)::int, (15 + random() * 240)::int, (random() * 16)::int,
+			5 + random() * 3, 5 + random() * 4, (random() * 20000)::int
+		from generate_series(1, 10000) as n`); err != nil {
+		t.Fatalf("insert generated games: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `analyze games`); err != nil {
+		t.Fatalf("analyze: %v", err)
+	}
+
+	query, args := buildGetGamesQuery(&repository.GameFilters{
+		MinPlayers: 2, PlayingTimeMax: 90, SortBy: domain.SortByBayesAverage, SortOrder: domain.SortOrderDesc, Limit: 20,
+	})
+	rows, err := pool.Query(ctx, "explain "+query, args...)
+	if err != nil {
+		t.Fatalf("explain: %v", err)
+	}
+	planLines, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		t.Fatalf("read the plan: %v", err)
+	}
+
+	plan := strings.Join(planLines, "\n")
+	if !strings.Contains(plan, "Index Scan using games_by_bayes_average") || strings.Contains(plan, "Sort") {
+		t.Errorf("plan:\n%s\nwant the index games_by_bayes_average without a sort", plan)
 	}
 }
