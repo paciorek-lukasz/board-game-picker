@@ -41,12 +41,11 @@ func validateUserRef(ref domain.UserRef) (domain.UserRef, error) {
 		return domain.UserRef{ID: ref.ID}, nil
 	case ref.Username == "":
 		return domain.UserRef{}, invalidArgument("user id or username is required")
-	case !utf8.ValidString(ref.Username):
-		return domain.UserRef{}, invalidArgument("username is not valid UTF-8")
-	case strings.ContainsRune(ref.Username, 0):
-		return domain.UserRef{}, invalidArgument("username must not contain a NUL byte")
 	}
 
+	if err := validateWellFormedText("username", ref.Username); err != nil {
+		return domain.UserRef{}, err
+	}
 	if length := utf8.RuneCountInString(ref.Username); length > maxLookupUsernameLength {
 		return domain.UserRef{}, invalidArgument(fmt.Sprintf("username is too long: %d characters, at most %d", length, maxLookupUsernameLength))
 	}
@@ -74,8 +73,8 @@ func validateShelfSection(section domain.ShelfSection) error {
 // '_', '.', '-', with no whitespace anywhere. The error says what is wrong, so that the client
 // can fix the value.
 func validateUsername(username string) error {
-	if !utf8.ValidString(username) {
-		return invalidArgument("username is not valid UTF-8")
+	if err := validateValidUTF8("username", username); err != nil {
+		return err
 	}
 	if strings.IndexFunc(username, unicode.IsSpace) >= 0 {
 		return invalidArgument("username must not contain whitespace")
@@ -103,10 +102,10 @@ func isAllowedUsernameCharacter(character rune) bool {
 // valid UTF-8, no control characters or line breaks, no whitespace at either end, and at most
 // maxLength characters (not bytes). An empty value is valid.
 func validateSingleLineText(fieldName string, text string, maxLength int) error {
-	if !utf8.ValidString(text) {
-		return invalidArgument(fieldName + " is not valid UTF-8")
+	if err := validateValidUTF8(fieldName, text); err != nil {
+		return err
 	}
-	if strings.IndexFunc(text, unicode.IsControl) >= 0 {
+	if strings.IndexFunc(text, isControlOrLineSeparator) >= 0 {
 		return invalidArgument(fieldName + " must not contain control characters or line breaks")
 	}
 	if strings.TrimSpace(text) != text {
@@ -118,8 +117,8 @@ func validateSingleLineText(fieldName string, text string, maxLength int) error 
 // validateMultiLineText checks free text (bio, notes) without changing it: valid UTF-8, no
 // control characters other than line breaks and tabs, and at most maxLength characters.
 func validateMultiLineText(fieldName string, text string, maxLength int) error {
-	if !utf8.ValidString(text) {
-		return invalidArgument(fieldName + " is not valid UTF-8")
+	if err := validateValidUTF8(fieldName, text); err != nil {
+		return err
 	}
 	for _, character := range text {
 		if unicode.IsControl(character) && character != '\n' && character != '\r' && character != '\t' {
@@ -132,6 +131,30 @@ func validateMultiLineText(fieldName string, text string, maxLength int) error {
 func validateTextLength(fieldName string, text string, maxLength int) error {
 	if length := utf8.RuneCountInString(text); length > maxLength {
 		return invalidArgument(fmt.Sprintf("%s is too long: %d characters, at most %d", fieldName, length, maxLength))
+	}
+	return nil
+}
+
+// isControlOrLineSeparator is true for control characters (which include \n, \r and NUL) and
+// for the Unicode line and paragraph separators U+2028 and U+2029, which break a line too.
+func isControlOrLineSeparator(character rune) bool {
+	return unicode.IsControl(character) || character == '\u2028' || character == '\u2029'
+}
+
+func validateValidUTF8(fieldName string, text string) error {
+	if !utf8.ValidString(text) {
+		return invalidArgument(fieldName + " is not valid UTF-8")
+	}
+	return nil
+}
+
+// validateWellFormedText rejects what the database cannot store: invalid UTF-8 and NUL bytes.
+func validateWellFormedText(fieldName string, text string) error {
+	if err := validateValidUTF8(fieldName, text); err != nil {
+		return err
+	}
+	if strings.ContainsRune(text, 0) {
+		return invalidArgument(fieldName + " must not contain a NUL byte")
 	}
 	return nil
 }

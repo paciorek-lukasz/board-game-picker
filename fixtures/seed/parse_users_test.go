@@ -122,6 +122,43 @@ func TestParseUsers_RejectsInvalidFixtures(t *testing.T) {
 			brokenUser["country"] = strings.Repeat("a", 101)
 			return fixtureJSON(t, brokenUser)
 		}, "country"},
+		{"username with a space", func(t *testing.T) string { return fixtureJSON(t, validUserFixture(1, "anna kowalska")) }, "username"},
+		{"username with a letter outside ASCII", func(t *testing.T) string { return fixtureJSON(t, validUserFixture(1, "Łukasz")) }, "username"},
+		{"username too short", func(t *testing.T) string { return fixtureJSON(t, validUserFixture(1, "ab")) }, "username"},
+		{"username too long", func(t *testing.T) string { return fixtureJSON(t, validUserFixture(1, strings.Repeat("a", 33))) }, "username"},
+		{"NUL byte in the bio", func(t *testing.T) string {
+			brokenUser := validUserFixture(1, "anna")
+			brokenUser["bio"] = "a\u0000b"
+			return fixtureJSON(t, brokenUser)
+		}, "bio"},
+		{"control character in the bio", func(t *testing.T) string {
+			brokenUser := validUserFixture(1, "anna")
+			brokenUser["bio"] = "bell\u0007"
+			return fixtureJSON(t, brokenUser)
+		}, "bio"},
+		{"line break in the display name", func(t *testing.T) string {
+			brokenUser := validUserFixture(1, "anna")
+			brokenUser["display_name"] = "Anna\nK."
+			return fixtureJSON(t, brokenUser)
+		}, "display_name"},
+		{"Unicode line separator in the display name", func(t *testing.T) string {
+			brokenUser := validUserFixture(1, "anna")
+			brokenUser["display_name"] = "Anna\u2028K."
+			return fixtureJSON(t, brokenUser)
+		}, "display_name"},
+		{"display name with surrounding whitespace", func(t *testing.T) string {
+			brokenUser := validUserFixture(1, "anna")
+			brokenUser["display_name"] = " Anna"
+			return fixtureJSON(t, brokenUser)
+		}, "display_name"},
+		{"country with surrounding whitespace", func(t *testing.T) string {
+			brokenUser := validUserFixture(1, "anna")
+			brokenUser["country"] = "Poland "
+			return fixtureJSON(t, brokenUser)
+		}, "country"},
+		{"control character in notes", func(t *testing.T) string {
+			return fixtureJSON(t, userWithShelfItem(map[string]any{"game_id": 11, "section": "owned", "notes": "bell\u0007", "added_at": "2025-01-02T03:04:05Z"}))
+		}, "notes"},
 		{"bad joined_at", func(t *testing.T) string {
 			brokenUser := validUserFixture(1, "anna")
 			brokenUser["joined_at"] = "2024-03-01 10:00:00"
@@ -168,6 +205,15 @@ func TestParseUsers_RejectsInvalidFixtures(t *testing.T) {
 				t.Errorf("err = %v, want an error that mentions %q", err, testCase.wantMessagePart)
 			}
 		})
+	}
+}
+
+func TestParseUsers_FreeTextMayHaveSeveralLinesAndTabs(t *testing.T) {
+	multiLineUser := userWithShelfItem(map[string]any{"game_id": 11, "section": "owned", "notes": "one\n\ttwo\r\nthree", "added_at": "2025-01-02T03:04:05Z"})
+	multiLineUser["bio"] = "line one\n\tindented\r\nline three"
+
+	if _, err := parseUsers(strings.NewReader(fixtureJSON(t, multiLineUser))); err != nil {
+		t.Errorf("parseUsers: %v, want line breaks and tabs accepted in bio and notes", err)
 	}
 }
 

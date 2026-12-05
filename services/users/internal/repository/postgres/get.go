@@ -32,7 +32,7 @@ func readUser(ctx context.Context, querier rowsQuerier, ref domain.UserRef) (*do
 	foundRow, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[userRow])
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		return nil, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrNotFound)
+		return nil, userNotFoundError(ref)
 	case err != nil:
 		return nil, fmt.Errorf("scan user %s: %w", describeUserRef(ref), err)
 	}
@@ -58,15 +58,12 @@ func userRefCondition(ref domain.UserRef) (string, any) {
 }
 
 func (repo *postgresRepository) GetUsers(ctx context.Context, filters *repository.UserFilters) ([]*domain.User, int64, error) {
-	// One read-only REPEATABLE READ transaction: the page and the total are
-	// computed from the same snapshot, even if users change in between.
-	snapshotTx, err := repo.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	// the page and the total are computed from the same snapshot, even if users change in between
+	snapshotTx, release, err := repo.beginSnapshot(ctx)
 	if err != nil {
-		return nil, 0, fmt.Errorf("begin read transaction: %w", err)
+		return nil, 0, err
 	}
-	// read-only transaction: nothing is lost if the rollback fails; WithoutCancel releases
-	// the connection even when the request was canceled
-	defer func() { _ = snapshotTx.Rollback(context.WithoutCancel(ctx)) }()
+	defer release()
 
 	whereClause, filterArgs := buildUsersWhereClause(filters)
 

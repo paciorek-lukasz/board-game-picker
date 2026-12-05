@@ -64,13 +64,6 @@ func run() error {
 		return fmt.Errorf("ping database: %w", err)
 	}
 
-	listener, err := net.Listen("tcp", settings.GRPCAddr)
-	if err != nil {
-		return fmt.Errorf("listen on %s: %w", settings.GRPCAddr, err)
-	}
-
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
-
 	catalog, err := catalogclient.New(catalogclient.Settings{
 		Address: settings.CatalogAddr,
 		Timeout: settings.CatalogTimeout,
@@ -86,6 +79,14 @@ func run() error {
 		return err
 	}
 	defer catalog.Close()
+
+	// the last thing that can fail before the server starts, so that no listener is left open
+	listener, err := net.Listen("tcp", settings.GRPCAddr)
+	if err != nil {
+		return fmt.Errorf("listen on %s: %w", settings.GRPCAddr, err)
+	}
+
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
 
 	usersService := service.New(postgres.NewPostgresRepository(pool), catalog)
 	pb.RegisterUsersServiceServer(grpcServer, rpc.NewGrpcServer(usersService))

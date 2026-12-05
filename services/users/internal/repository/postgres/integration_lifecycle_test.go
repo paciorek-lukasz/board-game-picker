@@ -29,7 +29,7 @@ func TestIntegration_AddAndGetUser(t *testing.T) {
 	if !added.IsActive {
 		t.Error("a new user must be active")
 	}
-	if sinceJoined := time.Since(added.JoinedAt); sinceJoined < 0 || sinceJoined > time.Minute {
+	if sinceJoined := time.Since(added.JoinedAt); sinceJoined < -clockSkewTolerance || sinceJoined > time.Minute {
 		t.Errorf("JoinedAt = %v, want the time of creation set by the database", added.JoinedAt)
 	}
 	if added.Username != "Anna" || added.DisplayName != "Anna K." || added.Bio != "Loves co-ops" || added.Country != "Poland" {

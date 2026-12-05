@@ -26,7 +26,7 @@ A user is addressed by a selector, `id` or `username` (usernames are compared ca
 The service **never changes what the client sent**: nothing is trimmed or normalised. A value that breaks a rule is rejected with `InvalidArgument` and a message that says what is wrong, so the client can fix it.
 
 - `username`: 3-32 characters, ASCII letters, digits, `_`, `.` and `-`; no whitespace anywhere. Unique, case-insensitively (`Anna` and `anna` are the same user). Only ASCII, so that look-alike letters of other alphabets cannot be used to impersonate someone.
-- `display_name` and `country`: up to 100 characters, one line, no whitespace at either end. `country` is free text.
+- `display_name` and `country`: up to 100 characters, one line (no control characters, and no Unicode line or paragraph separators U+2028/U+2029), no whitespace at either end. `country` is free text.
 - `bio`: up to 1000 characters, may have several lines.
 - All text must be valid UTF-8 with no control characters (`bio` and shelf `notes` may contain `\n`, `\r` and `\t`). Lengths are counted in characters, not bytes. Updating a field to `""` clears it.
 - A username in a **lookup** (`GetUser`, `UpdateUser`, `DeleteUser`, the shelf RPCs) is used exactly as given: the registration rules may change over time, and an account made under older rules must stay findable. A name that does not exist, however odd, is `NotFound`. Only malformed input is rejected (empty, not UTF-8, a NUL byte, longer than 100 characters).
@@ -61,10 +61,12 @@ Clients only get a fixed, safe message; the full cause (SQL text, hosts, ...) is
 | `InvalidArgument` | a value breaks an input rule; nothing to update; unknown section or sort value; for `AddToShelf` also: the game does not exist in the catalog |
 | `NotFound` | no such user |
 | `AlreadyExists` | the username is taken (case-insensitively) |
-| `FailedPrecondition` | the user is archived (writing to the shelf of an archived user) |
+| `FailedPrecondition` | the user is archived (changing the shelf of an archived user, including `RemoveFromShelf`) |
 | `Unavailable` | `AddToShelf` could not ask the catalog (it is down, timed out, or the circuit breaker is open); nothing was stored, so the call can be repeated |
 | `DeadlineExceeded` / `Canceled` | request timed out / was canceled |
-| `Internal` | anything else (including recovered panics) |
+| `Internal` | anything else (including recovered panics, and a catalog answer that is not an outage, such as a rejected call: the details are only in the logs) |
+
+**Archived users.** `DeleteUser` keeps the profile and the shelf. The shelf of an archived user can still be read, but it is read-only: `AddToShelf` and `RemoveFromShelf` fail with `FailedPrecondition`. Archiving is not final: `UpdateUser` can edit an archived profile and restore it with `is_active = true`, after which the shelf can be changed again.
 
 When `AddToShelf` finds that the game does not exist, it also checks the user and lists **every** problem in the error details (`google.rpc.BadRequest`, fields `user` and `item.game_id`); the status code is the most important of them (`NotFound`, then `FailedPrecondition`, then `InvalidArgument`).
 
@@ -76,7 +78,7 @@ Only `AddToShelf` calls another service: it asks `catalog.GetGame` whether the g
 
 - has a **timeout** (`USERS_CATALOG_TIMEOUT`, 2 s) that covers the retries;
 - is **retried** up to 3 times when the catalog answers `Unavailable` (waits of 50-200 ms with jitter; it is a read, so it is safe to repeat). Answers such as "not found" are never retried;
-- goes through a **circuit breaker**: after at least 5 calls in 30 s with at least 60% failures it opens and `AddToShelf` fails at once with `Unavailable`, instead of waiting for the timeout on a dead service; after 30 s it lets trial calls through and closes again when they succeed. Only failures of the catalog itself count (`Unavailable`, timeouts, `Internal`), a missing game or a bad request does not. Every state change is logged;
+- goes through a **circuit breaker**: after at least 5 calls in 30 s with at least 60% failures it opens and `AddToShelf` fails at once with `Unavailable`, instead of waiting for the timeout on a dead service; after 30 s it lets trial calls through and closes again when they succeed. Only failures of the catalog itself count (`Unavailable`, timeouts, `Internal`), a missing game or a bad request does not. Every state change is logged. A catalog answer that is not an outage (for example `PermissionDenied`, a sign of a configuration mistake) is not worth repeating: `AddToShelf` returns `Internal` and the details stay in the log;
 - uses a **lazy connection**: `users` starts without the catalog, and only `AddToShelf` answers `Unavailable` until the catalog is up.
 
 ## Configuration

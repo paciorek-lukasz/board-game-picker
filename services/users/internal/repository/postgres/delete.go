@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
-	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository"
 )
 
 // One statement tells apart "no such user" (not found) from "already archived"
@@ -28,7 +27,7 @@ func (repo *postgresRepository) ArchiveUser(ctx context.Context, ref domain.User
 		return false, fmt.Errorf("archive user %s: %w", describeUserRef(ref), err)
 	}
 	if !userFound {
-		return false, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrNotFound)
+		return false, userNotFoundError(ref)
 	}
 
 	return archivedNow, nil

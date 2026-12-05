@@ -22,25 +22,25 @@ var discardLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
 func TestRecoveryInterceptor_PanicBecomesInternal(t *testing.T) {
 	handler := func(context.Context, any) (any, error) { panic("boom") }
 
-	resp, err := RecoveryInterceptor(discardLogger)(
+	response, err := RecoveryInterceptor(discardLogger)(
 		context.Background(), nil, &grpc.UnaryServerInfo{FullMethod: "/users.UsersService/GetUser"}, handler)
 
 	if got := status.Code(err); got != codes.Internal {
 		t.Fatalf("code = %v, want %v (err=%v)", got, codes.Internal, err)
 	}
-	if resp != nil {
-		t.Errorf("resp = %v, want nil", resp)
+	if response != nil {
+		t.Errorf("response = %v, want nil", response)
 	}
 }
 
 func TestRecoveryInterceptor_PassesThroughHandlerResult(t *testing.T) {
 	handler := func(context.Context, any) (any, error) { return "ok", nil }
 
-	resp, err := RecoveryInterceptor(discardLogger)(
+	response, err := RecoveryInterceptor(discardLogger)(
 		context.Background(), nil, &grpc.UnaryServerInfo{FullMethod: "/x"}, handler)
 
-	if err != nil || resp != "ok" {
-		t.Errorf("got (%v, %v), want (ok, nil)", resp, err)
+	if err != nil || response != "ok" {
+		t.Errorf("got (%v, %v), want (ok, nil)", response, err)
 	}
 }
 

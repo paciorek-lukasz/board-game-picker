@@ -7,6 +7,7 @@ package catalogclient
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -19,6 +20,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	pb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
+	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
 )
 
 // retryServiceConfig makes gRPC retry GetGame (a read, so it is safe to repeat) up to 3 times
@@ -90,10 +92,11 @@ func New(settings Settings, logger *slog.Logger, extraDialOptions ...grpc.DialOp
 func (client *Client) Close() error { return client.connection.Close() }
 
 // GameExists asks the catalog whether the game exists. A missing game is a normal answer
-// (false, nil). An error means that the answer is unknown: the catalog failed, timed out, or
-// the circuit breaker is open (gobreaker.ErrOpenState).
+// (false, nil). An error means that the answer is unknown. When the catalog is down, timed out
+// or the circuit breaker is open, the error wraps domain.ErrGameCatalogUnavailable; any other
+// error is an answer the catalog gave that this client cannot use (for example a rejected call).
 func (client *Client) GameExists(ctx context.Context, gameID int64) (bool, error) {
-	return client.breaker.Execute(func() (bool, error) {
+	gameExists, err := client.breaker.Execute(func() (bool, error) {
 		callCtx, cancel := context.WithTimeout(ctx, client.timeout)
 		defer cancel()
 
@@ -107,6 +110,25 @@ func (client *Client) GameExists(ctx context.Context, gameID int64) (bool, error
 			return false, err
 		}
 	})
+	if isOutageOfTheCatalog(err) {
+		return false, fmt.Errorf("%w: %w", domain.ErrGameCatalogUnavailable, err)
+	}
+	return gameExists, err
+}
+
+// isOutageOfTheCatalog tells a catalog that cannot answer (down, too slow, or shut out by the
+// open circuit breaker) from one that answered with an error: waiting helps only in the first
+// case.
+func isOutageOfTheCatalog(err error) bool {
+	if errors.Is(err, gobreaker.ErrOpenState) || errors.Is(err, gobreaker.ErrTooManyRequests) {
+		return true
+	}
+	switch status.Code(err) {
+	case codes.Unavailable, codes.DeadlineExceeded:
+		return true
+	default:
+		return false
+	}
 }
 
 func newCircuitBreaker(settings BreakerSettings, logger *slog.Logger) *gobreaker.CircuitBreaker[bool] {

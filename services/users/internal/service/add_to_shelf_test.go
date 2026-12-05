@@ -268,7 +268,7 @@ func TestService_AddToShelf_ReportsEveryProblemWhenTheGameIsMissing(t *testing.T
 }
 
 func TestService_AddToShelf_WhenTheCatalogIsUnavailableTheAnswerIsUnknown(t *testing.T) {
-	catalogFailure := errors.New("dial tcp 10.0.0.5:50051: connection refused")
+	catalogFailure := fmt.Errorf("dial tcp 10.0.0.5:50051: connection refused: %w", domain.ErrGameCatalogUnavailable)
 	fake := &fakeRepository{}
 	checker := &fakeGameChecker{gameExistsFunc: func(context.Context, int64) (bool, error) { return false, catalogFailure }}
 
@@ -284,6 +284,30 @@ func TestService_AddToShelf_WhenTheCatalogIsUnavailableTheAnswerIsUnknown(t *tes
 		t.Errorf("the cause is lost, want it kept for the logs")
 	}
 	// the game may exist, so neither the user lookup nor the store may happen
+	if fake.callCounts["GetUser"] != 0 || fake.callCounts["AddToShelf"] != 0 {
+		t.Errorf("repository calls = %v, want none", fake.callCounts)
+	}
+}
+
+// A failure that is not an outage (the catalog rejected the call, say because of a wrong
+// address or missing permissions) will not go away by waiting, so the client must not be told
+// to retry: it is an internal error, and the details are only in the logs.
+func TestService_AddToShelf_AnUnexpectedCatalogFailureIsAnInternalError(t *testing.T) {
+	unexpectedFailure := errors.New("rpc error: code = PermissionDenied desc = caller 10.0.0.9 is not allowed")
+	fake := &fakeRepository{}
+	checker := &fakeGameChecker{gameExistsFunc: func(context.Context, int64) (bool, error) { return false, unexpectedFailure }}
+
+	_, err := New(fake, checker).AddToShelf(context.Background(), domain.UserRef{ID: 1}, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100})
+
+	if got := codeOf(err); got != codes.Internal {
+		t.Fatalf("code = %v, want Internal (err=%v)", got, err)
+	}
+	if message := status.Convert(err).Message(); strings.Contains(message, "10.0.0.9") || strings.Contains(message, "PermissionDenied") {
+		t.Errorf("message %q leaks the failure of the catalog", message)
+	}
+	if !errors.Is(err, unexpectedFailure) {
+		t.Errorf("the cause is lost, want it kept for the logs")
+	}
 	if fake.callCounts["GetUser"] != 0 || fake.callCounts["AddToShelf"] != 0 {
 		t.Errorf("repository calls = %v, want none", fake.callCounts)
 	}

@@ -14,25 +14,25 @@ import (
 // RecoveryInterceptor turns a panic in a handler into an Internal error
 // instead of crashing the whole process.
 func RecoveryInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
-	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (resp any, err error) {
+	return func(ctx context.Context, request any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (response any, err error) {
 		defer func() {
-			if r := recover(); r != nil {
+			if recovered := recover(); recovered != nil {
 				logger.ErrorContext(ctx, "panic in grpc handler",
-					"method", info.FullMethod, "panic", r, "stack", string(debug.Stack()))
-				resp, err = nil, status.Error(codes.Internal, "internal error")
+					"method", info.FullMethod, "panic", recovered, "stack", string(debug.Stack()))
+				response, err = nil, status.Error(codes.Internal, "internal error")
 			}
 		}()
 
-		return handler(ctx, req)
+		return handler(ctx, request)
 	}
 }
 
 // LoggingInterceptor logs every call with its method, status code and duration.
 func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
-	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+	return func(ctx context.Context, request any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		start := time.Now()
 
-		resp, err := handler(ctx, req)
+		response, err := handler(ctx, request)
 
 		code := status.Code(err)
 		level := slog.LevelInfo
@@ -46,7 +46,7 @@ func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 		}
 		logger.Log(ctx, level, "grpc call", attrs...)
 
-		return resp, err
+		return response, err
 	}
 }
 

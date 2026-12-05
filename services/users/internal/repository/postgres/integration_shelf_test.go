@@ -38,7 +38,7 @@ func TestIntegration_AddToShelf_StoresNewItems(t *testing.T) {
 		owned.Rating == nil || *owned.Rating != 8 || owned.Notes == nil || *owned.Notes != "Great with four players" {
 		t.Errorf("returned item = %+v, want the stored owned item 100 rated 8 with notes", owned)
 	}
-	if sinceAdded := time.Since(owned.AddedAt); sinceAdded < 0 || sinceAdded > time.Minute {
+	if sinceAdded := time.Since(owned.AddedAt); sinceAdded < -clockSkewTolerance || sinceAdded > time.Minute {
 		t.Errorf("AddedAt = %v, want the time of adding set by the database", owned.AddedAt)
 	}
 
@@ -151,7 +151,7 @@ func TestIntegration_AddToShelf_MovingToAnotherSectionSetsNewAddedAt(t *testing.
 	if owned.Section != domain.ShelfSectionOwned || owned.Rating == nil || *owned.Rating != 9 {
 		t.Errorf("after moving to owned: %+v, want section owned and rating 9 kept", owned)
 	}
-	if sinceMoved := time.Since(owned.AddedAt); sinceMoved < 0 || sinceMoved > time.Minute {
+	if sinceMoved := time.Since(owned.AddedAt); sinceMoved < -clockSkewTolerance || sinceMoved > time.Minute {
 		t.Errorf("AddedAt after moving to owned = %v, want the time of the move", owned.AddedAt)
 	}
 
@@ -161,7 +161,7 @@ func TestIntegration_AddToShelf_MovingToAnotherSectionSetsNewAddedAt(t *testing.
 	if err != nil {
 		t.Fatalf("move back to wishlist: %v", err)
 	}
-	if sinceMoved := time.Since(wishlisted.AddedAt); sinceMoved < 0 || sinceMoved > time.Minute {
+	if sinceMoved := time.Since(wishlisted.AddedAt); sinceMoved < -clockSkewTolerance || sinceMoved > time.Minute {
 		t.Errorf("AddedAt after moving to wishlist = %v, want the time of the move", wishlisted.AddedAt)
 	}
 
@@ -430,5 +430,32 @@ func TestIntegration_GetUserWithShelf(t *testing.T) {
 
 	if _, _, _, err := repo.GetUserWithShelf(ctx, domain.UserRef{ID: 42}, nil); !errors.Is(err, repository.ErrNotFound) {
 		t.Errorf("missing user: error = %v, want ErrNotFound", err)
+	}
+}
+
+// An archived user's shelf is read-only, but archiving is not final: UpdateUser with
+// is_active=true restores the user, and the shelf (kept while archived) can be changed again.
+func TestIntegration_Shelf_ARestoredUserCanChangeTheShelfAgain(t *testing.T) {
+	ctx := context.Background()
+	repo := NewPostgresRepository(newTestPoolWithEmptyUsersTable(t))
+	anna := addUserForShelfTest(t, repo, "Anna")
+
+	if _, err := repo.AddToShelf(ctx, anna, domain.ShelfSectionOwned, &domain.ShelfItemInput{GameID: 100}); err != nil {
+		t.Fatalf("AddToShelf: %v", err)
+	}
+	if _, err := repo.ArchiveUser(ctx, anna); err != nil {
+		t.Fatalf("ArchiveUser: %v", err)
+	}
+	if _, err := repo.RemoveFromShelf(ctx, anna, 100); !errors.Is(err, repository.ErrUserArchived) {
+		t.Fatalf("RemoveFromShelf for an archived user: error = %v, want ErrUserArchived", err)
+	}
+
+	if _, err := repo.UpdateUser(ctx, anna, &domain.UserUpdate{IsActive: boolPtr(true)}); err != nil {
+		t.Fatalf("restoring the user: %v", err)
+	}
+
+	removed, err := repo.RemoveFromShelf(ctx, anna, 100)
+	if err != nil || !removed {
+		t.Errorf("RemoveFromShelf after the restore = %v, %v; want true, nil (the shelf was kept)", removed, err)
 	}
 }

@@ -4,7 +4,10 @@ package postgres
 
 import (
 	"context"
+	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func TestIntegration_Migration(t *testing.T) {
@@ -51,5 +54,38 @@ func TestIntegration_Migration(t *testing.T) {
 	}
 	if !allTablesExist() {
 		t.Error("a table is missing after up, down, up")
+	}
+}
+
+// The default shelf page (both sections, newest first) must not have to sort the whole shelf of
+// a user: an index has to serve its order. A tiny table makes the planner prefer a sequential
+// scan whatever the indexes, so the test forbids sequential scans and asks which index the
+// plan uses.
+func TestIntegration_TheUnfilteredShelfPageIsServedByAnIndexInItsOrder(t *testing.T) {
+	ctx := context.Background()
+	pool := newTestPoolWithEmptyUsersTable(t)
+
+	transaction, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatalf("begin: %v", err)
+	}
+	defer func() { _ = transaction.Rollback(ctx) }()
+
+	if _, err := transaction.Exec(ctx, `set local enable_seqscan = off; set local enable_sort = off`); err != nil {
+		t.Fatalf("set planner options: %v", err)
+	}
+	rows, err := transaction.Query(ctx, `explain select `+shelfColumns+` from shelf_items s
+		where s.user_id = 1 order by s.added_at desc, s.game_id limit 50`)
+	if err != nil {
+		t.Fatalf("explain: %v", err)
+	}
+	planLines, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		t.Fatalf("read the plan: %v", err)
+	}
+
+	plan := strings.Join(planLines, "\n")
+	if !strings.Contains(plan, "shelf_items_by_user") {
+		t.Errorf("plan:\n%s\nwant it to use the index shelf_items_by_user for the order, without a sort", plan)
 	}
 }

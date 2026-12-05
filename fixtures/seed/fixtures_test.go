@@ -3,17 +3,14 @@ package main
 import (
 	"encoding/json"
 	"os"
-	"regexp"
 	"strings"
 	"testing"
 	"unicode/utf8"
 )
 
 // These tests check the data files themselves, which are loaded by `make seed`: the sample
-// users must obey the rules of the users service, point at games that exist in the sample
-// catalog, and keep the edge cases that the sample data is there to show.
-
-var validUsernamePattern = regexp.MustCompile(`^[A-Za-z0-9_.-]{3,32}$`)
+// users must pass the parser (which applies the rules of the users service), point at games that
+// exist in the sample catalog, and keep the edge cases that the sample data is there to show.
 
 func loadSampleUsers(t *testing.T) []user {
 	t.Helper()
@@ -28,14 +25,6 @@ func loadSampleUsers(t *testing.T) []user {
 		t.Fatalf("users fixture does not parse: %v", err)
 	}
 	return users
-}
-
-func TestUsersFixture_UsernamesFollowTheRulesOfTheUsersService(t *testing.T) {
-	for _, sampleUser := range loadSampleUsers(t) {
-		if !validUsernamePattern.MatchString(sampleUser.Username) {
-			t.Errorf("user %d: username %q breaks the rules (3-32 ASCII letters, digits, '_', '.', '-')", sampleUser.ID, sampleUser.Username)
-		}
-	}
 }
 
 func TestUsersFixture_ShelvesPointAtGamesOfTheSampleCatalog(t *testing.T) {

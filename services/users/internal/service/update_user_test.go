@@ -30,6 +30,8 @@ func TestService_UpdateUser_RejectsInvalidRequests(t *testing.T) {
 		{"country too long", validRef, &domain.UserUpdate{Country: stringPtr(strings.Repeat("a", 101))}},
 		{"display name with surrounding whitespace", validRef, &domain.UserUpdate{DisplayName: stringPtr(" Anna")}},
 		{"display name with a line break", validRef, &domain.UserUpdate{DisplayName: stringPtr("Anna\nK.")}},
+		{"display name with a Unicode line separator", validRef, &domain.UserUpdate{DisplayName: stringPtr("Anna\u2028K.")}},
+		{"country with a Unicode paragraph separator", validRef, &domain.UserUpdate{Country: stringPtr("Po\u2029land")}},
 		{"country with surrounding whitespace", validRef, &domain.UserUpdate{Country: stringPtr("Poland ")}},
 		{"bio with a control character", validRef, &domain.UserUpdate{Bio: stringPtr("bell\x07")}},
 		{"bio that is not valid UTF-8", validRef, &domain.UserUpdate{Bio: stringPtr("a\xffb")}},

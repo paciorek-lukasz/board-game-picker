@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"fmt"
-	"strings"
 	"unicode/utf8"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
@@ -64,16 +63,5 @@ func validateUserFilters(request *domain.GetUsersRequest) error {
 		}
 	}
 
-	return nil
-}
-
-// validateWellFormedText rejects what the database cannot store: invalid UTF-8 and NUL bytes.
-func validateWellFormedText(fieldName string, text string) error {
-	if !utf8.ValidString(text) {
-		return invalidArgument(fieldName + " is not valid UTF-8")
-	}
-	if strings.ContainsRune(text, 0) {
-		return invalidArgument(fieldName + " must not contain a NUL byte")
-	}
 	return nil
 }

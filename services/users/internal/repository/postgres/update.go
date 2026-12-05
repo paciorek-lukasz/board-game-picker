@@ -7,7 +7,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
-	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository"
 )
 
 // A nil argument leaves the column as it is (coalesce keeps the stored value).
@@ -35,7 +34,7 @@ func (repo *postgresRepository) UpdateUser(ctx context.Context, ref domain.UserR
 	updatedRow, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[userRow])
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		return nil, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrNotFound)
+		return nil, userNotFoundError(ref)
 	case err != nil:
 		return nil, fmt.Errorf("update user %s: %w", describeUserRef(ref), err)
 	}

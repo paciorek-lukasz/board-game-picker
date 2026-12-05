@@ -20,6 +20,7 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 
 	pb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
+	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
 )
 
 // fakeCatalog is an in-memory catalog server: every GetGame call is counted and answered by
@@ -124,8 +125,8 @@ func TestClient_GameExists_GivesUpAfterThreeAttempts(t *testing.T) {
 
 	_, err := client.GameExists(context.Background(), 1)
 
-	if got := status.Code(err); got != codes.Unavailable {
-		t.Errorf("code = %v, want Unavailable (err=%v)", got, err)
+	if got := status.Code(err); got != codes.Unavailable || !errors.Is(err, domain.ErrGameCatalogUnavailable) {
+		t.Errorf("err = %v (code %v), want an Unavailable status that is marked as an outage of the catalog", err, got)
 	}
 	if fake.callCount.Load() != 3 {
 		t.Errorf("catalog received %d calls, want 3 attempts", fake.callCount.Load())
@@ -144,6 +145,10 @@ func TestClient_GameExists_DoesNotRetryOtherFailures(t *testing.T) {
 		if err == nil || fake.callCount.Load() != 1 {
 			t.Errorf("%v: err = %v, calls = %d, want an error after exactly one call", code, err, fake.callCount.Load())
 		}
+		// the catalog answered, so this is not an outage: waiting will not help
+		if errors.Is(err, domain.ErrGameCatalogUnavailable) {
+			t.Errorf("%v: the error is marked as an outage of the catalog, want it left unmarked", code)
+		}
 	}
 }
 
@@ -157,8 +162,8 @@ func TestClient_GameExists_StopsWaitingAfterTheTimeout(t *testing.T) {
 	started := time.Now()
 	_, err := client.GameExists(context.Background(), 1)
 
-	if got := status.Code(err); got != codes.DeadlineExceeded {
-		t.Errorf("code = %v, want DeadlineExceeded (err=%v)", got, err)
+	if got := status.Code(err); got != codes.DeadlineExceeded || !errors.Is(err, domain.ErrGameCatalogUnavailable) {
+		t.Errorf("err = %v (code %v), want DeadlineExceeded that is marked as an outage of the catalog", err, got)
 	}
 	if elapsed := time.Since(started); elapsed > time.Second {
 		t.Errorf("the call took %v, want it to end around the 100ms timeout", elapsed)
@@ -177,8 +182,8 @@ func TestClient_CircuitBreaker_OpensAfterRepeatedFailuresAndFailsFast(t *testing
 	callsBeforeOpenCall := fake.callCount.Load()
 	_, err := client.GameExists(context.Background(), 1)
 
-	if !errors.Is(err, gobreaker.ErrOpenState) {
-		t.Errorf("err = %v, want the breaker to be open", err)
+	if !errors.Is(err, gobreaker.ErrOpenState) || !errors.Is(err, domain.ErrGameCatalogUnavailable) {
+		t.Errorf("err = %v, want the open breaker, marked as an outage of the catalog", err)
 	}
 	if fake.callCount.Load() != callsBeforeOpenCall {
 		t.Errorf("the open breaker still reached the catalog")

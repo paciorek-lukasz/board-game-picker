@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -20,6 +22,9 @@ const (
 	minRating            = 1
 	maxRating            = 10
 )
+
+// usernamePattern is the rule of the users service: 3-32 ASCII letters, digits, '_', '.', '-'.
+var usernamePattern = regexp.MustCompile(`^[A-Za-z0-9_.-]{3,32}$`)
 
 // user is a row of the users table together with its shelf, ready to be inserted.
 type user struct {
@@ -119,22 +124,20 @@ func parseUser(fixtureEntry fixtureUser) (user, error) {
 	switch {
 	case fixtureEntry.ID == nil || *fixtureEntry.ID <= 0:
 		return user{}, errors.New("id is required and must be positive")
-	case fixtureEntry.Username == "":
-		return user{}, errors.New("username is required")
 	case fixtureEntry.IsActive == nil:
 		return user{}, errors.New("is_active is required")
 	}
-	for fieldName, limit := range map[string]struct {
-		text      string
-		maxLength int
-	}{
-		"display_name": {fixtureEntry.DisplayName, maxDisplayNameLength},
-		"bio":          {fixtureEntry.Bio, maxBioLength},
-		"country":      {fixtureEntry.Country, maxCountryLength},
-	} {
-		if length := utf8.RuneCountInString(limit.text); length > limit.maxLength {
-			return user{}, fmt.Errorf("%s is too long: %d characters, at most %d", fieldName, length, limit.maxLength)
-		}
+	if err := checkUsername(fixtureEntry.Username); err != nil {
+		return user{}, err
+	}
+	if err := checkSingleLineText("display_name", fixtureEntry.DisplayName, maxDisplayNameLength); err != nil {
+		return user{}, err
+	}
+	if err := checkMultiLineText("bio", fixtureEntry.Bio, maxBioLength); err != nil {
+		return user{}, err
+	}
+	if err := checkSingleLineText("country", fixtureEntry.Country, maxCountryLength); err != nil {
+		return user{}, err
 	}
 
 	joinedAt, err := parseTimestamp("joined_at", fixtureEntry.JoinedAt)
@@ -175,8 +178,11 @@ func parseShelf(fixtureItems []fixtureShelfItem) ([]shelfItem, error) {
 			return nil, fmt.Errorf("shelf: game %d has rating %d, want %d-%d or no rating", fixtureItem.GameID, *fixtureItem.Rating, minRating, maxRating)
 		case fixtureItem.Notes != nil && *fixtureItem.Notes == "":
 			return nil, fmt.Errorf("shelf: game %d has empty notes, leave notes out instead", fixtureItem.GameID)
-		case fixtureItem.Notes != nil && utf8.RuneCountInString(*fixtureItem.Notes) > maxNotesLength:
-			return nil, fmt.Errorf("shelf: game %d has notes longer than %d characters", fixtureItem.GameID, maxNotesLength)
+		}
+		if fixtureItem.Notes != nil {
+			if err := checkMultiLineText("notes", *fixtureItem.Notes, maxNotesLength); err != nil {
+				return nil, fmt.Errorf("shelf: game %d: %w", fixtureItem.GameID, err)
+			}
 		}
 		seenGames[fixtureItem.GameID] = true
 
@@ -201,4 +207,49 @@ func parseTimestamp(fieldName string, text string) (time.Time, error) {
 		return time.Time{}, fmt.Errorf("%s %q is not an RFC 3339 timestamp (like 2024-03-01T10:00:00Z)", fieldName, text)
 	}
 	return timestamp.UTC(), nil
+}
+
+// The text rules below are those of the users service (internal/service/validation.go), which
+// lives in another module and cannot be imported. A fixture that breaks them would load
+// users that the service itself would never accept.
+
+func checkUsername(username string) error {
+	if !usernamePattern.MatchString(username) {
+		return fmt.Errorf("username %q is invalid: 3-32 ASCII letters, digits, '_', '.' and '-' are allowed", username)
+	}
+	return nil
+}
+
+// checkSingleLineText accepts a one-line value: no control characters or line breaks, no
+// whitespace at either end, and at most maxLength characters.
+func checkSingleLineText(fieldName string, text string, maxLength int) error {
+	if strings.IndexFunc(text, isControlOrLineSeparator) >= 0 {
+		return fmt.Errorf("%s must not contain control characters or line breaks", fieldName)
+	}
+	if strings.TrimSpace(text) != text {
+		return fmt.Errorf("%s must not start or end with whitespace", fieldName)
+	}
+	return checkTextLength(fieldName, text, maxLength)
+}
+
+// checkMultiLineText accepts free text: no control characters other than line breaks and
+// tabs, and at most maxLength characters.
+func checkMultiLineText(fieldName string, text string, maxLength int) error {
+	for _, character := range text {
+		if unicode.IsControl(character) && character != '\n' && character != '\r' && character != '\t' {
+			return fmt.Errorf("%s must not contain control characters (NUL included)", fieldName)
+		}
+	}
+	return checkTextLength(fieldName, text, maxLength)
+}
+
+func checkTextLength(fieldName string, text string, maxLength int) error {
+	if length := utf8.RuneCountInString(text); length > maxLength {
+		return fmt.Errorf("%s is too long: %d characters, at most %d", fieldName, length, maxLength)
+	}
+	return nil
+}
+
+func isControlOrLineSeparator(character rune) bool {
+	return unicode.IsControl(character) || character == '\u2028' || character == '\u2029'
 }

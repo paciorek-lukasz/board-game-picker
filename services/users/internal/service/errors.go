@@ -10,6 +10,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/domain"
 	"github.com/paciorek-lukasz/board-game-picker/services/users/internal/repository"
 )
 
@@ -52,6 +53,23 @@ func toStatusError(err error, operation string) error {
 	}
 
 	return &statusErrorWithCause{status: status.New(code, clientMessage), operation: operation, cause: err}
+}
+
+const catalogCheckOperation = "check game in catalog"
+
+// toCatalogCheckError translates a failed check of a game. An outage of the catalog is
+// Unavailable (the call can be repeated, nothing was stored); anything else is unexpected and
+// would not go away by waiting, so it is Internal. The client sees a fixed message in both
+// cases, the cause is only in the logs.
+func toCatalogCheckError(err error) error {
+	if errors.Is(err, domain.ErrGameCatalogUnavailable) {
+		return &statusErrorWithCause{
+			status:    status.New(codes.Unavailable, "game catalog is unavailable, try again later"),
+			operation: catalogCheckOperation,
+			cause:     err,
+		}
+	}
+	return &statusErrorWithCause{status: status.New(codes.Internal, "internal error"), operation: catalogCheckOperation, cause: err}
 }
 
 // newBadRequestError builds a status error whose message lists every violation and whose

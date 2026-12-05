@@ -75,11 +75,8 @@ func (repo *postgresRepository) AddToShelf(ctx context.Context, ref domain.UserR
 		return nil, fmt.Errorf("add game %d to the shelf of user %s: %w", input.GameID, describeUserRef(ref), err)
 	}
 
-	switch {
-	case !userFound:
-		return nil, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrNotFound)
-	case !userActive:
-		return nil, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrUserArchived)
+	if err := errorForUnusableUser(ref, userFound, userActive); err != nil {
+		return nil, err
 	}
 
 	return shelfRow{
@@ -115,11 +112,8 @@ func (repo *postgresRepository) RemoveFromShelf(ctx context.Context, ref domain.
 		return false, fmt.Errorf("remove game %d from the shelf of user %s: %w", gameID, describeUserRef(ref), err)
 	}
 
-	switch {
-	case !userFound:
-		return false, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrNotFound)
-	case !userActive:
-		return false, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrUserArchived)
+	if err := errorForUnusableUser(ref, userFound, userActive); err != nil {
+		return false, err
 	}
 
 	return gameRemoved, nil
@@ -128,18 +122,18 @@ func (repo *postgresRepository) RemoveFromShelf(ctx context.Context, ref domain.
 func (repo *postgresRepository) GetShelf(ctx context.Context, ref domain.UserRef, filters *repository.ShelfFilters) ([]*domain.ShelfItem, int64, error) {
 	refCondition, refValue := userRefCondition(ref)
 
-	snapshotTx, err := repo.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	snapshotTx, release, err := repo.beginSnapshot(ctx)
 	if err != nil {
-		return nil, 0, fmt.Errorf("begin read transaction: %w", err)
+		return nil, 0, err
 	}
-	defer func() { _ = snapshotTx.Rollback(context.WithoutCancel(ctx)) }()
+	defer release()
 
 	var userFound bool
 	if err := snapshotTx.QueryRow(ctx, `select exists (select 1 from users u where `+refCondition+`)`, refValue).Scan(&userFound); err != nil {
 		return nil, 0, fmt.Errorf("find user %s: %w", describeUserRef(ref), err)
 	}
 	if !userFound {
-		return nil, 0, fmt.Errorf("user %s: %w", describeUserRef(ref), repository.ErrNotFound)
+		return nil, 0, userNotFoundError(ref)
 	}
 
 	return readShelfPage(ctx, snapshotTx, ref, filters)
@@ -148,11 +142,11 @@ func (repo *postgresRepository) GetShelf(ctx context.Context, ref domain.UserRef
 // GetUserWithShelf reads the user, a page of the shelf and the shelf total in one read-only
 // REPEATABLE READ transaction, so that all three come from the same snapshot.
 func (repo *postgresRepository) GetUserWithShelf(ctx context.Context, ref domain.UserRef, filters *repository.ShelfFilters) (*domain.User, []*domain.ShelfItem, int64, error) {
-	snapshotTx, err := repo.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	snapshotTx, release, err := repo.beginSnapshot(ctx)
 	if err != nil {
-		return nil, nil, 0, fmt.Errorf("begin read transaction: %w", err)
+		return nil, nil, 0, err
 	}
-	defer func() { _ = snapshotTx.Rollback(context.WithoutCancel(ctx)) }()
+	defer release()
 
 	user, err := readUser(ctx, snapshotTx, ref)
 	if err != nil {

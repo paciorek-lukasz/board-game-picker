@@ -261,3 +261,7 @@ func insertFiveKnownShelfItems(t *testing.T, pool *pgxpool.Pool, userID int64) {
 	insertShelfItemWithFixedAddedAt(t, pool, userID, 13, domain.ShelfSectionWishlist, day(1))
 	insertShelfItemWithFixedAddedAt(t, pool, userID, 14, domain.ShelfSectionOwned, day(4))
 }
+
+// clockSkewTolerance allows for the clock of the database container running slightly ahead of
+// the clock of the machine that runs the tests.
+const clockSkewTolerance = 5 * time.Second
