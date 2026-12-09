@@ -149,8 +149,8 @@ type GetGamesRequest struct {
 	MinUsersRated   *float64               `protobuf:"fixed64,10,opt,name=min_users_rated,json=minUsersRated,proto3,oneof" json:"min_users_rated,omitempty"`
 	SortBy          SortBy                 `protobuf:"varint,12,opt,name=sort_by,json=sortBy,proto3,enum=catalog.SortBy" json:"sort_by,omitempty"`
 	SortOrder       SortOrder              `protobuf:"varint,13,opt,name=sort_order,json=sortOrder,proto3,enum=catalog.SortOrder" json:"sort_order,omitempty"`
-	Limit           int32                  `protobuf:"varint,14,opt,name=limit,proto3" json:"limit,omitempty"` // page size: 0 = default (50), at most 500; a bigger value is rejected with INVALID_ARGUMENT
-	Offset          int32                  `protobuf:"varint,15,opt,name=offset,proto3" json:"offset,omitempty"`
+	Limit           int32                  `protobuf:"varint,14,opt,name=limit,proto3" json:"limit,omitempty"`   // page size: 0 = default (50), at most 500; negative or bigger values are rejected with INVALID_ARGUMENT
+	Offset          int32                  `protobuf:"varint,15,opt,name=offset,proto3" json:"offset,omitempty"` // games to skip, 0 or more; a negative value is rejected with INVALID_ARGUMENT
 	// only games with these ids (at most 500, each greater than 0); empty = no filter by id.
 	// Unknown ids are skipped, repeated ids give the game once. Set limit to at least the
 	// number of ids, otherwise the default page size applies.

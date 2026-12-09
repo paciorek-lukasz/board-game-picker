@@ -22,17 +22,31 @@ const (
 	maxReportedBadIDs = 5
 )
 
-// validateGetGamesRequest checks the paging and the ids filter of GetGames. Nothing is changed
+// validateGetGamesRequest checks the paging (limit and offset) and the ids filter of GetGames. Nothing is changed
 // or dropped: a request that breaks a rule is rejected with INVALID_ARGUMENT and a message
 // listing every problem. Repeated ids are allowed (the game is returned once) and unknown ids
 // are not an error.
 func validateGetGamesRequest(req *domain.GetGamesRequest) error {
 	var violations []*errdetails.BadRequest_FieldViolation
 
+	if req.Limit < 0 {
+		violations = append(violations, &errdetails.BadRequest_FieldViolation{
+			Field:       "limit",
+			Description: fmt.Sprintf("limit must not be negative, got %d (0 means the default page size)", req.Limit),
+		})
+	}
+
 	if req.Limit > maxGamesLimit {
 		violations = append(violations, &errdetails.BadRequest_FieldViolation{
 			Field:       "limit",
 			Description: fmt.Sprintf("at most %d games per page are allowed, got %d", maxGamesLimit, req.Limit),
+		})
+	}
+
+	if req.Offset < 0 {
+		violations = append(violations, &errdetails.BadRequest_FieldViolation{
+			Field:       "offset",
+			Description: fmt.Sprintf("offset must not be negative, got %d", req.Offset),
 		})
 	}
 
