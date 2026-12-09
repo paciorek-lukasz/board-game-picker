@@ -39,7 +39,7 @@ message GetGamesRequest {
     reserved "exclude_expansions";
     SortBy sort_by = 12;
     SortOrder sort_order = 13;
-    int32 limit = 14;  // 0 = no limit
+    int32 limit = 14;  // page size: 0 = default (50), at most 500; a bigger value is rejected with INVALID_ARGUMENT
     int32 offset = 15;
     // only games with these ids (at most 500, each greater than 0); empty = no filter by id.
     // Unknown ids are skipped, repeated ids give the game once. Set limit to at least the

@@ -8,20 +8,44 @@ import (
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"github.com/paciorek-lukasz/board-game-picker/services/catalog/internal/domain"
 )
 
 const (
+	// maxGamesLimit is the largest page GetGames returns; a bigger limit is rejected, not cut.
+	maxGamesLimit = 500
 	// maxGameIDs is the longest list of ids GetGames accepts. It equals the largest page,
 	// so a client can always fetch every requested game in one call.
-	maxGameIDs = 500
+	maxGameIDs = maxGamesLimit
 	// maxReportedBadIDs limits how many offending ids the error message lists.
 	maxReportedBadIDs = 5
 )
 
-// validateGameIDs checks the ids filter of GetGames. Nothing is changed or dropped: a list
-// that breaks a rule is rejected with INVALID_ARGUMENT and a message saying what is wrong.
-// Repeated ids are allowed (the game is returned once) and unknown ids are not an error.
-func validateGameIDs(ids []int64) error {
+// validateGetGamesRequest checks the paging and the ids filter of GetGames. Nothing is changed
+// or dropped: a request that breaks a rule is rejected with INVALID_ARGUMENT and a message
+// listing every problem. Repeated ids are allowed (the game is returned once) and unknown ids
+// are not an error.
+func validateGetGamesRequest(req *domain.GetGamesRequest) error {
+	var violations []*errdetails.BadRequest_FieldViolation
+
+	if req.Limit > maxGamesLimit {
+		violations = append(violations, &errdetails.BadRequest_FieldViolation{
+			Field:       "limit",
+			Description: fmt.Sprintf("at most %d games per page are allowed, got %d", maxGamesLimit, req.Limit),
+		})
+	}
+
+	violations = append(violations, gameIDsViolations(req.IDs)...)
+
+	if len(violations) == 0 {
+		return nil
+	}
+
+	return newBadRequestError(violations)
+}
+
+func gameIDsViolations(ids []int64) []*errdetails.BadRequest_FieldViolation {
 	var violations []*errdetails.BadRequest_FieldViolation
 
 	if len(ids) > maxGameIDs {
@@ -38,11 +62,7 @@ func validateGameIDs(ids []int64) error {
 		})
 	}
 
-	if len(violations) == 0 {
-		return nil
-	}
-
-	return newBadRequestError(violations)
+	return violations
 }
 
 // firstNotPositive returns up to limit ids that are not greater than 0, in the given order.

@@ -109,7 +109,7 @@ type GetGamesRequest struct {
 	// skip games that expand these IDs
 	SortBy    SortBy
 	SortOrder SortOrder
-	// 0 = no limit
+	// 0 = default page size (50), at most 500
 	Limit  int32
 	Offset int32
 	// only games with these ids; empty = no filter by id

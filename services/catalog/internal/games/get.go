@@ -31,7 +31,7 @@ func (s *Service) GetGame(ctx context.Context, id domain.GameID) (*domain.GetGam
 }
 
 func (s *Service) GetGames(ctx context.Context, req *domain.GetGamesRequest) (*domain.GetGamesResponse, error) {
-	if err := validateGameIDs(req.IDs); err != nil {
+	if err := validateGetGamesRequest(req); err != nil {
 		return nil, err
 	}
 
