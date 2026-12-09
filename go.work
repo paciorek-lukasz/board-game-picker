@@ -4,5 +4,6 @@ use (
 	./fixtures/seed
 	./proto
 	./services/catalog
+	./services/recommendgame
 	./services/users
 )
