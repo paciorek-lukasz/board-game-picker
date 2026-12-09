@@ -250,3 +250,63 @@ func TestEffectiveOffset(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildGetGamesQuery_IdsFilter(t *testing.T) {
+	filters := &repository.GameFilters{IDs: []int64{30, 5, 12}}
+
+	q, args := buildGetGamesQuery(filters)
+
+	if !strings.Contains(q, `g.id = any($1::bigint[])`) {
+		t.Fatalf("query has no filter by ids:\n%s", q)
+	}
+
+	wantArgs := []any{[]int64{30, 5, 12}, int32(defaultGamesLimit), int32(0)}
+	if !reflect.DeepEqual(args, wantArgs) {
+		t.Fatalf("args = %#v, want %#v", args, wantArgs)
+	}
+
+	assertPlaceholdersContiguous(t, q, 3)
+}
+
+func TestBuildGetGamesQuery_IdsFilterComesAfterOtherFilters(t *testing.T) {
+	filters := &repository.GameFilters{
+		NameContains: "catan",
+		MinPlayers:   2,
+		IDs:          []int64{1, 2},
+		Limit:        10,
+	}
+
+	q, args := buildGetGamesQuery(filters)
+
+	for _, fragment := range []string{
+		`g.name ilike '%' || $1::text || '%'`,
+		`coalesce(g.max_players, 0) >= $2`,
+		`g.id = any($3::bigint[])`,
+		`limit $4`,
+		`offset $5`,
+	} {
+		if !strings.Contains(q, fragment) {
+			t.Fatalf("query is missing fragment %q:\n%s", fragment, q)
+		}
+	}
+
+	wantArgs := []any{"catan", int32(2), []int64{1, 2}, int32(10), int32(0)}
+	if !reflect.DeepEqual(args, wantArgs) {
+		t.Fatalf("args = %#v, want %#v", args, wantArgs)
+	}
+
+	assertPlaceholdersContiguous(t, q, 5)
+}
+
+func TestBuildGetGamesCountQuery_IdsFilter(t *testing.T) {
+	filters := &repository.GameFilters{IDs: []int64{30, 5, 12}, Limit: 2, Offset: 1}
+
+	q, args := buildGetGamesCountQuery(filters)
+
+	if !strings.Contains(q, `where g.id = any($1::bigint[])`) {
+		t.Fatalf("count query has no filter by ids:\n%s", q)
+	}
+	if !reflect.DeepEqual(args, []any{[]int64{30, 5, 12}}) {
+		t.Fatalf("args = %#v", args)
+	}
+}

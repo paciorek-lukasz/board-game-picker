@@ -194,6 +194,12 @@ func buildGamesWhere(f *repository.GameFilters, a *argList) string {
 		conds = append(conds, `coalesce(g.users_rated, 0) >= `+a.add(int64(f.MinUsersRated)))
 	}
 
+	// last, so that adding it did not renumber the placeholders of the filters above.
+	// A repeated id still matches its row once: the condition is tested per row of games.
+	if len(f.IDs) > 0 {
+		conds = append(conds, `g.id = any(`+a.add(f.IDs)+`::bigint[])`)
+	}
+
 	if len(conds) == 0 {
 		return ""
 	}

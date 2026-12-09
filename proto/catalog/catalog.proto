@@ -41,6 +41,10 @@ message GetGamesRequest {
     SortOrder sort_order = 13;
     int32 limit = 14;  // 0 = no limit
     int32 offset = 15;
+    // only games with these ids (at most 500, each greater than 0); empty = no filter by id.
+    // Unknown ids are skipped, repeated ids give the game once. Set limit to at least the
+    // number of ids, otherwise the default page size applies.
+    repeated int64 ids = 16;
 }
 
 message GetGamesResponse {

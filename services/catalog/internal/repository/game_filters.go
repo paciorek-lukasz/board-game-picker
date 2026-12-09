@@ -17,4 +17,5 @@ type GameFilters struct {
 	SortOrder       domain.SortOrder
 	Limit           int32
 	Offset          int32
+	IDs             []int64 // only these games; empty = no filter by id
 }

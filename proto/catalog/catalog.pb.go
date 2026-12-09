@@ -151,8 +151,12 @@ type GetGamesRequest struct {
 	SortOrder       SortOrder              `protobuf:"varint,13,opt,name=sort_order,json=sortOrder,proto3,enum=catalog.SortOrder" json:"sort_order,omitempty"`
 	Limit           int32                  `protobuf:"varint,14,opt,name=limit,proto3" json:"limit,omitempty"` // 0 = no limit
 	Offset          int32                  `protobuf:"varint,15,opt,name=offset,proto3" json:"offset,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// only games with these ids (at most 500, each greater than 0); empty = no filter by id.
+	// Unknown ids are skipped, repeated ids give the game once. Set limit to at least the
+	// number of ids, otherwise the default page size applies.
+	Ids           []int64 `protobuf:"varint,16,rep,packed,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetGamesRequest) Reset() {
@@ -281,6 +285,13 @@ func (x *GetGamesRequest) GetOffset() int32 {
 		return x.Offset
 	}
 	return 0
+}
+
+func (x *GetGamesRequest) GetIds() []int64 {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
 }
 
 type GetGamesResponse struct {
@@ -894,7 +905,7 @@ var File_proto_catalog_catalog_proto protoreflect.FileDescriptor
 
 const file_proto_catalog_catalog_proto_rawDesc = "" +
 	"\n" +
-	"\x1bproto/catalog/catalog.proto\x12\acatalog\x1a!proto/catalog/catalogmodels.proto\"\x91\x05\n" +
+	"\x1bproto/catalog/catalog.proto\x12\acatalog\x1a!proto/catalog/catalogmodels.proto\"\xa3\x05\n" +
 	"\x0fGetGamesRequest\x12#\n" +
 	"\rname_contains\x18\x01 \x01(\tR\fnameContains\x12\x14\n" +
 	"\x05types\x18\x02 \x03(\tR\x05types\x12$\n" +
@@ -915,7 +926,8 @@ const file_proto_catalog_catalog_proto_rawDesc = "" +
 	"\n" +
 	"sort_order\x18\r \x01(\x0e2\x12.catalog.SortOrderR\tsortOrder\x12\x14\n" +
 	"\x05limit\x18\x0e \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x0f \x01(\x05R\x06offsetB\x0e\n" +
+	"\x06offset\x18\x0f \x01(\x05R\x06offset\x12\x10\n" +
+	"\x03ids\x18\x10 \x03(\x03R\x03idsB\x0e\n" +
 	"\f_min_playersB\x0e\n" +
 	"\f_max_playersB\x13\n" +
 	"\x11_playing_time_maxB\n" +

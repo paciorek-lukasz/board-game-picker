@@ -25,6 +25,7 @@ func mapProtoGetGamesRequestToDomain(pbReq *pb.GetGamesRequest) *domain.GetGames
 		SortOrder:       mapSortOrder(pbReq.GetSortOrder()),
 		Limit:           pbReq.GetLimit(),
 		Offset:          pbReq.GetOffset(),
+		IDs:             pbReq.GetIds(),
 	}
 }
 

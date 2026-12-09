@@ -117,6 +117,7 @@ func Test_prepareGameFilters(t *testing.T) {
 		SortOrder:       domain.SortOrderDesc,
 		Limit:           20,
 		Offset:          40,
+		IDs:             []int64{3, 1, 2},
 	}
 	want := &repository.GameFilters{
 		NameContains:    "cat",
@@ -133,6 +134,7 @@ func Test_prepareGameFilters(t *testing.T) {
 		SortOrder:       domain.SortOrderDesc,
 		Limit:           20,
 		Offset:          40,
+		IDs:             []int64{3, 1, 2},
 	}
 
 	if got := prepareGameFilters(req); !reflect.DeepEqual(got, want) {

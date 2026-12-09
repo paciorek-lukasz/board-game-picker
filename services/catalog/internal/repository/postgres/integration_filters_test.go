@@ -36,6 +36,11 @@ func TestIntegration_GetGames_Filters(t *testing.T) {
 		{name: "any of the categories", filters: repository.GameFilters{Categories: []string{"Card Game", "Medical"}}, want: []int64{2, 3, 4}},
 		{name: "minimum bayes average", filters: repository.GameFilters{MinBayesAverage: 7.5}, want: []int64{2, 3}},
 		{name: "minimum number of ratings", filters: repository.GameFilters{MinUsersRated: 5000}, want: []int64{1, 2, 3}},
+		{name: "ids return only those games, ordered by id", filters: repository.GameFilters{IDs: []int64{4, 1}}, want: []int64{1, 4}},
+		{name: "unknown ids are skipped", filters: repository.GameFilters{IDs: []int64{2, 999, 1000}}, want: []int64{2}},
+		{name: "only unknown ids match nothing", filters: repository.GameFilters{IDs: []int64{999}}, want: []int64{}},
+		{name: "repeated ids return the game once", filters: repository.GameFilters{IDs: []int64{3, 3, 3}}, want: []int64{3}},
+		{name: "ids combine with other filters", filters: repository.GameFilters{IDs: []int64{1, 2, 3, 4}, MinPlayers: 5}, want: []int64{3, 4}},
 		{name: "filters combine with AND", filters: repository.GameFilters{Mechanics: []string{"Dice Rolling"}, MinPlayers: 5}, want: []int64{3}},
 	}
 
@@ -53,5 +58,24 @@ func TestIntegration_GetGames_Filters(t *testing.T) {
 				t.Errorf("total = %d, want %d", total, len(tt.want))
 			}
 		})
+	}
+}
+
+func TestIntegration_GetGames_IdsWithPaging(t *testing.T) {
+	repo := NewPostgresRepository(newTestPool(t))
+	seedKnownGames(t, repo.pool)
+
+	filters := repository.GameFilters{IDs: []int64{6, 2, 4, 1, 999}, Limit: 2, Offset: 1}
+
+	games, total, err := repo.GetGames(context.Background(), &filters)
+	if err != nil {
+		t.Fatalf("GetGames() error = %v", err)
+	}
+
+	if got, want := gameIDs(games), []int64{2, 4}; !reflect.DeepEqual(got, want) {
+		t.Errorf("ids = %v, want %v", got, want)
+	}
+	if total != 4 {
+		t.Errorf("total = %d, want 4 (games that exist among the ids, before limit/offset)", total)
 	}
 }

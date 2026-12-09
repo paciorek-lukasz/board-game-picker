@@ -112,6 +112,8 @@ type GetGamesRequest struct {
 	// 0 = no limit
 	Limit  int32
 	Offset int32
+	// only games with these ids; empty = no filter by id
+	IDs []int64
 }
 
 type GetGamesResponse struct {

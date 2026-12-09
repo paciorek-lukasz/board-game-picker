@@ -31,6 +31,10 @@ func (s *Service) GetGame(ctx context.Context, id domain.GameID) (*domain.GetGam
 }
 
 func (s *Service) GetGames(ctx context.Context, req *domain.GetGamesRequest) (*domain.GetGamesResponse, error) {
+	if err := validateGameIDs(req.IDs); err != nil {
+		return nil, err
+	}
+
 	games, total, err := s.postgresRepository.GetGames(ctx, prepareGameFilters(req))
 	if err != nil {
 		return nil, toStatusError(err, "failed to get games from storage")
@@ -58,5 +62,6 @@ func prepareGameFilters(req *domain.GetGamesRequest) *repository.GameFilters {
 		SortOrder:       req.SortOrder,
 		Limit:           req.Limit,
 		Offset:          req.Offset,
+		IDs:             req.IDs,
 	}
 }
