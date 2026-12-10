@@ -19,11 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CatalogService_GetGames_FullMethodName   = "/catalog.CatalogService/GetGames"
-	CatalogService_GetGame_FullMethodName    = "/catalog.CatalogService/GetGame"
-	CatalogService_AddGame_FullMethodName    = "/catalog.CatalogService/AddGame"
-	CatalogService_DeleteGame_FullMethodName = "/catalog.CatalogService/DeleteGame"
-	CatalogService_UpdateGame_FullMethodName = "/catalog.CatalogService/UpdateGame"
+	CatalogService_GetGames_FullMethodName          = "/catalog.CatalogService/GetGames"
+	CatalogService_GetGame_FullMethodName           = "/catalog.CatalogService/GetGame"
+	CatalogService_GetGameAttributes_FullMethodName = "/catalog.CatalogService/GetGameAttributes"
+	CatalogService_AddGame_FullMethodName           = "/catalog.CatalogService/AddGame"
+	CatalogService_DeleteGame_FullMethodName        = "/catalog.CatalogService/DeleteGame"
+	CatalogService_UpdateGame_FullMethodName        = "/catalog.CatalogService/UpdateGame"
 )
 
 // CatalogServiceClient is the client API for CatalogService service.
@@ -32,6 +33,7 @@ const (
 type CatalogServiceClient interface {
 	GetGames(ctx context.Context, in *GetGamesRequest, opts ...grpc.CallOption) (*GetGamesResponse, error)
 	GetGame(ctx context.Context, in *GetGameRequest, opts ...grpc.CallOption) (*GetGameResponse, error)
+	GetGameAttributes(ctx context.Context, in *GetGameAttributesRequest, opts ...grpc.CallOption) (*GetGameAttributesResponse, error)
 	AddGame(ctx context.Context, in *AddGameRequest, opts ...grpc.CallOption) (*AddGameResponse, error)
 	DeleteGame(ctx context.Context, in *DeleteGameRequest, opts ...grpc.CallOption) (*DeleteGameResponse, error)
 	UpdateGame(ctx context.Context, in *UpdateGameRequest, opts ...grpc.CallOption) (*UpdateGameResponse, error)
@@ -59,6 +61,16 @@ func (c *catalogServiceClient) GetGame(ctx context.Context, in *GetGameRequest, 
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetGameResponse)
 	err := c.cc.Invoke(ctx, CatalogService_GetGame_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *catalogServiceClient) GetGameAttributes(ctx context.Context, in *GetGameAttributesRequest, opts ...grpc.CallOption) (*GetGameAttributesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGameAttributesResponse)
+	err := c.cc.Invoke(ctx, CatalogService_GetGameAttributes_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -101,6 +113,7 @@ func (c *catalogServiceClient) UpdateGame(ctx context.Context, in *UpdateGameReq
 type CatalogServiceServer interface {
 	GetGames(context.Context, *GetGamesRequest) (*GetGamesResponse, error)
 	GetGame(context.Context, *GetGameRequest) (*GetGameResponse, error)
+	GetGameAttributes(context.Context, *GetGameAttributesRequest) (*GetGameAttributesResponse, error)
 	AddGame(context.Context, *AddGameRequest) (*AddGameResponse, error)
 	DeleteGame(context.Context, *DeleteGameRequest) (*DeleteGameResponse, error)
 	UpdateGame(context.Context, *UpdateGameRequest) (*UpdateGameResponse, error)
@@ -119,6 +132,9 @@ func (UnimplementedCatalogServiceServer) GetGames(context.Context, *GetGamesRequ
 }
 func (UnimplementedCatalogServiceServer) GetGame(context.Context, *GetGameRequest) (*GetGameResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetGame not implemented")
+}
+func (UnimplementedCatalogServiceServer) GetGameAttributes(context.Context, *GetGameAttributesRequest) (*GetGameAttributesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGameAttributes not implemented")
 }
 func (UnimplementedCatalogServiceServer) AddGame(context.Context, *AddGameRequest) (*AddGameResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AddGame not implemented")
@@ -182,6 +198,24 @@ func _CatalogService_GetGame_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CatalogServiceServer).GetGame(ctx, req.(*GetGameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CatalogService_GetGameAttributes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGameAttributesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).GetGameAttributes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_GetGameAttributes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).GetGameAttributes(ctx, req.(*GetGameAttributesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -254,6 +288,10 @@ var CatalogService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetGame",
 			Handler:    _CatalogService_GetGame_Handler,
+		},
+		{
+			MethodName: "GetGameAttributes",
+			Handler:    _CatalogService_GetGameAttributes_Handler,
 		},
 		{
 			MethodName: "AddGame",

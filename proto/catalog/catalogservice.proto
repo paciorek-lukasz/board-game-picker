@@ -9,6 +9,7 @@ option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
 service CatalogService {
     rpc GetGames (catalog.GetGamesRequest) returns (catalog.GetGamesResponse);
     rpc GetGame (catalog.GetGameRequest) returns (catalog.GetGameResponse);
+    rpc GetGameAttributes (catalog.GetGameAttributesRequest) returns (catalog.GetGameAttributesResponse);
     rpc AddGame (catalog.AddGameRequest) returns (catalog.AddGameResponse);
     rpc DeleteGame (catalog.DeleteGameRequest) returns (catalog.DeleteGameResponse);
     rpc UpdateGame (catalog.UpdateGameRequest) returns (catalog.UpdateGameResponse);

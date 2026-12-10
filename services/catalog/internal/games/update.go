@@ -26,6 +26,10 @@ func (s *Service) UpdateGame(ctx context.Context, req *domain.UpdateGameRequest)
 		return nil, status.Errorf(codes.InvalidArgument, "%v", ErrInvalidName)
 	}
 
+	if err := s.checkAttributes(ctx, req.Categories, req.Mechanics); err != nil {
+		return nil, err
+	}
+
 	game, err := s.postgresRepository.GetGame(ctx, id)
 	if err != nil {
 		return nil, toStatusError(err, "failed to get game from storage")

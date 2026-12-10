@@ -24,10 +24,11 @@ var File_proto_catalog_catalogservice_proto protoreflect.FileDescriptor
 
 const file_proto_catalog_catalogservice_proto_rawDesc = "" +
 	"\n" +
-	"\"proto/catalog/catalogservice.proto\x12\acatalog\x1a\x1bproto/catalog/catalog.proto2\xdb\x02\n" +
+	"\"proto/catalog/catalogservice.proto\x12\acatalog\x1a\x1bproto/catalog/catalog.proto2\xb7\x03\n" +
 	"\x0eCatalogService\x12?\n" +
 	"\bGetGames\x12\x18.catalog.GetGamesRequest\x1a\x19.catalog.GetGamesResponse\x12<\n" +
-	"\aGetGame\x12\x17.catalog.GetGameRequest\x1a\x18.catalog.GetGameResponse\x12<\n" +
+	"\aGetGame\x12\x17.catalog.GetGameRequest\x1a\x18.catalog.GetGameResponse\x12Z\n" +
+	"\x11GetGameAttributes\x12!.catalog.GetGameAttributesRequest\x1a\".catalog.GetGameAttributesResponse\x12<\n" +
 	"\aAddGame\x12\x17.catalog.AddGameRequest\x1a\x18.catalog.AddGameResponse\x12E\n" +
 	"\n" +
 	"DeleteGame\x12\x1a.catalog.DeleteGameRequest\x1a\x1b.catalog.DeleteGameResponse\x12E\n" +
@@ -35,33 +36,37 @@ const file_proto_catalog_catalogservice_proto_rawDesc = "" +
 	"UpdateGame\x12\x1a.catalog.UpdateGameRequest\x1a\x1b.catalog.UpdateGameResponseB<Z:github.com/paciorek-lukasz/board-game-picker/proto/catalogb\x06proto3"
 
 var file_proto_catalog_catalogservice_proto_goTypes = []any{
-	(*GetGamesRequest)(nil),    // 0: catalog.GetGamesRequest
-	(*GetGameRequest)(nil),     // 1: catalog.GetGameRequest
-	(*AddGameRequest)(nil),     // 2: catalog.AddGameRequest
-	(*DeleteGameRequest)(nil),  // 3: catalog.DeleteGameRequest
-	(*UpdateGameRequest)(nil),  // 4: catalog.UpdateGameRequest
-	(*GetGamesResponse)(nil),   // 5: catalog.GetGamesResponse
-	(*GetGameResponse)(nil),    // 6: catalog.GetGameResponse
-	(*AddGameResponse)(nil),    // 7: catalog.AddGameResponse
-	(*DeleteGameResponse)(nil), // 8: catalog.DeleteGameResponse
-	(*UpdateGameResponse)(nil), // 9: catalog.UpdateGameResponse
+	(*GetGamesRequest)(nil),           // 0: catalog.GetGamesRequest
+	(*GetGameRequest)(nil),            // 1: catalog.GetGameRequest
+	(*GetGameAttributesRequest)(nil),  // 2: catalog.GetGameAttributesRequest
+	(*AddGameRequest)(nil),            // 3: catalog.AddGameRequest
+	(*DeleteGameRequest)(nil),         // 4: catalog.DeleteGameRequest
+	(*UpdateGameRequest)(nil),         // 5: catalog.UpdateGameRequest
+	(*GetGamesResponse)(nil),          // 6: catalog.GetGamesResponse
+	(*GetGameResponse)(nil),           // 7: catalog.GetGameResponse
+	(*GetGameAttributesResponse)(nil), // 8: catalog.GetGameAttributesResponse
+	(*AddGameResponse)(nil),           // 9: catalog.AddGameResponse
+	(*DeleteGameResponse)(nil),        // 10: catalog.DeleteGameResponse
+	(*UpdateGameResponse)(nil),        // 11: catalog.UpdateGameResponse
 }
 var file_proto_catalog_catalogservice_proto_depIdxs = []int32{
-	0, // 0: catalog.CatalogService.GetGames:input_type -> catalog.GetGamesRequest
-	1, // 1: catalog.CatalogService.GetGame:input_type -> catalog.GetGameRequest
-	2, // 2: catalog.CatalogService.AddGame:input_type -> catalog.AddGameRequest
-	3, // 3: catalog.CatalogService.DeleteGame:input_type -> catalog.DeleteGameRequest
-	4, // 4: catalog.CatalogService.UpdateGame:input_type -> catalog.UpdateGameRequest
-	5, // 5: catalog.CatalogService.GetGames:output_type -> catalog.GetGamesResponse
-	6, // 6: catalog.CatalogService.GetGame:output_type -> catalog.GetGameResponse
-	7, // 7: catalog.CatalogService.AddGame:output_type -> catalog.AddGameResponse
-	8, // 8: catalog.CatalogService.DeleteGame:output_type -> catalog.DeleteGameResponse
-	9, // 9: catalog.CatalogService.UpdateGame:output_type -> catalog.UpdateGameResponse
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: catalog.CatalogService.GetGames:input_type -> catalog.GetGamesRequest
+	1,  // 1: catalog.CatalogService.GetGame:input_type -> catalog.GetGameRequest
+	2,  // 2: catalog.CatalogService.GetGameAttributes:input_type -> catalog.GetGameAttributesRequest
+	3,  // 3: catalog.CatalogService.AddGame:input_type -> catalog.AddGameRequest
+	4,  // 4: catalog.CatalogService.DeleteGame:input_type -> catalog.DeleteGameRequest
+	5,  // 5: catalog.CatalogService.UpdateGame:input_type -> catalog.UpdateGameRequest
+	6,  // 6: catalog.CatalogService.GetGames:output_type -> catalog.GetGamesResponse
+	7,  // 7: catalog.CatalogService.GetGame:output_type -> catalog.GetGameResponse
+	8,  // 8: catalog.CatalogService.GetGameAttributes:output_type -> catalog.GetGameAttributesResponse
+	9,  // 9: catalog.CatalogService.AddGame:output_type -> catalog.AddGameResponse
+	10, // 10: catalog.CatalogService.DeleteGame:output_type -> catalog.DeleteGameResponse
+	11, // 11: catalog.CatalogService.UpdateGame:output_type -> catalog.UpdateGameResponse
+	6,  // [6:12] is the sub-list for method output_type
+	0,  // [0:6] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_proto_catalog_catalogservice_proto_init() }

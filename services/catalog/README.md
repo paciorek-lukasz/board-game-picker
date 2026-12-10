@@ -10,6 +10,7 @@ Defined in [`proto/catalog`](../../proto/catalog) (`catalog.CatalogService`):
 |---|---|
 | `GetGame` | one game by id |
 | `GetGames` | list with filters, sorting and paging |
+| `GetGameAttributes` | the categories and mechanics a game may have |
 | `AddGame` | create a game |
 | `UpdateGame` | partial update: only fields set in the request change |
 | `DeleteGame` | delete a game by id |
@@ -23,16 +24,21 @@ Defined in [`proto/catalog`](../../proto/catalog) (`catalog.CatalogService`):
   (games whose player counts are unknown never match either of the two)
 - `playing_time_max`: the game fits within this many minutes (uses `max_play_time`, or `playing_time` when missing; games with no time data are excluded)
 - `min_age`: the game's minimum age is <= value
+- `ids`: only these games (at most 500, each greater than 0); unknown ids are skipped, repeated ids give the game once; set `limit` to at least the number of ids
 - `mechanics`: the game must have **all** listed mechanics
 - `categories`: the game must have **at least one** of the listed categories
 - `min_bayes_average`: Bayes average rating >= value
 - `min_users_rated`: number of ratings >= value
 - `sort_by`: `RANK` (best rank first when ascending), `BAYES_AVERAGE`, `AVERAGE`, `USERS_RATED`, `YEAR_PUBLISHED`, `NAME` or `PLAYING_TIME` (default: by id). Games with no data for the sorted attribute (e.g. no rank) are always listed last, in both directions; ties are broken by id
 - `sort_order`: `ASC` or `DESC`
-- `limit`: page size (default 50, max 500)
-- `offset`: number of games to skip
+- `limit`: page size (0 = default 50, at most 500; a negative or bigger value is rejected)
+- `offset`: number of games to skip (a negative value is rejected)
 
 The response has `games` (the requested page) and `total` (the number of **all** games matching the filters, ignoring `limit` and `offset`, so clients can page through the results).
+
+### Categories and mechanics
+
+Only the values listed by `GetGameAttributes` are accepted, spelled exactly so (case included): the `categories` and `mechanics` of `GetGames`, `AddGame` and `UpdateGame` are checked and any other value is rejected. The lists live in the tables `game_categories` and `game_mechanics` (migration `000003`); a new value needs a new migration. The `seed` command checks the fixture against the same tables.
 
 ### Errors
 
@@ -40,7 +46,7 @@ Clients only get a fixed, safe message; the full cause (SQL text, hosts, ...) is
 
 | Code | When |
 |---|---|
-| `InvalidArgument` | missing/invalid id, empty name |
+| `InvalidArgument` | missing/invalid id, empty name, bad `limit`, `offset` or `ids`, unknown category or mechanic (list problems carry `google.rpc.BadRequest` details) |
 | `NotFound` | game does not exist |
 | `AlreadyExists` | a game with this name already exists (names are unique) |
 | `DeadlineExceeded` / `Canceled` | request timed out / was canceled |

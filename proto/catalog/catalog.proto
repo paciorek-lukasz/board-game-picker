@@ -61,6 +61,16 @@ message GetGameResponse {
     Game game = 1;
 }
 
+// GetGameAttributesRequest asks for the values a game may have. Only these categories and
+// mechanics are accepted, spelled exactly so (case included): GetGames filters, AddGame and
+// UpdateGame reject any other value with INVALID_ARGUMENT.
+message GetGameAttributesRequest {}
+
+message GetGameAttributesResponse {
+    repeated string categories = 1; // allowed values, sorted by name
+    repeated string mechanics = 2;  // allowed values, sorted by name
+}
+
 // AddGameRequest - id is assigned by the server
 message AddGameRequest {
     string type = 1;

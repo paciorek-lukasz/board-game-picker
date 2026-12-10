@@ -122,6 +122,12 @@ type GetGamesResponse struct {
 	Games []*Game
 }
 
+// GameAttributes are the values a game may have, each list sorted by name.
+type GameAttributes struct {
+	Categories []string
+	Mechanics  []string
+}
+
 type GameID int64
 
 func (id GameID) Valid() bool { return id > 0 }

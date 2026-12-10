@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"google.golang.org/grpc/codes"
@@ -34,11 +35,36 @@ func (f failingService) DeleteGame(context.Context, domain.GameID) (*domain.Dele
 	return nil, f.err
 }
 
+func (f failingService) GetGameAttributes(context.Context) (*domain.GameAttributes, error) {
+	return nil, f.err
+}
+
+type attributesService struct{ failingService }
+
+func (attributesService) GetGameAttributes(context.Context) (*domain.GameAttributes, error) {
+	return &domain.GameAttributes{Categories: []string{"Economic", "Party"}, Mechanics: []string{"Cooperative"}}, nil
+}
+
+func TestGrpcServer_GetGameAttributes(t *testing.T) {
+	response, err := NewGrpcServer(attributesService{}).GetGameAttributes(context.Background(), &pb.GetGameAttributesRequest{})
+
+	if err != nil {
+		t.Fatalf("GetGameAttributes: %v", err)
+	}
+	if !slices.Equal(response.GetCategories(), []string{"Economic", "Party"}) || !slices.Equal(response.GetMechanics(), []string{"Cooperative"}) {
+		t.Errorf("response = %v, want the lists of the service", response)
+	}
+}
+
 func TestGrpcServer_PassesServiceStatusToClient(t *testing.T) {
 	ctx := context.Background()
 
 	calls := map[string]func(s *GrpcServer) error{
-		"GetGame":    func(s *GrpcServer) error { _, err := s.GetGame(ctx, &pb.GetGameRequest{Id: 1}); return err },
+		"GetGame": func(s *GrpcServer) error { _, err := s.GetGame(ctx, &pb.GetGameRequest{Id: 1}); return err },
+		"GetGameAttributes": func(s *GrpcServer) error {
+			_, err := s.GetGameAttributes(ctx, &pb.GetGameAttributesRequest{})
+			return err
+		},
 		"GetGames":   func(s *GrpcServer) error { _, err := s.GetGames(ctx, &pb.GetGamesRequest{}); return err },
 		"AddGame":    func(s *GrpcServer) error { _, err := s.AddGame(ctx, &pb.AddGameRequest{Name: "Catan"}); return err },
 		"UpdateGame": func(s *GrpcServer) error { _, err := s.UpdateGame(ctx, &pb.UpdateGameRequest{Id: 1}); return err },

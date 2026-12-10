@@ -10,6 +10,7 @@ import (
 
 type domainService interface {
 	GetGame(ctx context.Context, id domain.GameID) (*domain.GetGameResponse, error)
+	GetGameAttributes(ctx context.Context) (*domain.GameAttributes, error)
 	GetGames(ctx context.Context, req *domain.GetGamesRequest) (*domain.GetGamesResponse, error)
 	AddGame(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error)
 	UpdateGame(ctx context.Context, req *domain.UpdateGameRequest) (*domain.UpdateGameResponse, error)
@@ -38,6 +39,18 @@ func (s *GrpcServer) GetGame(ctx context.Context, req *pb.GetGameRequest) (*pb.G
 	mappedResponse := mapDomainGetGameResponseToProto(resp)
 
 	return mappedResponse, nil
+}
+
+func (s *GrpcServer) GetGameAttributes(ctx context.Context, _ *pb.GetGameAttributesRequest) (*pb.GetGameAttributesResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+
+	attributes, err := s.domainService.GetGameAttributes(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GetGameAttributesResponse{Categories: attributes.Categories, Mechanics: attributes.Mechanics}, nil
 }
 
 func (s *GrpcServer) GetGames(ctx context.Context, req *pb.GetGamesRequest) (*pb.GetGamesResponse, error) {

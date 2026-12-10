@@ -435,6 +435,97 @@ func (x *GetGameResponse) GetGame() *Game {
 	return nil
 }
 
+// GetGameAttributesRequest asks for the values a game may have. Only these categories and
+// mechanics are accepted, spelled exactly so (case included): GetGames filters, AddGame and
+// UpdateGame reject any other value with INVALID_ARGUMENT.
+type GetGameAttributesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGameAttributesRequest) Reset() {
+	*x = GetGameAttributesRequest{}
+	mi := &file_proto_catalog_catalog_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGameAttributesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGameAttributesRequest) ProtoMessage() {}
+
+func (x *GetGameAttributesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_catalog_catalog_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGameAttributesRequest.ProtoReflect.Descriptor instead.
+func (*GetGameAttributesRequest) Descriptor() ([]byte, []int) {
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{4}
+}
+
+type GetGameAttributesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Categories    []string               `protobuf:"bytes,1,rep,name=categories,proto3" json:"categories,omitempty"` // allowed values, sorted by name
+	Mechanics     []string               `protobuf:"bytes,2,rep,name=mechanics,proto3" json:"mechanics,omitempty"`   // allowed values, sorted by name
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGameAttributesResponse) Reset() {
+	*x = GetGameAttributesResponse{}
+	mi := &file_proto_catalog_catalog_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGameAttributesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGameAttributesResponse) ProtoMessage() {}
+
+func (x *GetGameAttributesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_catalog_catalog_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGameAttributesResponse.ProtoReflect.Descriptor instead.
+func (*GetGameAttributesResponse) Descriptor() ([]byte, []int) {
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetGameAttributesResponse) GetCategories() []string {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
+}
+
+func (x *GetGameAttributesResponse) GetMechanics() []string {
+	if x != nil {
+		return x.Mechanics
+	}
+	return nil
+}
+
 // AddGameRequest - id is assigned by the server
 type AddGameRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -457,7 +548,7 @@ type AddGameRequest struct {
 
 func (x *AddGameRequest) Reset() {
 	*x = AddGameRequest{}
-	mi := &file_proto_catalog_catalog_proto_msgTypes[4]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -469,7 +560,7 @@ func (x *AddGameRequest) String() string {
 func (*AddGameRequest) ProtoMessage() {}
 
 func (x *AddGameRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_catalog_proto_msgTypes[4]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -482,7 +573,7 @@ func (x *AddGameRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddGameRequest.ProtoReflect.Descriptor instead.
 func (*AddGameRequest) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{4}
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *AddGameRequest) GetType() string {
@@ -585,7 +676,7 @@ type AddGameResponse struct {
 
 func (x *AddGameResponse) Reset() {
 	*x = AddGameResponse{}
-	mi := &file_proto_catalog_catalog_proto_msgTypes[5]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -597,7 +688,7 @@ func (x *AddGameResponse) String() string {
 func (*AddGameResponse) ProtoMessage() {}
 
 func (x *AddGameResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_catalog_proto_msgTypes[5]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -610,7 +701,7 @@ func (x *AddGameResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddGameResponse.ProtoReflect.Descriptor instead.
 func (*AddGameResponse) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{5}
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *AddGameResponse) GetGame() *Game {
@@ -629,7 +720,7 @@ type DeleteGameRequest struct {
 
 func (x *DeleteGameRequest) Reset() {
 	*x = DeleteGameRequest{}
-	mi := &file_proto_catalog_catalog_proto_msgTypes[6]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -641,7 +732,7 @@ func (x *DeleteGameRequest) String() string {
 func (*DeleteGameRequest) ProtoMessage() {}
 
 func (x *DeleteGameRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_catalog_proto_msgTypes[6]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -654,7 +745,7 @@ func (x *DeleteGameRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGameRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGameRequest) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{6}
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DeleteGameRequest) GetId() int64 {
@@ -673,7 +764,7 @@ type DeleteGameResponse struct {
 
 func (x *DeleteGameResponse) Reset() {
 	*x = DeleteGameResponse{}
-	mi := &file_proto_catalog_catalog_proto_msgTypes[7]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -685,7 +776,7 @@ func (x *DeleteGameResponse) String() string {
 func (*DeleteGameResponse) ProtoMessage() {}
 
 func (x *DeleteGameResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_catalog_proto_msgTypes[7]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -698,7 +789,7 @@ func (x *DeleteGameResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGameResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGameResponse) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{7}
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DeleteGameResponse) GetDeleted() bool {
@@ -731,7 +822,7 @@ type UpdateGameRequest struct {
 
 func (x *UpdateGameRequest) Reset() {
 	*x = UpdateGameRequest{}
-	mi := &file_proto_catalog_catalog_proto_msgTypes[8]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -743,7 +834,7 @@ func (x *UpdateGameRequest) String() string {
 func (*UpdateGameRequest) ProtoMessage() {}
 
 func (x *UpdateGameRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_catalog_proto_msgTypes[8]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -756,7 +847,7 @@ func (x *UpdateGameRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGameRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGameRequest) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{8}
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UpdateGameRequest) GetId() int64 {
@@ -866,7 +957,7 @@ type UpdateGameResponse struct {
 
 func (x *UpdateGameResponse) Reset() {
 	*x = UpdateGameResponse{}
-	mi := &file_proto_catalog_catalog_proto_msgTypes[9]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -878,7 +969,7 @@ func (x *UpdateGameResponse) String() string {
 func (*UpdateGameResponse) ProtoMessage() {}
 
 func (x *UpdateGameResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_catalog_proto_msgTypes[9]
+	mi := &file_proto_catalog_catalog_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -891,7 +982,7 @@ func (x *UpdateGameResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGameResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGameResponse) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{9}
+	return file_proto_catalog_catalog_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *UpdateGameResponse) GetGame() *Game {
@@ -941,7 +1032,13 @@ const file_proto_catalog_catalog_proto_rawDesc = "" +
 	"\x0eGetGameRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"4\n" +
 	"\x0fGetGameResponse\x12!\n" +
-	"\x04game\x18\x01 \x01(\v2\r.catalog.GameR\x04game\"\xbc\x04\n" +
+	"\x04game\x18\x01 \x01(\v2\r.catalog.GameR\x04game\"\x1a\n" +
+	"\x18GetGameAttributesRequest\"Y\n" +
+	"\x19GetGameAttributesResponse\x12\x1e\n" +
+	"\n" +
+	"categories\x18\x01 \x03(\tR\n" +
+	"categories\x12\x1c\n" +
+	"\tmechanics\x18\x02 \x03(\tR\tmechanics\"\xbc\x04\n" +
 	"\x0eAddGameRequest\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1039,29 +1136,31 @@ func file_proto_catalog_catalog_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_catalog_catalog_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_proto_catalog_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_proto_catalog_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_proto_catalog_catalog_proto_goTypes = []any{
-	(SortBy)(0),                // 0: catalog.SortBy
-	(SortOrder)(0),             // 1: catalog.SortOrder
-	(*GetGamesRequest)(nil),    // 2: catalog.GetGamesRequest
-	(*GetGamesResponse)(nil),   // 3: catalog.GetGamesResponse
-	(*GetGameRequest)(nil),     // 4: catalog.GetGameRequest
-	(*GetGameResponse)(nil),    // 5: catalog.GetGameResponse
-	(*AddGameRequest)(nil),     // 6: catalog.AddGameRequest
-	(*AddGameResponse)(nil),    // 7: catalog.AddGameResponse
-	(*DeleteGameRequest)(nil),  // 8: catalog.DeleteGameRequest
-	(*DeleteGameResponse)(nil), // 9: catalog.DeleteGameResponse
-	(*UpdateGameRequest)(nil),  // 10: catalog.UpdateGameRequest
-	(*UpdateGameResponse)(nil), // 11: catalog.UpdateGameResponse
-	(*Game)(nil),               // 12: catalog.Game
+	(SortBy)(0),                       // 0: catalog.SortBy
+	(SortOrder)(0),                    // 1: catalog.SortOrder
+	(*GetGamesRequest)(nil),           // 2: catalog.GetGamesRequest
+	(*GetGamesResponse)(nil),          // 3: catalog.GetGamesResponse
+	(*GetGameRequest)(nil),            // 4: catalog.GetGameRequest
+	(*GetGameResponse)(nil),           // 5: catalog.GetGameResponse
+	(*GetGameAttributesRequest)(nil),  // 6: catalog.GetGameAttributesRequest
+	(*GetGameAttributesResponse)(nil), // 7: catalog.GetGameAttributesResponse
+	(*AddGameRequest)(nil),            // 8: catalog.AddGameRequest
+	(*AddGameResponse)(nil),           // 9: catalog.AddGameResponse
+	(*DeleteGameRequest)(nil),         // 10: catalog.DeleteGameRequest
+	(*DeleteGameResponse)(nil),        // 11: catalog.DeleteGameResponse
+	(*UpdateGameRequest)(nil),         // 12: catalog.UpdateGameRequest
+	(*UpdateGameResponse)(nil),        // 13: catalog.UpdateGameResponse
+	(*Game)(nil),                      // 14: catalog.Game
 }
 var file_proto_catalog_catalog_proto_depIdxs = []int32{
 	0,  // 0: catalog.GetGamesRequest.sort_by:type_name -> catalog.SortBy
 	1,  // 1: catalog.GetGamesRequest.sort_order:type_name -> catalog.SortOrder
-	12, // 2: catalog.GetGamesResponse.games:type_name -> catalog.Game
-	12, // 3: catalog.GetGameResponse.game:type_name -> catalog.Game
-	12, // 4: catalog.AddGameResponse.game:type_name -> catalog.Game
-	12, // 5: catalog.UpdateGameResponse.game:type_name -> catalog.Game
+	14, // 2: catalog.GetGamesResponse.games:type_name -> catalog.Game
+	14, // 3: catalog.GetGameResponse.game:type_name -> catalog.Game
+	14, // 4: catalog.AddGameResponse.game:type_name -> catalog.Game
+	14, // 5: catalog.UpdateGameResponse.game:type_name -> catalog.Game
 	6,  // [6:6] is the sub-list for method output_type
 	6,  // [6:6] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
@@ -1076,15 +1175,15 @@ func file_proto_catalog_catalog_proto_init() {
 	}
 	file_proto_catalog_catalogmodels_proto_init()
 	file_proto_catalog_catalog_proto_msgTypes[0].OneofWrappers = []any{}
-	file_proto_catalog_catalog_proto_msgTypes[4].OneofWrappers = []any{}
-	file_proto_catalog_catalog_proto_msgTypes[8].OneofWrappers = []any{}
+	file_proto_catalog_catalog_proto_msgTypes[6].OneofWrappers = []any{}
+	file_proto_catalog_catalog_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_catalog_catalog_proto_rawDesc), len(file_proto_catalog_catalog_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

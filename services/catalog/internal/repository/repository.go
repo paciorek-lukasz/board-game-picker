@@ -17,6 +17,8 @@ type Repository interface {
 	// GetGames returns the requested page of games and the total number of games
 	// matching the filters (ignoring limit/offset). Both come from one consistent snapshot.
 	GetGames(ctx context.Context, filters *GameFilters) (games []*domain.Game, total int64, err error)
+	// GetGameAttributes returns the allowed categories and mechanics, sorted by name.
+	GetGameAttributes(ctx context.Context) (*domain.GameAttributes, error)
 	AddGame(ctx context.Context, req *domain.AddGameRequest) (*domain.AddGameResponse, error)
 	UpdateGame(ctx context.Context, req *domain.Game) (*domain.Game, error)
 	DeleteGame(ctx context.Context, id domain.GameID) error

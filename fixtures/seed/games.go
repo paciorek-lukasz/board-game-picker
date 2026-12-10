@@ -111,6 +111,10 @@ func load(ctx context.Context, conn *pgx.Conn, games []game) error {
 	}
 	defer tx.Rollback(context.Background()) //nolint:errcheck // no-op after commit
 
+	if err := checkAgainstDictionaries(ctx, tx, games); err != nil {
+		return err
+	}
+
 	for from := 0; from < len(games); from += batchSize {
 		to := min(from+batchSize, len(games))
 		chunk := games[from:to]

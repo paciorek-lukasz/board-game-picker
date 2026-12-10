@@ -31,8 +31,12 @@ func (s *Service) GetGame(ctx context.Context, id domain.GameID) (*domain.GetGam
 }
 
 func (s *Service) GetGames(ctx context.Context, req *domain.GetGamesRequest) (*domain.GetGamesResponse, error) {
-	if err := validateGetGamesRequest(req); err != nil {
+	attributeProblems, err := s.attributeViolations(ctx, req.Categories, req.Mechanics)
+	if err != nil {
 		return nil, err
+	}
+	if violations := append(getGamesViolations(req), attributeProblems...); len(violations) > 0 {
+		return nil, newBadRequestError(violations)
 	}
 
 	games, total, err := s.postgresRepository.GetGames(ctx, prepareGameFilters(req))

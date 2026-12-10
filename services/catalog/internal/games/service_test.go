@@ -18,6 +18,8 @@ type fakeRepository struct {
 	updateGameFn func(ctx context.Context, g *domain.Game) (*domain.Game, error)
 	deleteGameFn func(ctx context.Context, id domain.GameID) error
 
+	getGameAttributesFn func(ctx context.Context) (*domain.GameAttributes, error)
+
 	calls map[string]int
 	// last inputs
 	gotID      domain.GameID
@@ -63,6 +65,18 @@ func (f *fakeRepository) DeleteGame(ctx context.Context, id domain.GameID) error
 	f.count("DeleteGame")
 	f.gotID = id
 	return f.deleteGameFn(ctx, id)
+}
+
+// GetGameAttributes allows the values the tests use, unless a test says otherwise.
+func (f *fakeRepository) GetGameAttributes(ctx context.Context) (*domain.GameAttributes, error) {
+	f.count("GetGameAttributes")
+	if f.getGameAttributesFn != nil {
+		return f.getGameAttributesFn(ctx)
+	}
+	return &domain.GameAttributes{
+		Categories: []string{"Negotiation", "Strategy"},
+		Mechanics:  []string{"Dice Rolling", "Trading"},
+	}, nil
 }
 
 func newTestService(repo repository.Repository) *Service {
