@@ -22,17 +22,18 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Criteria - filters a recommendation must satisfy
+// Criteria of a recommendation. players_count, playing_time_max, min_age and min_bayes_average
+// are conditions every recommended game meets. mechanics and categories are preferences: they do
+// not exclude games, they order them. Only the values of catalog.GetGameAttributes are accepted,
+// spelled exactly so.
 type Criteria struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
-	PlayersCount    *int32                 `protobuf:"varint,1,opt,name=players_count,json=playersCount,proto3,oneof" json:"players_count,omitempty"`         // how many players will play
-	PlayingTimeMax  *int32                 `protobuf:"varint,2,opt,name=playing_time_max,json=playingTimeMax,proto3,oneof" json:"playing_time_max,omitempty"` // how many minutes we have tonight
-	MinBayesAverage *float64               `protobuf:"fixed64,3,opt,name=min_bayes_average,json=minBayesAverage,proto3,oneof" json:"min_bayes_average,omitempty"`
-	Mechanics       []string               `protobuf:"bytes,4,rep,name=mechanics,proto3" json:"mechanics,omitempty"`                                           // preferred mechanics
-	Categories      []string               `protobuf:"bytes,5,rep,name=categories,proto3" json:"categories,omitempty"`                                         // preferred categories
-	ExcludeOwned    *bool                  `protobuf:"varint,6,opt,name=exclude_owned,json=excludeOwned,proto3,oneof" json:"exclude_owned,omitempty"`          // skip games the user already owns
-	ExcludeBorrowed *bool                  `protobuf:"varint,7,opt,name=exclude_borrowed,json=excludeBorrowed,proto3,oneof" json:"exclude_borrowed,omitempty"` // skip games currently on loan
-	MinAge          *int32                 `protobuf:"varint,8,opt,name=min_age,json=minAge,proto3,oneof" json:"min_age,omitempty"`                            // youngest player's age
+	PlayersCount    *int32                 `protobuf:"varint,1,opt,name=players_count,json=playersCount,proto3,oneof" json:"players_count,omitempty"`             // how many players will play, at least 1 when set
+	PlayingTimeMax  *int32                 `protobuf:"varint,2,opt,name=playing_time_max,json=playingTimeMax,proto3,oneof" json:"playing_time_max,omitempty"`     // how many minutes we have, at least 1 when set
+	MinBayesAverage *float64               `protobuf:"fixed64,3,opt,name=min_bayes_average,json=minBayesAverage,proto3,oneof" json:"min_bayes_average,omitempty"` // 0-10
+	Mechanics       []string               `protobuf:"bytes,4,rep,name=mechanics,proto3" json:"mechanics,omitempty"`                                              // preferred mechanics
+	Categories      []string               `protobuf:"bytes,5,rep,name=categories,proto3" json:"categories,omitempty"`                                            // preferred categories
+	MinAge          *int32                 `protobuf:"varint,6,opt,name=min_age,json=minAge,proto3,oneof" json:"min_age,omitempty"`                               // youngest player's age, at least 1 when set
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -102,20 +103,6 @@ func (x *Criteria) GetCategories() []string {
 	return nil
 }
 
-func (x *Criteria) GetExcludeOwned() bool {
-	if x != nil && x.ExcludeOwned != nil {
-		return *x.ExcludeOwned
-	}
-	return false
-}
-
-func (x *Criteria) GetExcludeBorrowed() bool {
-	if x != nil && x.ExcludeBorrowed != nil {
-		return *x.ExcludeBorrowed
-	}
-	return false
-}
-
 func (x *Criteria) GetMinAge() int32 {
 	if x != nil && x.MinAge != nil {
 		return *x.MinAge
@@ -123,13 +110,20 @@ func (x *Criteria) GetMinAge() int32 {
 	return 0
 }
 
+// GetRecommendationRequest asks for base games the user does not have on the shelf (neither owned
+// nor on the wishlist). They are ordered by the number of preferences they match, then by bayes
+// average, and are chosen from the 500 best rated games that meet the conditions.
+//
+// Errors:
+//   - INVALID_ARGUMENT: bad user_id or criteria (details: google.rpc.BadRequest);
+//   - NOT_FOUND: no such user;
+//   - UNAVAILABLE: the users or catalog service cannot answer; repeat later.
 type GetRecommendationRequest struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	Criteria          *Criteria              `protobuf:"bytes,1,opt,name=criteria,proto3" json:"criteria,omitempty"`
-	Limit             int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`                                                  // how many recommendations to return
-	ExcludeExpansions bool                   `protobuf:"varint,3,opt,name=exclude_expansions,json=excludeExpansions,proto3" json:"exclude_expansions,omitempty"` // true = base games only, no expansions
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // required, greater than 0
+	Criteria      *Criteria              `protobuf:"bytes,2,opt,name=criteria,proto3" json:"criteria,omitempty"`            // unset = no conditions and no preferences
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetRecommendationRequest) Reset() {
@@ -162,6 +156,13 @@ func (*GetRecommendationRequest) Descriptor() ([]byte, []int) {
 	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{1}
 }
 
+func (x *GetRecommendationRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
 func (x *GetRecommendationRequest) GetCriteria() *Criteria {
 	if x != nil {
 		return x.Criteria
@@ -169,24 +170,9 @@ func (x *GetRecommendationRequest) GetCriteria() *Criteria {
 	return nil
 }
 
-func (x *GetRecommendationRequest) GetLimit() int32 {
-	if x != nil {
-		return x.Limit
-	}
-	return 0
-}
-
-func (x *GetRecommendationRequest) GetExcludeExpansions() bool {
-	if x != nil {
-		return x.ExcludeExpansions
-	}
-	return false
-}
-
 type GetRecommendationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Total         int64                  `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"` // how many games matched the criteria before limit, for "has more" checks
-	Games         []*catalog.Game        `protobuf:"bytes,2,rep,name=games,proto3" json:"games,omitempty"`
+	Games         []*catalog.Game        `protobuf:"bytes,1,rep,name=games,proto3" json:"games,omitempty"` // at most 10, best first; empty when nothing meets the conditions
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -219,13 +205,6 @@ func (x *GetRecommendationResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetRecommendationResponse.ProtoReflect.Descriptor instead.
 func (*GetRecommendationResponse) Descriptor() ([]byte, []int) {
 	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *GetRecommendationResponse) GetTotal() int64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
 }
 
 func (x *GetRecommendationResponse) GetGames() []*catalog.Game {
@@ -681,7 +660,7 @@ var File_proto_recommendgame_recommendgame_proto protoreflect.FileDescriptor
 
 const file_proto_recommendgame_recommendgame_proto_rawDesc = "" +
 	"\n" +
-	"'proto/recommendgame/recommendgame.proto\x12\rrecommendgame\x1a!proto/catalog/catalogmodels.proto\"\xba\x03\n" +
+	"'proto/recommendgame/recommendgame.proto\x12\rrecommendgame\x1a!proto/catalog/catalogmodels.proto\"\xb9\x02\n" +
 	"\bCriteria\x12(\n" +
 	"\rplayers_count\x18\x01 \x01(\x05H\x00R\fplayersCount\x88\x01\x01\x12-\n" +
 	"\x10playing_time_max\x18\x02 \x01(\x05H\x01R\x0eplayingTimeMax\x88\x01\x01\x12/\n" +
@@ -689,24 +668,18 @@ const file_proto_recommendgame_recommendgame_proto_rawDesc = "" +
 	"\tmechanics\x18\x04 \x03(\tR\tmechanics\x12\x1e\n" +
 	"\n" +
 	"categories\x18\x05 \x03(\tR\n" +
-	"categories\x12(\n" +
-	"\rexclude_owned\x18\x06 \x01(\bH\x03R\fexcludeOwned\x88\x01\x01\x12.\n" +
-	"\x10exclude_borrowed\x18\a \x01(\bH\x04R\x0fexcludeBorrowed\x88\x01\x01\x12\x1c\n" +
-	"\amin_age\x18\b \x01(\x05H\x05R\x06minAge\x88\x01\x01B\x10\n" +
+	"categories\x12\x1c\n" +
+	"\amin_age\x18\x06 \x01(\x05H\x03R\x06minAge\x88\x01\x01B\x10\n" +
 	"\x0e_players_countB\x13\n" +
 	"\x11_playing_time_maxB\x14\n" +
-	"\x12_min_bayes_averageB\x10\n" +
-	"\x0e_exclude_ownedB\x13\n" +
-	"\x11_exclude_borrowedB\n" +
+	"\x12_min_bayes_averageB\n" +
 	"\n" +
-	"\b_min_age\"\x94\x01\n" +
-	"\x18GetRecommendationRequest\x123\n" +
-	"\bcriteria\x18\x01 \x01(\v2\x17.recommendgame.CriteriaR\bcriteria\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12-\n" +
-	"\x12exclude_expansions\x18\x03 \x01(\bR\x11excludeExpansions\"V\n" +
-	"\x19GetRecommendationResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x03R\x05total\x12#\n" +
-	"\x05games\x18\x02 \x03(\v2\r.catalog.GameR\x05games\"\xb9\x01\n" +
+	"\b_min_age\"h\n" +
+	"\x18GetRecommendationRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x123\n" +
+	"\bcriteria\x18\x02 \x01(\v2\x17.recommendgame.CriteriaR\bcriteria\"@\n" +
+	"\x19GetRecommendationResponse\x12#\n" +
+	"\x05games\x18\x01 \x03(\v2\r.catalog.GameR\x05games\"\xb9\x01\n" +
 	"\x1eGetRandomGameForTonightRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12(\n" +
 	"\rplayers_count\x18\x02 \x01(\x05H\x00R\fplayersCount\x88\x01\x01\x12-\n" +

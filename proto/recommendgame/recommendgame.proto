@@ -6,27 +6,34 @@ import "proto/catalog/catalogmodels.proto";
 
 option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame";
 
-// Criteria - filters a recommendation must satisfy
+// Criteria of a recommendation. players_count, playing_time_max, min_age and min_bayes_average
+// are conditions every recommended game meets. mechanics and categories are preferences: they do
+// not exclude games, they order them. Only the values of catalog.GetGameAttributes are accepted,
+// spelled exactly so.
 message Criteria {
-    optional int32 players_count = 1;    // how many players will play
-    optional int32 playing_time_max = 2; // how many minutes we have tonight
-    optional double min_bayes_average = 3;
-    repeated string mechanics = 4;       // preferred mechanics
-    repeated string categories = 5;      // preferred categories
-    optional bool exclude_owned = 6;     // skip games the user already owns
-    optional bool exclude_borrowed = 7;  // skip games currently on loan
-    optional int32 min_age = 8;          // youngest player's age
+    optional int32 players_count = 1;       // how many players will play, at least 1 when set
+    optional int32 playing_time_max = 2;    // how many minutes we have, at least 1 when set
+    optional double min_bayes_average = 3;  // 0-10
+    repeated string mechanics = 4;          // preferred mechanics
+    repeated string categories = 5;         // preferred categories
+    optional int32 min_age = 6;             // youngest player's age, at least 1 when set
 }
 
+// GetRecommendationRequest asks for base games the user does not have on the shelf (neither owned
+// nor on the wishlist). They are ordered by the number of preferences they match, then by bayes
+// average, and are chosen from the 500 best rated games that meet the conditions.
+//
+// Errors:
+//  - INVALID_ARGUMENT: bad user_id or criteria (details: google.rpc.BadRequest);
+//  - NOT_FOUND: no such user;
+//  - UNAVAILABLE: the users or catalog service cannot answer; repeat later.
 message GetRecommendationRequest {
-    Criteria criteria = 1;
-    int32 limit = 2;             // how many recommendations to return
-    bool exclude_expansions = 3; // true = base games only, no expansions
+    int64 user_id = 1;      // required, greater than 0
+    Criteria criteria = 2;  // unset = no conditions and no preferences
 }
 
 message GetRecommendationResponse {
-    int64 total = 1; // how many games matched the criteria before limit, for "has more" checks
-    repeated catalog.Game games = 2;
+    repeated catalog.Game games = 1; // at most 10, best first; empty when nothing meets the conditions
 }
 
 // GetRandomGameForTonightRequest asks for one of the user's own games, drawn at random. Every owned

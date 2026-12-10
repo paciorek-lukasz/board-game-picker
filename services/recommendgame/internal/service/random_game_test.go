@@ -22,6 +22,9 @@ type fakeShelves struct {
 	err   error
 	block bool // wait until the context ends
 
+	started chan struct{} // closed when the shelf is asked for
+	waitFor chan struct{} // the answer waits for this to be closed
+
 	gotUserID  int64
 	gotSection domain.ShelfSection
 	calls      int
@@ -30,6 +33,9 @@ type fakeShelves struct {
 func (fake *fakeShelves) GetShelf(ctx context.Context, userID int64, section domain.ShelfSection) ([]domain.ShelfItem, error) {
 	fake.calls++
 	fake.gotUserID, fake.gotSection = userID, section
+	if err := meet(ctx, fake.started, fake.waitFor); err != nil {
+		return nil, err
+	}
 	if fake.block {
 		<-ctx.Done()
 		return nil, fmt.Errorf("%w: %w", domain.ErrUsersUnavailable, ctx.Err())
@@ -37,18 +43,53 @@ func (fake *fakeShelves) GetShelf(ctx context.Context, userID int64, section dom
 	return fake.items, fake.err
 }
 
-// fakeGames answers every query with the asked-for ids that are in matching.
+// meet announces that a call started and waits until the other one did too.
+func meet(ctx context.Context, started, waitFor chan struct{}) error {
+	if started == nil {
+		return nil
+	}
+	close(started)
+	select {
+	case <-waitFor:
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("the other call never started: %w", ctx.Err())
+	}
+}
+
+// fakeGames answers a query by ids with the asked-for ids that are in matching, and any other
+// query with candidates.
 type fakeGames struct {
 	matching map[int64]bool
 	err      error
 
-	queries []domain.GameQuery
+	candidates      []domain.Game
+	attributesError error
+	started         chan struct{}
+	waitFor         chan struct{}
+
+	queries        []domain.GameQuery
+	attributeCalls int
 }
 
-func (fake *fakeGames) GetGames(_ context.Context, query domain.GameQuery) ([]domain.Game, int64, error) {
+func (fake *fakeGames) GetGameAttributes(context.Context) (domain.GameAttributes, error) {
+	fake.attributeCalls++
+	return domain.GameAttributes{
+		Categories: []string{"Economic", "Party"},
+		Mechanics:  []string{"Cooperative", "Deck Building"},
+	}, fake.attributesError
+}
+
+func (fake *fakeGames) GetGames(ctx context.Context, query domain.GameQuery) ([]domain.Game, int64, error) {
 	fake.queries = append(fake.queries, query)
+	if err := meet(ctx, fake.started, fake.waitFor); err != nil {
+		return nil, 0, err
+	}
 	if fake.err != nil {
 		return nil, 0, fake.err
+	}
+	if query.IDs == nil {
+		return fake.candidates, int64(len(fake.candidates)), nil
 	}
 	var games []domain.Game
 	for _, id := range query.IDs {

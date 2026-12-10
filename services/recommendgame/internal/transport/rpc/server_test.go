@@ -23,6 +23,14 @@ type fakeRecommender struct {
 	err  error
 
 	gotRequest *domain.RandomGameRequest
+
+	recommended       []domain.Game
+	gotRecommendation *domain.RecommendationRequest
+}
+
+func (fake *fakeRecommender) GetRecommendation(_ context.Context, request *domain.RecommendationRequest) ([]domain.Game, error) {
+	fake.gotRecommendation = request
+	return fake.recommended, fake.err
 }
 
 func (fake *fakeRecommender) GetRandomGameForTonight(_ context.Context, request *domain.RandomGameRequest) (*domain.Game, error) {
@@ -83,6 +91,33 @@ func TestServer_GetRandomGameForTonight_PassesTheStatusAndDetailsOn(t *testing.T
 	}
 }
 
+func TestServer_GetRecommendation(t *testing.T) {
+	recommender := &fakeRecommender{recommended: []domain.Game{{ID: 2, Name: "Brass"}, {ID: 1, Name: "Azul"}}}
+	client := startServer(t, recommender)
+
+	response, err := client.GetRecommendation(context.Background(), &pb.GetRecommendationRequest{
+		UserId: 3, Criteria: &pb.Criteria{PlayersCount: proto.Int32(4)},
+	})
+
+	if err != nil || len(response.GetGames()) != 2 || response.GetGames()[0].GetName() != "Brass" || response.GetGames()[1].GetId() != 1 {
+		t.Errorf("got (%v, %v), want Brass then Azul", response, err)
+	}
+	want := &domain.RecommendationRequest{UserID: 3, PlayersCount: proto.Int32(4)}
+	if !reflect.DeepEqual(recommender.gotRecommendation, want) {
+		t.Errorf("service got %+v, want %+v", recommender.gotRecommendation, want)
+	}
+}
+
+func TestServer_GetRecommendation_PassesTheStatusOn(t *testing.T) {
+	client := startServer(t, &fakeRecommender{err: status.Error(codes.NotFound, "user not found")})
+
+	_, err := client.GetRecommendation(context.Background(), &pb.GetRecommendationRequest{UserId: 3})
+
+	if got := status.Convert(err); got.Code() != codes.NotFound || got.Message() != "user not found" {
+		t.Errorf("status = %v %q, want NotFound", got.Code(), got.Message())
+	}
+}
+
 // TestServer_RpcsNotWrittenYetAnswerUnimplemented documents what is still missing: these RPCs of
 // the contract exist and answer Unimplemented, not a made-up result. Each RPC leaves this test
 // when it gets its own tests.
@@ -90,10 +125,6 @@ func TestServer_RpcsNotWrittenYetAnswerUnimplemented(t *testing.T) {
 	client := startServer(t, &fakeRecommender{})
 
 	calls := map[string]func() error{
-		"GetRecommendation": func() error {
-			_, err := client.GetRecommendation(context.Background(), &pb.GetRecommendationRequest{})
-			return err
-		},
 		"GetBasedOnRatings": func() error {
 			_, err := client.GetBasedOnRatings(context.Background(), &pb.BasedOnRatingsRequest{})
 			return err

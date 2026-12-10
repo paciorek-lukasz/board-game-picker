@@ -14,6 +14,23 @@ func toDomainRandomGameRequest(request *pb.GetRandomGameForTonightRequest) *doma
 	}
 }
 
+func toDomainRecommendationRequest(request *pb.GetRecommendationRequest) *domain.RecommendationRequest {
+	criteria := request.GetCriteria()
+	if criteria == nil {
+		criteria = &pb.Criteria{}
+	}
+
+	return &domain.RecommendationRequest{
+		UserID:          request.GetUserId(),
+		PlayersCount:    criteria.PlayersCount,
+		PlayingTimeMax:  criteria.PlayingTimeMax,
+		MinAge:          criteria.MinAge,
+		MinBayesAverage: criteria.MinBayesAverage,
+		Mechanics:       criteria.GetMechanics(),
+		Categories:      criteria.GetCategories(),
+	}
+}
+
 func toProtoGame(game domain.Game) *catalogpb.Game {
 	protoGame := &catalogpb.Game{
 		Id:            game.ID,

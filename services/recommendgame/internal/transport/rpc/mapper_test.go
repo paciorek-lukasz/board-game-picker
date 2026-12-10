@@ -84,3 +84,36 @@ func TestToProtoGame(t *testing.T) {
 		})
 	}
 }
+
+func TestToDomainRecommendationRequest(t *testing.T) {
+	tests := []struct {
+		name    string
+		request *pb.GetRecommendationRequest
+		want    *domain.RecommendationRequest
+	}{
+		{
+			name:    "no criteria",
+			request: &pb.GetRecommendationRequest{UserId: 3},
+			want:    &domain.RecommendationRequest{UserID: 3},
+		},
+		{
+			name: "every criterion",
+			request: &pb.GetRecommendationRequest{UserId: 3, Criteria: &pb.Criteria{
+				PlayersCount: proto.Int32(4), PlayingTimeMax: proto.Int32(60), MinAge: proto.Int32(10),
+				MinBayesAverage: proto.Float64(0), Mechanics: []string{"Cooperative"}, Categories: []string{"Party"},
+			}},
+			want: &domain.RecommendationRequest{
+				UserID: 3, PlayersCount: proto.Int32(4), PlayingTimeMax: proto.Int32(60), MinAge: proto.Int32(10),
+				MinBayesAverage: proto.Float64(0), Mechanics: []string{"Cooperative"}, Categories: []string{"Party"},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := toDomainRecommendationRequest(tt.request); !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("got %+v, want %+v", got, tt.want)
+			}
+		})
+	}
+}

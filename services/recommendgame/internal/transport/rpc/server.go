@@ -11,6 +11,7 @@ import (
 // Recommender is the logic behind the RPCs. Its errors are gRPC status errors.
 type Recommender interface {
 	GetRandomGameForTonight(ctx context.Context, request *domain.RandomGameRequest) (*domain.Game, error)
+	GetRecommendation(ctx context.Context, request *domain.RecommendationRequest) ([]domain.Game, error)
 }
 
 // Server implements the RecommendGameService. The RPCs that are not written yet answer
@@ -30,4 +31,17 @@ func (server *Server) GetRandomGameForTonight(ctx context.Context, request *pb.G
 	}
 
 	return &pb.GetRandomGameForTonightResponse{Game: toProtoGame(*game)}, nil
+}
+
+func (server *Server) GetRecommendation(ctx context.Context, request *pb.GetRecommendationRequest) (*pb.GetRecommendationResponse, error) {
+	games, err := server.recommender.GetRecommendation(ctx, toDomainRecommendationRequest(request))
+	if err != nil {
+		return nil, err
+	}
+
+	response := &pb.GetRecommendationResponse{}
+	for _, game := range games {
+		response.Games = append(response.Games, toProtoGame(game))
+	}
+	return response, nil
 }

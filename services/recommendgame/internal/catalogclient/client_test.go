@@ -29,8 +29,9 @@ import (
 type fakeCatalog struct {
 	pb.UnimplementedCatalogServiceServer
 
-	getGamesFunc func(ctx context.Context, callNumber int32) (*pb.GetGamesResponse, error)
-	callCount    atomic.Int32
+	getGamesFunc      func(ctx context.Context, callNumber int32) (*pb.GetGamesResponse, error)
+	callCount         atomic.Int32
+	getAttributesFunc func(callNumber int32) (*pb.GetGameAttributesResponse, error)
 
 	mutex       sync.Mutex
 	lastRequest *pb.GetGamesRequest
@@ -302,4 +303,43 @@ func requestsEqual(got, want *pb.GetGamesRequest) bool {
 		got.GetLimit() == want.GetLimit() && got.GetOffset() == want.GetOffset() &&
 		got.GetMinUsersRated() == want.GetMinUsersRated() && len(got.GetMechanics()) == len(want.GetMechanics()) &&
 		got.GetNameContains() == want.GetNameContains()
+}
+
+func (fake *fakeCatalog) GetGameAttributes(context.Context, *pb.GetGameAttributesRequest) (*pb.GetGameAttributesResponse, error) {
+	return fake.getAttributesFunc(fake.callCount.Add(1))
+}
+
+func TestClient_GetGameAttributes_MapsTheAnswerAfterARetry(t *testing.T) {
+	fake := &fakeCatalog{getAttributesFunc: func(callNumber int32) (*pb.GetGameAttributesResponse, error) {
+		if callNumber == 1 {
+			return nil, status.Error(codes.Unavailable, "restarting")
+		}
+		return &pb.GetGameAttributesResponse{Categories: []string{"Economic"}, Mechanics: []string{"Cooperative"}}, nil
+	}}
+	client := startFakeCatalog(t, fake, nil)
+
+	got, err := client.GetGameAttributes(context.Background())
+
+	want := domain.GameAttributes{Categories: []string{"Economic"}, Mechanics: []string{"Cooperative"}}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("GetGameAttributes = (%+v, %v), want (%+v, nil)", got, err, want)
+	}
+	if fake.callCount.Load() != 2 {
+		t.Errorf("catalog received %d calls, want 2", fake.callCount.Load())
+	}
+}
+
+func TestClient_GetGameAttributes_Failures(t *testing.T) {
+	for code, wantOutage := range map[codes.Code]bool{codes.Unavailable: true, codes.Internal: false} {
+		fake := &fakeCatalog{getAttributesFunc: func(int32) (*pb.GetGameAttributesResponse, error) {
+			return nil, status.Error(code, "no")
+		}}
+		client := startFakeCatalog(t, fake, nil)
+
+		_, err := client.GetGameAttributes(context.Background())
+
+		if err == nil || errors.Is(err, domain.ErrCatalogUnavailable) != wantOutage {
+			t.Errorf("%v: err = %v, want outage = %v", code, err, wantOutage)
+		}
+	}
 }

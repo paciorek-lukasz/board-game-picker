@@ -18,6 +18,7 @@ type ShelfSource interface {
 // GameSource gives games of the catalog.
 type GameSource interface {
 	GetGames(ctx context.Context, query domain.GameQuery) (games []domain.Game, total int64, err error)
+	GetGameAttributes(ctx context.Context) (domain.GameAttributes, error)
 }
 
 type Service struct {

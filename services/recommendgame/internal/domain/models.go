@@ -87,3 +87,21 @@ type RandomGameRequest struct {
 	PlayersCount   *int32
 	PlayingTimeMax *int32 // minutes
 }
+
+// RecommendationRequest asks for games the user does not have yet. The nil conditions do not
+// restrict; Mechanics and Categories are preferences that order the games.
+type RecommendationRequest struct {
+	UserID          int64
+	PlayersCount    *int32
+	PlayingTimeMax  *int32 // minutes
+	MinAge          *int32 // age of the youngest player
+	MinBayesAverage *float64
+	Mechanics       []string
+	Categories      []string
+}
+
+// GameAttributes are the categories and mechanics a game may have.
+type GameAttributes struct {
+	Categories []string
+	Mechanics  []string
+}
