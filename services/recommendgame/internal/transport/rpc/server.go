@@ -12,6 +12,7 @@ import (
 type Recommender interface {
 	GetRandomGameForTonight(ctx context.Context, request *domain.RandomGameRequest) (*domain.Game, error)
 	GetRecommendation(ctx context.Context, request *domain.RecommendationRequest) ([]domain.Game, error)
+	GetSimilarGames(ctx context.Context, gameID int64) ([]domain.Game, error)
 }
 
 // Server implements the RecommendGameService. The RPCs that are not written yet answer
@@ -39,9 +40,14 @@ func (server *Server) GetRecommendation(ctx context.Context, request *pb.GetReco
 		return nil, err
 	}
 
-	response := &pb.GetRecommendationResponse{}
-	for _, game := range games {
-		response.Games = append(response.Games, toProtoGame(game))
+	return &pb.GetRecommendationResponse{Games: toProtoGames(games)}, nil
+}
+
+func (server *Server) GetSimilarGames(ctx context.Context, request *pb.SimilarGamesRequest) (*pb.SimilarGamesResponse, error) {
+	games, err := server.recommender.GetSimilarGames(ctx, request.GetGameId())
+	if err != nil {
+		return nil, err
 	}
-	return response, nil
+
+	return &pb.SimilarGamesResponse{Games: toProtoGames(games)}, nil
 }

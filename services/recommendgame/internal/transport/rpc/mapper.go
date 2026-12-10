@@ -31,6 +31,14 @@ func toDomainRecommendationRequest(request *pb.GetRecommendationRequest) *domain
 	}
 }
 
+func toProtoGames(games []domain.Game) []*catalogpb.Game {
+	var protoGames []*catalogpb.Game
+	for _, game := range games {
+		protoGames = append(protoGames, toProtoGame(game))
+	}
+	return protoGames
+}
+
 func toProtoGame(game domain.Game) *catalogpb.Game {
 	protoGame := &catalogpb.Game{
 		Id:            game.ID,

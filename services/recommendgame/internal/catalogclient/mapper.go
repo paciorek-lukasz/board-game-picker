@@ -13,6 +13,7 @@ func toProtoRequest(query domain.GameQuery) *pb.GetGamesRequest {
 		Types:      query.Types,
 		Categories: query.Categories,
 		Limit:      query.Limit,
+		Offset:     query.Offset,
 	}
 
 	if query.MinPlayers > 0 {

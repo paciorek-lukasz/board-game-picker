@@ -101,12 +101,12 @@ func TestClient_GetGames_SendsTheQueryAsFilters(t *testing.T) {
 			name: "every field",
 			query: domain.GameQuery{
 				IDs: []int64{3, 1}, Types: []string{"boardgame"}, MinPlayers: 2, MaxPlayers: 4, PlayingTimeMax: 60,
-				MinAge: 10, MinBayesAverage: 6.5, Categories: []string{"Strategy"}, Sort: domain.GameSortBestRated, Limit: 500,
+				MinAge: 10, MinBayesAverage: 6.5, Categories: []string{"Strategy"}, Sort: domain.GameSortBestRated, Limit: 500, Offset: 1000,
 			},
 			want: &pb.GetGamesRequest{
 				Ids: []int64{3, 1}, Types: []string{"boardgame"}, MinPlayers: ptr(int32(2)), MaxPlayers: ptr(int32(4)),
 				PlayingTimeMax: ptr(int32(60)), MinAge: ptr(int32(10)), MinBayesAverage: ptr(6.5), Categories: []string{"Strategy"},
-				SortBy: pb.SortBy_SORT_BY_BAYES_AVERAGE, SortOrder: pb.SortOrder_SORT_ORDER_DESC, Limit: 500,
+				SortBy: pb.SortBy_SORT_BY_BAYES_AVERAGE, SortOrder: pb.SortOrder_SORT_ORDER_DESC, Limit: 500, Offset: 1000,
 			},
 		},
 		{

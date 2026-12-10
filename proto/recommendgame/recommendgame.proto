@@ -74,18 +74,18 @@ message GameSource {
 
 // --- Similar games ---
 
+// SimilarGamesRequest asks for base games like the given one. Similarity is the share of the
+// mechanics and categories of both games that they have in common; equally similar games are
+// ordered by bayes average. All base games that share a category with the given one are compared.
+//
+// Errors:
+//  - INVALID_ARGUMENT: game_id is not greater than 0 (details: google.rpc.BadRequest);
+//  - NOT_FOUND: no such game;
+//  - UNAVAILABLE: the catalog service cannot answer; repeat later.
 message SimilarGamesRequest {
     int64 game_id = 1;
-    int32 limit = 2;
-    repeated string mechanics_to_weight = 3; // mechanics to give extra weight
 }
 
 message SimilarGamesResponse {
-    repeated SimilarGame games = 1;
-}
-
-message SimilarGame {
-    catalog.Game game = 1;
-    double score = 2;            // 0-1, how close to the original
-    repeated string reasons = 3; // why it is similar
+    repeated catalog.Game games = 1; // at most 10, most similar first
 }

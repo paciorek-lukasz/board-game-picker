@@ -26,6 +26,14 @@ type fakeRecommender struct {
 
 	recommended       []domain.Game
 	gotRecommendation *domain.RecommendationRequest
+
+	similar   []domain.Game
+	gotGameID int64
+}
+
+func (fake *fakeRecommender) GetSimilarGames(_ context.Context, gameID int64) ([]domain.Game, error) {
+	fake.gotGameID = gameID
+	return fake.similar, fake.err
 }
 
 func (fake *fakeRecommender) GetRecommendation(_ context.Context, request *domain.RecommendationRequest) ([]domain.Game, error) {
@@ -118,6 +126,27 @@ func TestServer_GetRecommendation_PassesTheStatusOn(t *testing.T) {
 	}
 }
 
+func TestServer_GetSimilarGames(t *testing.T) {
+	recommender := &fakeRecommender{similar: []domain.Game{{ID: 2, Name: "Brass"}, {ID: 1, Name: "Azul"}}}
+	client := startServer(t, recommender)
+
+	response, err := client.GetSimilarGames(context.Background(), &pb.SimilarGamesRequest{GameId: 7})
+
+	if err != nil || len(response.GetGames()) != 2 || response.GetGames()[0].GetName() != "Brass" || recommender.gotGameID != 7 {
+		t.Errorf("got (%v, %v) for game %d, want Brass then Azul for game 7", response, err, recommender.gotGameID)
+	}
+}
+
+func TestServer_GetSimilarGames_PassesTheStatusOn(t *testing.T) {
+	client := startServer(t, &fakeRecommender{err: status.Error(codes.NotFound, "game not found")})
+
+	_, err := client.GetSimilarGames(context.Background(), &pb.SimilarGamesRequest{GameId: 7})
+
+	if got := status.Convert(err); got.Code() != codes.NotFound || got.Message() != "game not found" {
+		t.Errorf("status = %v %q, want NotFound", got.Code(), got.Message())
+	}
+}
+
 // TestServer_RpcsNotWrittenYetAnswerUnimplemented documents what is still missing: these RPCs of
 // the contract exist and answer Unimplemented, not a made-up result. Each RPC leaves this test
 // when it gets its own tests.
@@ -127,10 +156,6 @@ func TestServer_RpcsNotWrittenYetAnswerUnimplemented(t *testing.T) {
 	calls := map[string]func() error{
 		"GetBasedOnRatings": func() error {
 			_, err := client.GetBasedOnRatings(context.Background(), &pb.BasedOnRatingsRequest{})
-			return err
-		},
-		"GetSimilarGames": func() error {
-			_, err := client.GetSimilarGames(context.Background(), &pb.SimilarGamesRequest{})
 			return err
 		},
 	}

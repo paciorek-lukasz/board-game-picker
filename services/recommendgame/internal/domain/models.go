@@ -62,6 +62,7 @@ type GameQuery struct {
 	Categories      []string // at least one of them
 	Sort            GameSort
 	Limit           int32 // the page size, at most 500
+	Offset          int32 // games to skip
 }
 
 // ShelfSection says where a game is on a user's shelf.

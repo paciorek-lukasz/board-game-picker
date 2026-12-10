@@ -1,0 +1,52 @@
+package scoring
+
+import (
+	"reflect"
+	"slices"
+	"testing"
+
+	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/domain"
+)
+
+func TestRankBySimilarity(t *testing.T) {
+	// the base game has the features A, B and C
+	base := ratedGame(1, 7, []string{"A", "B"}, []string{"C"})
+	x := ratedGame(2, 6, []string{"A", "B"}, []string{"C"})                // 3 of 3
+	y := ratedGame(3, 6, []string{"A", "B"}, nil)                          // 2 of 3
+	z := ratedGame(4, 9, []string{"A", "B", "D", "E"}, []string{"F"})      // 2 of 6
+	unrelated := ratedGame(5, 9, []string{"D"}, []string{"F"})             // nothing in common
+	sameNames := ratedGame(6, 9, []string{"C"}, []string{"A", "B"})        // names match, kinds do not
+	betterY := ratedGame(7, 8, []string{"A", "B"}, nil)                    // as similar as y, rated better
+	sameAsY := ratedGame(8, 6, []string{"A", "B"}, nil)                    // as similar and rated as y
+	halfOfTwice := ratedGame(9, 5, []string{"A", "B", "D"}, []string{"C"}) // 3 of 4
+
+	tests := []struct {
+		name       string
+		candidates []domain.Game
+		limit      int
+		want       []int64
+	}{
+		{name: "the larger the common share, the more similar", candidates: []domain.Game{z, y, x}, limit: 10, want: []int64{2, 3, 4}},
+		{name: "shares are compared, not counts", candidates: []domain.Game{y, halfOfTwice}, limit: 10, want: []int64{9, 3}},
+		{name: "equally similar by rating, then id", candidates: []domain.Game{sameAsY, y, betterY}, limit: 10, want: []int64{7, 3, 8}},
+		{name: "the base game is not similar to itself", candidates: []domain.Game{base, x}, limit: 10, want: []int64{2}},
+		{name: "games with nothing in common are left out", candidates: []domain.Game{unrelated, sameNames, y}, limit: 10, want: []int64{3}},
+		{name: "cut to the limit", candidates: []domain.Game{z, y, x}, limit: 2, want: []int64{2, 3}},
+		{name: "no candidates", candidates: nil, limit: 10, want: []int64{}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			before := slices.Clone(tt.candidates)
+
+			got := RankBySimilarity(base, tt.candidates, tt.limit)
+
+			if !reflect.DeepEqual(idsOf(got), tt.want) {
+				t.Errorf("ids = %v, want %v", idsOf(got), tt.want)
+			}
+			if !reflect.DeepEqual(tt.candidates, before) {
+				t.Errorf("the input was changed: %v", idsOf(tt.candidates))
+			}
+		})
+	}
+}
