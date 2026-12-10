@@ -79,3 +79,11 @@ type ShelfItem struct {
 	Section ShelfSection
 	Rating  int32 // 1-10, 0 = the user did not rate the game
 }
+
+// RandomGameRequest asks for one of the user's owned games for tonight. A nil condition does
+// not restrict the choice.
+type RandomGameRequest struct {
+	UserID         int64
+	PlayersCount   *int32
+	PlayingTimeMax *int32 // minutes
+}

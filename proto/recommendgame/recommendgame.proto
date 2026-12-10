@@ -29,18 +29,23 @@ message GetRecommendationResponse {
     repeated catalog.Game games = 2;
 }
 
+// GetRandomGameForTonightRequest asks for one of the user's own games, drawn at random. Every owned
+// base game that meets the conditions has the same chance. A condition that is not set does not
+// restrict; a game whose data the catalog lacks does not meet a condition on that data.
+//
+// Errors:
+//  - INVALID_ARGUMENT: bad user_id, players_count or playing_time_max (details: google.rpc.BadRequest);
+//  - NOT_FOUND: no such user, no owned games (google.rpc.ErrorInfo reason NO_OWNED_GAMES) or no
+//    owned game meets the conditions (reason NO_MATCHING_GAMES);
+//  - UNAVAILABLE: the users or catalog service cannot answer; repeat later.
 message GetRandomGameForTonightRequest {
-    optional int32 players_count = 1;  // how many players will play
-    optional int32 playing_time_max = 2; // how many minutes we have tonight
-    bool exclude_owned = 3;            // skip games the user already owns
-    bool only_owned = 4;               // only pick from games the user owns
-    bool exclude_borrowed = 5;         // skip games currently on loan
+    int64 user_id = 1;                   // required, greater than 0
+    optional int32 players_count = 2;    // how many players will play, at least 1 when set
+    optional int32 playing_time_max = 3; // how many minutes we have tonight, at least 1 when set
 }
 
 message GetRandomGameForTonightResponse {
     catalog.Game game = 1;
-    // why this game - useful for debugging and for the recommendation UI
-    string reason = 2;
 }
 
 // Recommendations based on what the user already rated

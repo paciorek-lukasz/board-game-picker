@@ -235,15 +235,22 @@ func (x *GetRecommendationResponse) GetGames() []*catalog.Game {
 	return nil
 }
 
+// GetRandomGameForTonightRequest asks for one of the user's own games, drawn at random. Every owned
+// base game that meets the conditions has the same chance. A condition that is not set does not
+// restrict; a game whose data the catalog lacks does not meet a condition on that data.
+//
+// Errors:
+//   - INVALID_ARGUMENT: bad user_id, players_count or playing_time_max (details: google.rpc.BadRequest);
+//   - NOT_FOUND: no such user, no owned games (google.rpc.ErrorInfo reason NO_OWNED_GAMES) or no
+//     owned game meets the conditions (reason NO_MATCHING_GAMES);
+//   - UNAVAILABLE: the users or catalog service cannot answer; repeat later.
 type GetRandomGameForTonightRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	PlayersCount    *int32                 `protobuf:"varint,1,opt,name=players_count,json=playersCount,proto3,oneof" json:"players_count,omitempty"`         // how many players will play
-	PlayingTimeMax  *int32                 `protobuf:"varint,2,opt,name=playing_time_max,json=playingTimeMax,proto3,oneof" json:"playing_time_max,omitempty"` // how many minutes we have tonight
-	ExcludeOwned    bool                   `protobuf:"varint,3,opt,name=exclude_owned,json=excludeOwned,proto3" json:"exclude_owned,omitempty"`               // skip games the user already owns
-	OnlyOwned       bool                   `protobuf:"varint,4,opt,name=only_owned,json=onlyOwned,proto3" json:"only_owned,omitempty"`                        // only pick from games the user owns
-	ExcludeBorrowed bool                   `protobuf:"varint,5,opt,name=exclude_borrowed,json=excludeBorrowed,proto3" json:"exclude_borrowed,omitempty"`      // skip games currently on loan
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	UserId         int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                                 // required, greater than 0
+	PlayersCount   *int32                 `protobuf:"varint,2,opt,name=players_count,json=playersCount,proto3,oneof" json:"players_count,omitempty"`         // how many players will play, at least 1 when set
+	PlayingTimeMax *int32                 `protobuf:"varint,3,opt,name=playing_time_max,json=playingTimeMax,proto3,oneof" json:"playing_time_max,omitempty"` // how many minutes we have tonight, at least 1 when set
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetRandomGameForTonightRequest) Reset() {
@@ -276,6 +283,13 @@ func (*GetRandomGameForTonightRequest) Descriptor() ([]byte, []int) {
 	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{3}
 }
 
+func (x *GetRandomGameForTonightRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
 func (x *GetRandomGameForTonightRequest) GetPlayersCount() int32 {
 	if x != nil && x.PlayersCount != nil {
 		return *x.PlayersCount
@@ -290,32 +304,9 @@ func (x *GetRandomGameForTonightRequest) GetPlayingTimeMax() int32 {
 	return 0
 }
 
-func (x *GetRandomGameForTonightRequest) GetExcludeOwned() bool {
-	if x != nil {
-		return x.ExcludeOwned
-	}
-	return false
-}
-
-func (x *GetRandomGameForTonightRequest) GetOnlyOwned() bool {
-	if x != nil {
-		return x.OnlyOwned
-	}
-	return false
-}
-
-func (x *GetRandomGameForTonightRequest) GetExcludeBorrowed() bool {
-	if x != nil {
-		return x.ExcludeBorrowed
-	}
-	return false
-}
-
 type GetRandomGameForTonightResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Game  *catalog.Game          `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`
-	// why this game - useful for debugging and for the recommendation UI
-	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Game          *catalog.Game          `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -355,13 +346,6 @@ func (x *GetRandomGameForTonightResponse) GetGame() *catalog.Game {
 		return x.Game
 	}
 	return nil
-}
-
-func (x *GetRandomGameForTonightResponse) GetReason() string {
-	if x != nil {
-		return x.Reason
-	}
-	return ""
 }
 
 // Recommendations based on what the user already rated
@@ -722,19 +706,15 @@ const file_proto_recommendgame_recommendgame_proto_rawDesc = "" +
 	"\x12exclude_expansions\x18\x03 \x01(\bR\x11excludeExpansions\"V\n" +
 	"\x19GetRecommendationResponse\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12#\n" +
-	"\x05games\x18\x02 \x03(\v2\r.catalog.GameR\x05games\"\x8f\x02\n" +
-	"\x1eGetRandomGameForTonightRequest\x12(\n" +
-	"\rplayers_count\x18\x01 \x01(\x05H\x00R\fplayersCount\x88\x01\x01\x12-\n" +
-	"\x10playing_time_max\x18\x02 \x01(\x05H\x01R\x0eplayingTimeMax\x88\x01\x01\x12#\n" +
-	"\rexclude_owned\x18\x03 \x01(\bR\fexcludeOwned\x12\x1d\n" +
-	"\n" +
-	"only_owned\x18\x04 \x01(\bR\tonlyOwned\x12)\n" +
-	"\x10exclude_borrowed\x18\x05 \x01(\bR\x0fexcludeBorrowedB\x10\n" +
+	"\x05games\x18\x02 \x03(\v2\r.catalog.GameR\x05games\"\xb9\x01\n" +
+	"\x1eGetRandomGameForTonightRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12(\n" +
+	"\rplayers_count\x18\x02 \x01(\x05H\x00R\fplayersCount\x88\x01\x01\x12-\n" +
+	"\x10playing_time_max\x18\x03 \x01(\x05H\x01R\x0eplayingTimeMax\x88\x01\x01B\x10\n" +
 	"\x0e_players_countB\x13\n" +
-	"\x11_playing_time_max\"\\\n" +
+	"\x11_playing_time_max\"D\n" +
 	"\x1fGetRandomGameForTonightResponse\x12!\n" +
-	"\x04game\x18\x01 \x01(\v2\r.catalog.GameR\x04game\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"y\n" +
+	"\x04game\x18\x01 \x01(\v2\r.catalog.GameR\x04game\"y\n" +
 	"\x15BasedOnRatingsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\"\n" +
 	"\n" +

@@ -21,6 +21,7 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/catalogclient"
 	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/config"
 	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/resilience"
+	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/service"
 	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/transport/rpc"
 	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/usersclient"
 )
@@ -78,8 +79,8 @@ func run() error {
 
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
 
-	// the clients are handed to the service together with its first RPC
-	pb.RegisterRecommendGameServiceServer(grpcServer, rpc.NewGrpcServer())
+	recommendService := service.New(users, catalog, settings.RequestTimeout)
+	pb.RegisterRecommendGameServiceServer(grpcServer, rpc.NewGrpcServer(recommendService))
 
 	healthServer := health.NewServer()
 	healthpb.RegisterHealthServer(grpcServer, healthServer)
