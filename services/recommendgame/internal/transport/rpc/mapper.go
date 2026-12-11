@@ -31,6 +31,10 @@ func toDomainRecommendationRequest(request *pb.GetRecommendationRequest) *domain
 	}
 }
 
+func toDomainBasedOnRatingsRequest(request *pb.BasedOnRatingsRequest) *domain.BasedOnRatingsRequest {
+	return &domain.BasedOnRatingsRequest{UserID: request.GetUserId(), MinRating: request.MinRating}
+}
+
 func toProtoGames(games []domain.Game) []*catalogpb.Game {
 	var protoGames []*catalogpb.Game
 	for _, game := range games {

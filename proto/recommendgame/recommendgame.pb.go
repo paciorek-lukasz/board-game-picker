@@ -327,12 +327,21 @@ func (x *GetRandomGameForTonightResponse) GetGame() *catalog.Game {
 	return nil
 }
 
-// Recommendations based on what the user already rated
+// BasedOnRatingsRequest asks for base games like the ones the user rated high. The liked games
+// are those on the shelf (any section) rated min_rating or higher. A candidate is as good as its
+// similarity to the closest liked game (see SimilarGamesRequest); equally similar games are
+// ordered by bayes average. Games on the shelf are never recommended.
+//
+// Errors:
+//   - INVALID_ARGUMENT: bad user_id or min_rating (details: google.rpc.BadRequest);
+//   - NOT_FOUND: no such user;
+//   - FAILED_PRECONDITION: fewer than 3 liked games
+//     (details: google.rpc.ErrorInfo, reason NOT_ENOUGH_RATINGS);
+//   - UNAVAILABLE: the users or catalog service cannot answer; repeat later.
 type BasedOnRatingsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	MinRating     *int32                 `protobuf:"varint,2,opt,name=min_rating,json=minRating,proto3,oneof" json:"min_rating,omitempty"` // minimum personal rating (only liked games)
-	Limit         int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                // required, greater than 0
+	MinRating     *int32                 `protobuf:"varint,2,opt,name=min_rating,json=minRating,proto3,oneof" json:"min_rating,omitempty"` // 1-10, unset = 7
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -381,17 +390,9 @@ func (x *BasedOnRatingsRequest) GetMinRating() int32 {
 	return 0
 }
 
-func (x *BasedOnRatingsRequest) GetLimit() int32 {
-	if x != nil {
-		return x.Limit
-	}
-	return 0
-}
-
 type BasedOnRatingsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Games         []*catalog.Game        `protobuf:"bytes,1,rep,name=games,proto3" json:"games,omitempty"`
-	Sources       []*GameSource          `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"` // which games drove the recommendations
+	Games         []*catalog.Game        `protobuf:"bytes,1,rep,name=games,proto3" json:"games,omitempty"` // at most 10, most similar first
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -433,65 +434,6 @@ func (x *BasedOnRatingsResponse) GetGames() []*catalog.Game {
 	return nil
 }
 
-func (x *BasedOnRatingsResponse) GetSources() []*GameSource {
-	if x != nil {
-		return x.Sources
-	}
-	return nil
-}
-
-type GameSource struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Game          *catalog.Game          `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`
-	Rating        int32                  `protobuf:"varint,2,opt,name=rating,proto3" json:"rating,omitempty"` // the user's personal rating that produced this recommendation
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GameSource) Reset() {
-	*x = GameSource{}
-	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GameSource) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GameSource) ProtoMessage() {}
-
-func (x *GameSource) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GameSource.ProtoReflect.Descriptor instead.
-func (*GameSource) Descriptor() ([]byte, []int) {
-	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *GameSource) GetGame() *catalog.Game {
-	if x != nil {
-		return x.Game
-	}
-	return nil
-}
-
-func (x *GameSource) GetRating() int32 {
-	if x != nil {
-		return x.Rating
-	}
-	return 0
-}
-
 // SimilarGamesRequest asks for base games like the given one. Similarity is the share of the
 // mechanics and categories of both games that they have in common; equally similar games are
 // ordered by bayes average. All base games that share a category with the given one are compared.
@@ -509,7 +451,7 @@ type SimilarGamesRequest struct {
 
 func (x *SimilarGamesRequest) Reset() {
 	*x = SimilarGamesRequest{}
-	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[8]
+	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -521,7 +463,7 @@ func (x *SimilarGamesRequest) String() string {
 func (*SimilarGamesRequest) ProtoMessage() {}
 
 func (x *SimilarGamesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[8]
+	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -534,7 +476,7 @@ func (x *SimilarGamesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimilarGamesRequest.ProtoReflect.Descriptor instead.
 func (*SimilarGamesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{8}
+	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SimilarGamesRequest) GetGameId() int64 {
@@ -553,7 +495,7 @@ type SimilarGamesResponse struct {
 
 func (x *SimilarGamesResponse) Reset() {
 	*x = SimilarGamesResponse{}
-	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[9]
+	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -565,7 +507,7 @@ func (x *SimilarGamesResponse) String() string {
 func (*SimilarGamesResponse) ProtoMessage() {}
 
 func (x *SimilarGamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[9]
+	mi := &file_proto_recommendgame_recommendgame_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -578,7 +520,7 @@ func (x *SimilarGamesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimilarGamesResponse.ProtoReflect.Descriptor instead.
 func (*SimilarGamesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{9}
+	return file_proto_recommendgame_recommendgame_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SimilarGamesResponse) GetGames() []*catalog.Game {
@@ -619,20 +561,14 @@ const file_proto_recommendgame_recommendgame_proto_rawDesc = "" +
 	"\x0e_players_countB\x13\n" +
 	"\x11_playing_time_max\"D\n" +
 	"\x1fGetRandomGameForTonightResponse\x12!\n" +
-	"\x04game\x18\x01 \x01(\v2\r.catalog.GameR\x04game\"y\n" +
+	"\x04game\x18\x01 \x01(\v2\r.catalog.GameR\x04game\"c\n" +
 	"\x15BasedOnRatingsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\"\n" +
 	"\n" +
-	"min_rating\x18\x02 \x01(\x05H\x00R\tminRating\x88\x01\x01\x12\x14\n" +
-	"\x05limit\x18\x03 \x01(\x05R\x05limitB\r\n" +
-	"\v_min_rating\"r\n" +
+	"min_rating\x18\x02 \x01(\x05H\x00R\tminRating\x88\x01\x01B\r\n" +
+	"\v_min_rating\"=\n" +
 	"\x16BasedOnRatingsResponse\x12#\n" +
-	"\x05games\x18\x01 \x03(\v2\r.catalog.GameR\x05games\x123\n" +
-	"\asources\x18\x02 \x03(\v2\x19.recommendgame.GameSourceR\asources\"G\n" +
-	"\n" +
-	"GameSource\x12!\n" +
-	"\x04game\x18\x01 \x01(\v2\r.catalog.GameR\x04game\x12\x16\n" +
-	"\x06rating\x18\x02 \x01(\x05R\x06rating\".\n" +
+	"\x05games\x18\x01 \x03(\v2\r.catalog.GameR\x05games\".\n" +
 	"\x13SimilarGamesRequest\x12\x17\n" +
 	"\agame_id\x18\x01 \x01(\x03R\x06gameId\";\n" +
 	"\x14SimilarGamesResponse\x12#\n" +
@@ -650,7 +586,7 @@ func file_proto_recommendgame_recommendgame_proto_rawDescGZIP() []byte {
 	return file_proto_recommendgame_recommendgame_proto_rawDescData
 }
 
-var file_proto_recommendgame_recommendgame_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_proto_recommendgame_recommendgame_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_proto_recommendgame_recommendgame_proto_goTypes = []any{
 	(*Criteria)(nil),                        // 0: recommendgame.Criteria
 	(*GetRecommendationRequest)(nil),        // 1: recommendgame.GetRecommendationRequest
@@ -659,24 +595,21 @@ var file_proto_recommendgame_recommendgame_proto_goTypes = []any{
 	(*GetRandomGameForTonightResponse)(nil), // 4: recommendgame.GetRandomGameForTonightResponse
 	(*BasedOnRatingsRequest)(nil),           // 5: recommendgame.BasedOnRatingsRequest
 	(*BasedOnRatingsResponse)(nil),          // 6: recommendgame.BasedOnRatingsResponse
-	(*GameSource)(nil),                      // 7: recommendgame.GameSource
-	(*SimilarGamesRequest)(nil),             // 8: recommendgame.SimilarGamesRequest
-	(*SimilarGamesResponse)(nil),            // 9: recommendgame.SimilarGamesResponse
-	(*catalog.Game)(nil),                    // 10: catalog.Game
+	(*SimilarGamesRequest)(nil),             // 7: recommendgame.SimilarGamesRequest
+	(*SimilarGamesResponse)(nil),            // 8: recommendgame.SimilarGamesResponse
+	(*catalog.Game)(nil),                    // 9: catalog.Game
 }
 var file_proto_recommendgame_recommendgame_proto_depIdxs = []int32{
-	0,  // 0: recommendgame.GetRecommendationRequest.criteria:type_name -> recommendgame.Criteria
-	10, // 1: recommendgame.GetRecommendationResponse.games:type_name -> catalog.Game
-	10, // 2: recommendgame.GetRandomGameForTonightResponse.game:type_name -> catalog.Game
-	10, // 3: recommendgame.BasedOnRatingsResponse.games:type_name -> catalog.Game
-	7,  // 4: recommendgame.BasedOnRatingsResponse.sources:type_name -> recommendgame.GameSource
-	10, // 5: recommendgame.GameSource.game:type_name -> catalog.Game
-	10, // 6: recommendgame.SimilarGamesResponse.games:type_name -> catalog.Game
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	0, // 0: recommendgame.GetRecommendationRequest.criteria:type_name -> recommendgame.Criteria
+	9, // 1: recommendgame.GetRecommendationResponse.games:type_name -> catalog.Game
+	9, // 2: recommendgame.GetRandomGameForTonightResponse.game:type_name -> catalog.Game
+	9, // 3: recommendgame.BasedOnRatingsResponse.games:type_name -> catalog.Game
+	9, // 4: recommendgame.SimilarGamesResponse.games:type_name -> catalog.Game
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_proto_recommendgame_recommendgame_proto_init() }
@@ -693,7 +626,7 @@ func file_proto_recommendgame_recommendgame_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_recommendgame_recommendgame_proto_rawDesc), len(file_proto_recommendgame_recommendgame_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -13,10 +13,10 @@ type Recommender interface {
 	GetRandomGameForTonight(ctx context.Context, request *domain.RandomGameRequest) (*domain.Game, error)
 	GetRecommendation(ctx context.Context, request *domain.RecommendationRequest) ([]domain.Game, error)
 	GetSimilarGames(ctx context.Context, gameID int64) ([]domain.Game, error)
+	GetBasedOnRatings(ctx context.Context, request *domain.BasedOnRatingsRequest) ([]domain.Game, error)
 }
 
-// Server implements the RecommendGameService. The RPCs that are not written yet answer
-// Unimplemented.
+// Server implements the RecommendGameService.
 type Server struct {
 	pb.UnimplementedRecommendGameServiceServer
 
@@ -50,4 +50,13 @@ func (server *Server) GetSimilarGames(ctx context.Context, request *pb.SimilarGa
 	}
 
 	return &pb.SimilarGamesResponse{Games: toProtoGames(games)}, nil
+}
+
+func (server *Server) GetBasedOnRatings(ctx context.Context, request *pb.BasedOnRatingsRequest) (*pb.BasedOnRatingsResponse, error) {
+	games, err := server.recommender.GetBasedOnRatings(ctx, toDomainBasedOnRatingsRequest(request))
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.BasedOnRatingsResponse{Games: toProtoGames(games)}, nil
 }

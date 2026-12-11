@@ -13,5 +13,5 @@ Pojęcia używane w kodzie, proto i README. Nazywamy rzeczy tak samo wszędzie.
 | **Pula kandydatów** (candidate pool) | Do 500 gier spełniających twarde warunki, o najwyższym `bayes_average`, z których wybieramy najwyżej 10. |
 | **Losowanie na wieczór** (game for tonight) | Jednostajny wybór (równe szanse) jednej posiadanej gry spełniającej warunki (gracze, czas). |
 | **Podobna gra** (similar game) | Gra o podobnym zestawie `mechanics` i `categories`: im większa część cech obu gier jest wspólna (Jaccard), tym podobniejsza. |
-| **Profil upodobań** (taste profile) | Ważona oceną suma `mechanics` i `categories` z gier ocenionych przez użytkownika na ≥ `min_rating`. |
+| **Lubiana gra** (liked game) | Gra z półki oceniona przez użytkownika na ≥ `min_rating` (domyślnie 7). `GetBasedOnRatings` szuka gier podobnych do lubianych. |
 | **Powód** (reason) | Krótki, czytelny dla człowieka tekst, dlaczego gra pasuje. Losowanie i rekomendacja ich nie mają. |

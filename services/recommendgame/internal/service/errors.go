@@ -101,6 +101,26 @@ func noMatchingGamesError(ownedCount int, request *domain.RandomGameRequest) err
 		&errdetails.ErrorInfo{Reason: "NO_MATCHING_GAMES", Domain: errorDomain, Metadata: metadata})
 }
 
+func notEnoughRatingsError(likedCount int, minRating int32) error {
+	missing := minLikedGames - likedCount
+	games := "games"
+	if missing == 1 {
+		games = "game"
+	}
+	message := fmt.Sprintf("rate %d more %s at least %d: recommendations need %d such games, you have %d",
+		missing, games, minRating, minLikedGames, likedCount)
+
+	return statusErrorWithDetail(codes.FailedPrecondition, message, &errdetails.ErrorInfo{
+		Reason: "NOT_ENOUGH_RATINGS",
+		Domain: errorDomain,
+		Metadata: map[string]string{
+			"liked_games":    strconv.Itoa(likedCount),
+			"required_games": strconv.Itoa(minLikedGames),
+			"min_rating":     strconv.Itoa(int(minRating)),
+		},
+	})
+}
+
 func statusErrorWithDetail(code codes.Code, message string, detail protoadapt.MessageV1) error {
 	statusWithoutDetails := status.New(code, message)
 

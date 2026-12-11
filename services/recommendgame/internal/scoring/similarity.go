@@ -14,39 +14,53 @@ type feature struct {
 	name       string
 }
 
-type comparedGame struct {
-	game   domain.Game
+// similarity is the Jaccard index of two games, kept as a fraction to compare without rounding.
+type similarity struct {
 	common int // features both games have
 	all    int // features either game has
 }
 
-// RankBySimilarity returns at most limit games like base, most similar first: by the share of
-// the features of both games that they have in common (Jaccard index), then by bayes average,
-// then by id. Games with nothing in common, and base itself, are left out.
+// compare is positive when first is the greater share.
+func (first similarity) compare(second similarity) int {
+	return cmp.Compare(first.common*second.all, second.common*first.all)
+}
+
+type comparedGame struct {
+	game       domain.Game
+	similarity similarity
+}
+
+// RankBySimilarity returns at most limit games like base, most similar first. It is
+// RankByClosest with one game.
 func RankBySimilarity(base domain.Game, candidates []domain.Game, limit int) []domain.Game {
-	baseFeatures := featuresOf(base)
+	return RankByClosest([]domain.Game{base}, candidates, limit)
+}
+
+// RankByClosest returns at most limit games like any of the liked ones, most similar first: by
+// the share of features a game has in common with the closest liked game (Jaccard index), then
+// by bayes average, then by id. Games with nothing in common with all of them, and the liked
+// games themselves, are left out.
+func RankByClosest(liked, candidates []domain.Game, limit int) []domain.Game {
+	isLiked := make(map[int64]bool, len(liked))
+	likedFeatures := make([]map[feature]bool, len(liked))
+	for position, game := range liked {
+		isLiked[game.ID] = true
+		likedFeatures[position] = featuresOf(game)
+	}
 
 	var similar []comparedGame
 	for _, candidate := range candidates {
-		if candidate.ID == base.ID {
+		if isLiked[candidate.ID] {
 			continue
 		}
-		features := featuresOf(candidate)
-		common := 0
-		for oneFeature := range features {
-			if baseFeatures[oneFeature] {
-				common++
-			}
-		}
-		if common > 0 {
-			similar = append(similar, comparedGame{game: candidate, common: common, all: len(baseFeatures) + len(features) - common})
+		if closest := closestSimilarity(featuresOf(candidate), likedFeatures); closest.common > 0 {
+			similar = append(similar, comparedGame{game: candidate, similarity: closest})
 		}
 	}
 
 	slices.SortFunc(similar, func(first, second comparedGame) int {
 		return cmp.Or(
-			// second.common/second.all against first.common/first.all, without rounding
-			cmp.Compare(second.common*first.all, first.common*second.all),
+			second.similarity.compare(first.similarity),
 			cmp.Compare(second.game.Stats.BayesAverage, first.game.Stats.BayesAverage),
 			cmp.Compare(first.game.ID, second.game.ID),
 		)
@@ -58,6 +72,25 @@ func RankBySimilarity(base domain.Game, candidates []domain.Game, limit int) []d
 		ranked = append(ranked, compared.game)
 	}
 	return ranked
+}
+
+func closestSimilarity(features map[feature]bool, others []map[feature]bool) similarity {
+	closest := similarity{common: 0, all: 1}
+	for _, other := range others {
+		common := 0
+		for oneFeature := range features {
+			if other[oneFeature] {
+				common++
+			}
+		}
+		if common == 0 {
+			continue
+		}
+		if shared := (similarity{common: common, all: len(features) + len(other) - common}); shared.compare(closest) > 0 {
+			closest = shared
+		}
+	}
+	return closest
 }
 
 func featuresOf(game domain.Game) map[feature]bool {

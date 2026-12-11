@@ -29,6 +29,14 @@ type fakeRecommender struct {
 
 	similar   []domain.Game
 	gotGameID int64
+
+	basedOnRatings    []domain.Game
+	gotBasedOnRatings *domain.BasedOnRatingsRequest
+}
+
+func (fake *fakeRecommender) GetBasedOnRatings(_ context.Context, request *domain.BasedOnRatingsRequest) ([]domain.Game, error) {
+	fake.gotBasedOnRatings = request
+	return fake.basedOnRatings, fake.err
 }
 
 func (fake *fakeRecommender) GetSimilarGames(_ context.Context, gameID int64) ([]domain.Game, error) {
@@ -147,22 +155,34 @@ func TestServer_GetSimilarGames_PassesTheStatusOn(t *testing.T) {
 	}
 }
 
-// TestServer_RpcsNotWrittenYetAnswerUnimplemented documents what is still missing: these RPCs of
-// the contract exist and answer Unimplemented, not a made-up result. Each RPC leaves this test
-// when it gets its own tests.
-func TestServer_RpcsNotWrittenYetAnswerUnimplemented(t *testing.T) {
-	client := startServer(t, &fakeRecommender{})
+func TestServer_GetBasedOnRatings(t *testing.T) {
+	recommender := &fakeRecommender{basedOnRatings: []domain.Game{{ID: 2, Name: "Brass"}}}
+	client := startServer(t, recommender)
+	minRating := int32(8)
 
-	calls := map[string]func() error{
-		"GetBasedOnRatings": func() error {
-			_, err := client.GetBasedOnRatings(context.Background(), &pb.BasedOnRatingsRequest{})
-			return err
-		},
+	response, err := client.GetBasedOnRatings(context.Background(), &pb.BasedOnRatingsRequest{UserId: 7, MinRating: &minRating})
+
+	if err != nil || len(response.GetGames()) != 1 || response.GetGames()[0].GetName() != "Brass" {
+		t.Fatalf("got (%v, %v), want Brass", response, err)
+	}
+	want := &domain.BasedOnRatingsRequest{UserID: 7, MinRating: &minRating}
+	if !reflect.DeepEqual(recommender.gotBasedOnRatings, want) {
+		t.Errorf("request = %+v, want %+v", recommender.gotBasedOnRatings, want)
 	}
 
-	for name, call := range calls {
-		if got := status.Code(call()); got != codes.Unimplemented {
-			t.Errorf("%s: code = %v, want Unimplemented", name, got)
-		}
+	// an unset min_rating stays unset
+	if _, err := client.GetBasedOnRatings(context.Background(), &pb.BasedOnRatingsRequest{UserId: 7}); err != nil ||
+		recommender.gotBasedOnRatings.MinRating != nil {
+		t.Errorf("min_rating = %v (%v), want unset", recommender.gotBasedOnRatings.MinRating, err)
+	}
+}
+
+func TestServer_GetBasedOnRatings_PassesTheStatusOn(t *testing.T) {
+	client := startServer(t, &fakeRecommender{err: status.Error(codes.FailedPrecondition, "rate 2 more games")})
+
+	_, err := client.GetBasedOnRatings(context.Background(), &pb.BasedOnRatingsRequest{UserId: 7})
+
+	if got := status.Convert(err); got.Code() != codes.FailedPrecondition || got.Message() != "rate 2 more games" {
+		t.Errorf("status = %v %q, want FailedPrecondition", got.Code(), got.Message())
 	}
 }

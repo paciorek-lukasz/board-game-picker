@@ -78,6 +78,37 @@ func recommendationViolations(request *domain.RecommendationRequest) []*errdetai
 	return violations
 }
 
+// the rating scale of the users service
+const (
+	lowestRating  = 1
+	highestRating = 10
+)
+
+// validateBasedOnRatingsRequest checks a request without changing it and reports every problem.
+func validateBasedOnRatingsRequest(request *domain.BasedOnRatingsRequest) error {
+	if request == nil {
+		return missingRequestError()
+	}
+
+	var violations []*errdetails.BadRequest_FieldViolation
+	addViolation := func(field, description string) {
+		violations = append(violations, &errdetails.BadRequest_FieldViolation{Field: field, Description: description})
+	}
+
+	if request.UserID <= 0 {
+		addViolation("user_id", fmt.Sprintf("user_id is required and must be greater than 0, got %d", request.UserID))
+	}
+	if rating := request.MinRating; rating != nil && (*rating < lowestRating || *rating > highestRating) {
+		addViolation("min_rating", fmt.Sprintf("min_rating must be from %d to %d, got %d (leave it unset for %d)",
+			lowestRating, highestRating, *rating, defaultMinRating))
+	}
+
+	if len(violations) == 0 {
+		return nil
+	}
+	return newBadRequestError(violations)
+}
+
 func valuesNotIn(values, allowed []string) []string {
 	var unknown []string
 	for _, value := range values {

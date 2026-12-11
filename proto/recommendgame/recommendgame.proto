@@ -55,21 +55,24 @@ message GetRandomGameForTonightResponse {
     catalog.Game game = 1;
 }
 
-// Recommendations based on what the user already rated
+// BasedOnRatingsRequest asks for base games like the ones the user rated high. The liked games
+// are those on the shelf (any section) rated min_rating or higher. A candidate is as good as its
+// similarity to the closest liked game (see SimilarGamesRequest); equally similar games are
+// ordered by bayes average. Games on the shelf are never recommended.
+//
+// Errors:
+//  - INVALID_ARGUMENT: bad user_id or min_rating (details: google.rpc.BadRequest);
+//  - NOT_FOUND: no such user;
+//  - FAILED_PRECONDITION: fewer than 3 liked games
+//    (details: google.rpc.ErrorInfo, reason NOT_ENOUGH_RATINGS);
+//  - UNAVAILABLE: the users or catalog service cannot answer; repeat later.
 message BasedOnRatingsRequest {
-    int64 user_id = 1;
-    optional int32 min_rating = 2; // minimum personal rating (only liked games)
-    int32 limit = 3;
+    int64 user_id = 1;             // required, greater than 0
+    optional int32 min_rating = 2; // 1-10, unset = 7
 }
 
 message BasedOnRatingsResponse {
-    repeated catalog.Game games = 1;
-    repeated GameSource sources = 2; // which games drove the recommendations
-}
-
-message GameSource {
-    catalog.Game game = 1;
-    int32 rating = 2; // the user's personal rating that produced this recommendation
+    repeated catalog.Game games = 1; // at most 10, most similar first
 }
 
 // --- Similar games ---

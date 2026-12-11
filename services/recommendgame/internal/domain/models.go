@@ -101,6 +101,12 @@ type RecommendationRequest struct {
 	Categories      []string
 }
 
+// BasedOnRatingsRequest asks for games like the ones the user rated high.
+type BasedOnRatingsRequest struct {
+	UserID    int64
+	MinRating *int32 // the lowest rating of a liked game, 1-10; nil = the default
+}
+
 // GameAttributes are the categories and mechanics a game may have.
 type GameAttributes struct {
 	Categories []string

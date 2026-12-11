@@ -50,3 +50,28 @@ func TestRankBySimilarity(t *testing.T) {
 		})
 	}
 }
+
+func TestRankByClosest(t *testing.T) {
+	economic := ratedGame(1, 7, []string{"A", "B"}, []string{"C"})
+	party := ratedGame(2, 7, []string{"X"}, []string{"Y"})
+
+	nearlyEconomic := ratedGame(3, 6, []string{"A", "B"}, nil)              // 2 of 3 with economic
+	exactlyParty := ratedGame(4, 5, []string{"X"}, []string{"Y"})           // 2 of 2 with party
+	aBitOfBoth := ratedGame(5, 9, []string{"A", "X"}, []string{"C", "Y"})   // 2 of 5, 2 of 5
+	unrelated := ratedGame(6, 9, []string{"D"}, []string{"F"})              // nothing in common
+	betterNearlyParty := ratedGame(7, 8, []string{"X", "D"}, []string{"Y"}) // 2 of 3 with party
+
+	got := RankByClosest([]domain.Game{economic, party},
+		[]domain.Game{unrelated, aBitOfBoth, nearlyEconomic, economic, exactlyParty, party, betterNearlyParty}, 10)
+
+	// the closest liked game counts, not the sum; liked games and unrelated ones are left out
+	if want := []int64{4, 7, 3, 5}; !reflect.DeepEqual(idsOf(got), want) {
+		t.Errorf("ids = %v, want %v", idsOf(got), want)
+	}
+	if got := RankByClosest([]domain.Game{economic, party}, []domain.Game{nearlyEconomic, exactlyParty}, 1); !reflect.DeepEqual(idsOf(got), []int64{4}) {
+		t.Errorf("limit 1: ids = %v, want [4]", idsOf(got))
+	}
+	if got := RankByClosest(nil, []domain.Game{nearlyEconomic}, 10); len(got) != 0 {
+		t.Errorf("nothing liked: ids = %v, want none", idsOf(got))
+	}
+}
