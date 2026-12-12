@@ -106,16 +106,17 @@ K8S_NAMESPACE := board-game-picker
 
 ## k8s-build:    build the images of all services (and their migration images) for the local cluster
 k8s-build:
-	docker build -f services/catalog/Dockerfile -t catalog:dev .
-	docker build -f services/catalog/Dockerfile --target migrate -t catalog-migrate:dev .
-	docker build -f services/users/Dockerfile -t game-night/users:dev .
-	docker build -f services/users/Dockerfile --target migrate -t game-night/users-migrate:dev .
-	docker build -f services/recommendgame/Dockerfile -t game-night/recommendgame:dev .
+	docker build --provenance=false -f services/catalog/Dockerfile -t catalog:dev .
+	docker build --provenance=false -f services/catalog/Dockerfile --target migrate -t catalog-migrate:dev .
+	docker build --provenance=false -f services/users/Dockerfile -t game-night/users:dev .
+	docker build --provenance=false -f services/users/Dockerfile --target migrate -t game-night/users-migrate:dev .
+	docker build --provenance=false -f services/recommendgame/Dockerfile -t game-night/recommendgame:dev .
 
 ## k8s-up:       build images, deploy PostgreSQL, the migrations and all services to the local cluster
 k8s-up: k8s-build
 	kubectl -n $(K8S_NAMESPACE) delete job catalog-migrate users-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
-	kubectl apply -k deploy/k8s/local
+	./deploy/k8s/apply-with-content-tags.sh deploy/k8s/local \
+		catalog:dev catalog-migrate:dev game-night/users:dev game-night/users-migrate:dev game-night/recommendgame:dev
 	kubectl -n $(K8S_NAMESPACE) rollout status statefulset/postgres --timeout=180s
 	kubectl -n $(K8S_NAMESPACE) wait --for=condition=complete job/catalog-migrate job/users-migrate --timeout=180s
 	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame --timeout=120s

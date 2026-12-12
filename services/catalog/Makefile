@@ -50,13 +50,13 @@ logs:
 
 ## k8s-build:    build the catalog and catalog-migrate images for the local cluster
 k8s-build:
-	docker build -f Dockerfile -t catalog:dev ../..
-	docker build -f Dockerfile --target migrate -t catalog-migrate:dev ../..
+	docker build --provenance=false -f Dockerfile -t catalog:dev ../..
+	docker build --provenance=false -f Dockerfile --target migrate -t catalog-migrate:dev ../..
 
 ## k8s-up:       build images, deploy PostgreSQL, migrations and the service to the local cluster
 k8s-up: k8s-build
 	kubectl -n catalog delete job catalog-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
-	kubectl apply -k deploy/k8s/overlays/local
+	../../deploy/k8s/apply-with-content-tags.sh deploy/k8s/overlays/local catalog:dev catalog-migrate:dev
 	kubectl -n catalog rollout status statefulset/postgres --timeout=180s
 	kubectl -n catalog wait --for=condition=complete job/catalog-migrate --timeout=180s
 	kubectl -n catalog rollout status deployment/catalog --timeout=120s

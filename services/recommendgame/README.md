@@ -94,6 +94,8 @@ Manifests are in [`deploy/k8s/base`](deploy/k8s/base) (kustomize): a `Deployment
 
 `make k8s-up` in the repository root deploys the whole system to a local cluster (see the [users README](../users/README.md#kubernetes)); `make k8s-forward` here forwards `localhost:50053` to it.
 
+**Image tags.** The cluster node keeps its own copy of images and does not fetch a newer one under a name it already has, so `make k8s-up` tags every built image by its content ([`apply-with-content-tags.sh`](../../deploy/k8s/apply-with-content-tags.sh)).
+
 ## Production notes
 
 - **The port must not be public.** The service trusts the caller about `user_id`. Only the gateway is reachable from outside.
