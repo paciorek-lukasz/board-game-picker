@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: recommendgame
+  labels:
+    app.kubernetes.io/name: recommendgame
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: recommendgame
+    app.kubernetes.io/component: api
+  ports:
+    - name: grpc
+      port: 50053
+      targetPort: grpc

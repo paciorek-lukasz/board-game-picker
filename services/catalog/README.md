@@ -240,7 +240,7 @@ Also:
 - **gRPC reflection stays off** (`CATALOG_GRPC_REFLECTION=false`, the default): it describes the whole API to anyone who can reach the port.
 - **Probes** are native gRPC probes on the standard health service (Kubernetes 1.24+), which k3s supports.
 - **Logs** are JSON on stderr: `kubectl logs deploy/catalog`. Clients only ever see short, safe error messages; the details are in these logs.
-- **Not included yet:** an Ingress or gateway in front of the service, NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC. They belong to the rollout of the other services.
+- **Not included yet:** an Ingress or gateway in front of the service, NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC. They belong to the rollout of the other services. Also not yet: a limit of requests in flight, which every service is to get (`recommendgame` has it).
 
 ## Project layout
 

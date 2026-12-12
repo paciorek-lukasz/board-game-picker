@@ -12,7 +12,7 @@ Each service is an independent Go module with its own database and its own Docke
 |---|---|---|
 | `catalog` | implemented: gRPC CRUD and filtering on PostgreSQL | [services/catalog](services/catalog/README.md) |
 | `users` | implemented: user profiles and shelves (owned / wishlist) over gRPC; checks games in the catalog | [services/users](services/users/README.md) |
-| `recommendgame` | planned | |
+| `recommendgame` | implemented: four recommendation RPCs (random game for tonight, recommendation, similar games, based on ratings); stateless, reads the catalog and users | [services/recommendgame](services/recommendgame/README.md) |
 | `gateway` | planned | |
 
 ## Repository layout
@@ -23,7 +23,8 @@ Each service is an independent Go module with its own database and its own Docke
 ├── proto/                  # .proto files and generated Go code (own module)
 ├── services/
 │   ├── catalog/            # catalog service (own module, Makefile)
-│   └── users/              # users service (own module, Makefile)
+│   ├── users/              # users service (own module, Makefile)
+│   └── recommendgame/      # recommendgame service (own module, Makefile)
 ├── deploy/
 │   ├── postgres/           # init script (one database and role per service) and the local PostgreSQL for Kubernetes
 │   └── k8s/local/          # the whole system on a local Kubernetes cluster (kustomize)
@@ -48,7 +49,7 @@ Each service is an independent Go module with its own database and its own Docke
 ### One command
 
 ```sh
-make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052)
+make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052) + recommendgame (:50053)
 make stop     # stops it all; the data is kept (make db-reset deletes it)
 make status   # container states
 ```

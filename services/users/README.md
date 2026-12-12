@@ -230,7 +230,7 @@ Also:
 - **Resilience of the catalog call** is described in "Dependency on the catalog". The retry and the circuit breaker work inside each replica; with several replicas each one has its own breaker. A mesh (for example Envoy/Istio) can take over the same job at the infrastructure level.
 - **Memory.** About 12 MiB idle with the sample data. The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB`. There is no CPU limit on purpose. Raise the numbers if shelves or page sizes grow.
 - **No archived-user cleanup:** `DeleteUser` only archives, so profiles and shelves are kept. Removing them for good (for example to honour a request to delete personal data) is not implemented.
-- **Not included yet:** an Ingress or gateway, authentication and authorization (the `auth` service), NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC.
+- **Not included yet:** an Ingress or gateway, authentication and authorization (the `auth` service), NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC. Also not yet: a limit of requests in flight, which every service is to get (`recommendgame` has it).
 
 ## Project layout
 

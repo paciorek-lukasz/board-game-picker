@@ -7,7 +7,7 @@ OUT_DIR := .
 PROTO_FILES := $(shell find $(PROTO_DIR) -name "*.proto")
 
 .PHONY: all generate clean help install-deps \
-	start stop status seed loadtest \
+	start stop status seed loadtest loadtest-recommendgame \
 	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog \
 	migrate-users migrate-down-users \
 	k8s-build k8s-up k8s-seed k8s-down
@@ -18,10 +18,10 @@ help:
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
 
-## start:        everything with one command - PostgreSQL, migrations, sample data, catalog and users containers
+## start:        everything with one command - PostgreSQL, migrations, sample data, catalog, users and recommendgame containers
 start: db-up migrate seed
-	docker compose up -d --build --wait catalog users
-	@echo "✅ Gotowe: catalog na localhost:50051, users na localhost:50052 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
+	docker compose up -d --build --wait catalog users recommendgame
+	@echo "✅ Gotowe: catalog na localhost:50051, users na localhost:50052, recommendgame na localhost:50053 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
 	@echo "   Sprawdź: grpcurl -plaintext localhost:50052 list"
 
 ## stop:         stop everything started by `make start` (the data is kept; `make db-reset` deletes it)
@@ -40,6 +40,10 @@ seed:
 ## loadtest:     ghz load test of catalog and users at the same time (needs `make start`; DURATION=10s to shorten)
 loadtest:
 	./loadtest/run.sh
+
+## loadtest-recommendgame: load test of the heaviest recommendgame call with memory/CPU peaks (needs `make start`; DURATION=10s, LEVELS="1 5 20")
+loadtest-recommendgame:
+	./loadtest/recommendgame.sh
 
 ## generate:     generate Go code from the .proto files
 generate:
@@ -96,7 +100,7 @@ migrate-down-users:
 	docker compose run --rm migrate-users down 1
 
 # --- The whole system on a local Kubernetes cluster (Docker Desktop: Settings > Kubernetes) ---
-# One PostgreSQL with a database per service, catalog and users, in the namespace below.
+# One PostgreSQL with a database per service, catalog, users and recommendgame, in the namespace below.
 # (Each service can also run alone: `make -C services/catalog k8s-up`.)
 K8S_NAMESPACE := board-game-picker
 
@@ -106,6 +110,7 @@ k8s-build:
 	docker build -f services/catalog/Dockerfile --target migrate -t catalog-migrate:dev .
 	docker build -f services/users/Dockerfile -t game-night/users:dev .
 	docker build -f services/users/Dockerfile --target migrate -t game-night/users-migrate:dev .
+	docker build -f services/recommendgame/Dockerfile -t game-night/recommendgame:dev .
 
 ## k8s-up:       build images, deploy PostgreSQL, the migrations and all services to the local cluster
 k8s-up: k8s-build
@@ -113,7 +118,7 @@ k8s-up: k8s-build
 	kubectl apply -k deploy/k8s/local
 	kubectl -n $(K8S_NAMESPACE) rollout status statefulset/postgres --timeout=180s
 	kubectl -n $(K8S_NAMESPACE) wait --for=condition=complete job/catalog-migrate job/users-migrate --timeout=180s
-	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users --timeout=120s
+	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame --timeout=120s
 
 ## k8s-seed:     load the sample games and users into the cluster's PostgreSQL (via a temporary port-forward)
 k8s-seed:

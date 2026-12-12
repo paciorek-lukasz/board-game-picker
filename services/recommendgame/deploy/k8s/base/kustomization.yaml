@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Environment-independent description of the recommendgame service. It has no database, so
+# there is no migration Job and no Secret. Overlays set the namespace and the image tag.
+resources:
+  - deployment.yaml
+  - service.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: board-game-picker
+
+# Non-secret settings. Defaults are production-safe: no gRPC reflection. The ConfigMap name
+# gets a content hash, so a change rolls the Deployment.
+configMapGenerator:
+  - name: recommendgame-config
+    literals:
+      - RECOMMEND_GRPC_ADDR=:50053
+      - RECOMMEND_GRPC_REFLECTION=false
+      - RECOMMEND_LOG_LEVEL=info
+      # The services recommendgame reads from. The connections are lazy: it starts without
+      # them and answers Unavailable until they are up.
+      - RECOMMEND_CATALOG_ADDR=catalog:50051
+      - RECOMMEND_USERS_ADDR=users:50052
+      # The servers do not serve TLS yet, so the traffic between the services is plaintext.
+      # The clients are ready (set true once they do, or leave it to a service mesh).
+      - RECOMMEND_CATALOG_TLS=false
+      - RECOMMEND_USERS_TLS=false
+      # How long the copy of the catalog that games are compared on is used, and how many
+      # requests compare games at the same time (see the README).
+      - RECOMMEND_INDEX_TTL=5m
+      - RECOMMEND_MAX_CONCURRENT_RANKING=8
+      # requests served at once; further ones get ResourceExhausted
+      - RECOMMEND_MAX_IN_FLIGHT=100
+
+# Overlays pick the real image; this name is a placeholder.
+images:
+  - name: recommendgame
+    newName: recommendgame
