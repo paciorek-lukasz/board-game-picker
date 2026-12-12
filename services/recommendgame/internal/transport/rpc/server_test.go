@@ -59,7 +59,7 @@ func startServer(t *testing.T, recommender Recommender) pb.RecommendGameServiceC
 	t.Helper()
 
 	listener := bufconn.Listen(1 << 16)
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(UnaryInterceptors(discardLogger)...))
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(UnaryInterceptors(discardLogger, 10)...))
 	pb.RegisterRecommendGameServiceServer(grpcServer, NewGrpcServer(recommender))
 	go func() { _ = grpcServer.Serve(listener) }()
 	t.Cleanup(grpcServer.Stop)

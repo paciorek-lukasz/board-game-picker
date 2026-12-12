@@ -77,7 +77,7 @@ func run() error {
 		return fmt.Errorf("listen on %s: %w", settings.GRPCAddr, err)
 	}
 
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger, settings.MaxInFlight)...))
 
 	recommendService := service.New(users, catalog, settings.RequestTimeout,
 		service.WithIndexTTL(settings.IndexTTL), service.WithMaxConcurrentRanking(settings.MaxConcurrentRanking))

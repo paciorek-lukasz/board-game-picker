@@ -40,6 +40,10 @@ type Config struct {
 	// wait for their turn. It bounds the CPU and the memory the comparing takes.
 	MaxConcurrentRanking int `envconfig:"MAX_CONCURRENT_RANKING" default:"8"`
 
+	// MaxInFlight is how many requests are served at the same time; further ones are rejected
+	// at once. It bounds the memory the service needs under load.
+	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"100"`
+
 	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50053"`
 	// GRPCReflection exposes the full API description to anyone who can reach the
 	// port (handy for grpcurl in development), so it is off unless asked for.
@@ -70,6 +74,9 @@ func (settings Config) validate() error {
 	}
 	if settings.MaxConcurrentRanking < 1 {
 		return fmt.Errorf("invalid RECOMMEND_MAX_CONCURRENT_RANKING %d: must be at least 1", settings.MaxConcurrentRanking)
+	}
+	if settings.MaxInFlight < 1 {
+		return fmt.Errorf("invalid RECOMMEND_MAX_IN_FLIGHT %d: must be at least 1", settings.MaxInFlight)
 	}
 	if err := settings.Catalog.validate("RECOMMEND_CATALOG"); err != nil {
 		return err

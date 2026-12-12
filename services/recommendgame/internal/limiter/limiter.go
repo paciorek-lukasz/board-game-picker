@@ -1,5 +1,6 @@
-// Package limiter bounds how many things run at the same time. A caller over the limit waits
-// for a place, but not longer than its context allows.
+// Package limiter bounds how many things run at the same time. A caller over the limit either
+// waits for a place, no longer than its context allows (Acquire), or is told at once that
+// there is none (TryAcquire).
 package limiter
 
 import (
@@ -34,6 +35,17 @@ func (limiter *Limiter) Acquire(ctx context.Context) (release func(), err error)
 		return limiter.releaseOnce(), nil
 	case <-ctx.Done():
 		return nil, ctx.Err()
+	}
+}
+
+// TryAcquire takes a place if one is free and never waits. The returned function gives the
+// place back, as with Acquire; it is nil when there was no place.
+func (limiter *Limiter) TryAcquire() (release func(), ok bool) {
+	select {
+	case limiter.places <- struct{}{}:
+		return limiter.releaseOnce(), true
+	default:
+		return nil, false
 	}
 }
 
