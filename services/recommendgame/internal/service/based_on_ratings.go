@@ -5,7 +5,6 @@ import (
 	"slices"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/domain"
-	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/scoring"
 )
 
 const (
@@ -54,16 +53,15 @@ func (service *Service) GetBasedOnRatings(ctx context.Context, request *domain.B
 		return nil, nil
 	}
 
-	candidates, err := service.allGames(ctx, domain.GameQuery{
-		Types:      []string{domain.GameTypeBoardGame},
-		Categories: categories,
-		Limit:      gamesPerPage,
-	})
-	if err != nil {
-		return nil, toDependencyError(ctx, err, "get the games sharing a category")
-	}
+	return service.gamesLike(ctx, liked, shelfGameIDs(shelf))
+}
 
-	return scoring.RankByClosest(liked, withoutShelfGames(candidates, shelf), maxRecommendations), nil
+func shelfGameIDs(shelf []domain.ShelfItem) map[int64]bool {
+	onShelf := make(map[int64]bool, len(shelf))
+	for _, item := range shelf {
+		onShelf[item.GameID] = true
+	}
+	return onShelf
 }
 
 func gamesRatedAtLeast(shelf []domain.ShelfItem, minRating int32) []int64 {

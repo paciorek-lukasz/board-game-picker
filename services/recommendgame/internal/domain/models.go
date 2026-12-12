@@ -54,12 +54,11 @@ const (
 type GameQuery struct {
 	IDs             []int64 // only these games (at most 500)
 	Types           []string
-	MinPlayers      int32    // the game supports at least this many players
-	MaxPlayers      int32    // the game supports at most this many players
-	PlayingTimeMax  int32    // the game fits within this many minutes
-	MinAge          int32    // the game is for players of this age or younger
-	MinBayesAverage float64  // no worse than this
-	Categories      []string // at least one of them
+	MinPlayers      int32   // the game supports at least this many players
+	MaxPlayers      int32   // the game supports at most this many players
+	PlayingTimeMax  int32   // the game fits within this many minutes
+	MinAge          int32   // the game is for players of this age or younger
+	MinBayesAverage float64 // no worse than this
 	Sort            GameSort
 	Limit           int32 // the page size, at most 500
 	Offset          int32 // games to skip

@@ -15,3 +15,5 @@ Pojęcia używane w kodzie, proto i README. Nazywamy rzeczy tak samo wszędzie.
 | **Podobna gra** (similar game) | Gra o podobnym zestawie `mechanics` i `categories`: im większa część cech obu gier jest wspólna (Jaccard), tym podobniejsza. |
 | **Lubiana gra** (liked game) | Gra z półki oceniona przez użytkownika na ≥ `min_rating` (domyślnie 7). `GetBasedOnRatings` szuka gier podobnych do lubianych. |
 | **Powód** (reason) | Krótki, czytelny dla człowieka tekst, dlaczego gra pasuje. Losowanie i rekomendacja ich nie mają. |
+| **Indeks gier** (game index) | Zwarta kopia gier bazowych katalogu w `recommendgame`: dla każdej tylko `id`, `bayes_average` i cechy jako bity. Służy do porównywania gier bez pytania katalogu o każdą. Odświeżany po `RECOMMEND_INDEX_TTL`. |
+| **Profil gry** (profile) | Wpis indeksu: `id`, `bayes_average`, liczba cech i cechy jako bity według słownika cech. |

@@ -21,7 +21,8 @@ type pagedCatalog struct {
 	base       domain.Game
 	candidates []domain.Game
 	baseError  error
-	failOffset int32 // the page at this offset fails with pageError
+	vanished   map[int64]bool // games that are in the pages but cannot be got by id
+	failOffset int32          // the page at this offset fails with pageError
 	pageError  error
 	block      bool
 
@@ -40,10 +41,16 @@ func (catalog *pagedCatalog) GetGames(ctx context.Context, query domain.GameQuer
 		if catalog.baseError != nil {
 			return nil, 0, catalog.baseError
 		}
+		var found []domain.Game
 		if slices.Contains(query.IDs, catalog.base.ID) {
-			return []domain.Game{catalog.base}, 1, nil
+			found = append(found, catalog.base)
 		}
-		return nil, 0, nil
+		for _, candidate := range catalog.candidates {
+			if slices.Contains(query.IDs, candidate.ID) && !catalog.vanished[candidate.ID] {
+				found = append(found, candidate)
+			}
+		}
+		return found, int64(len(found)), nil
 	}
 
 	catalog.mutex.Lock()
@@ -106,7 +113,7 @@ func TestGetSimilarGames_UnknownGame(t *testing.T) {
 	}
 }
 
-func TestGetSimilarGames_ComparesEveryPageOfTheGamesSharingACategory(t *testing.T) {
+func TestGetSimilarGames_ComparesEveryPageOfTheBaseGames(t *testing.T) {
 	candidates := economicGames(2300)
 	// the most similar game is on the last page
 	candidates[2299].Mechanics = []string{"Deck Building"}
@@ -120,13 +127,41 @@ func TestGetSimilarGames_ComparesEveryPageOfTheGamesSharingACategory(t *testing.
 	slices.SortFunc(catalog.pageQueries, func(first, second domain.GameQuery) int { return int(first.Offset - second.Offset) })
 	var want []domain.GameQuery
 	for _, offset := range []int32{0, 500, 1000, 1500, 2000} {
-		want = append(want, domain.GameQuery{Types: []string{"boardgame"}, Categories: []string{"Economic"}, Limit: 500, Offset: offset})
+		want = append(want, domain.GameQuery{Types: []string{"boardgame"}, Limit: 500, Offset: offset})
 	}
 	if !reflect.DeepEqual(catalog.pageQueries, want) {
 		t.Errorf("queries = %+v, want %+v", catalog.pageQueries, want)
 	}
-	if catalog.mostAtOnce < 2 || catalog.mostAtOnce > maxPagesAtOnce {
-		t.Errorf("%d pages were asked for at once, want from 2 to %d", catalog.mostAtOnce, maxPagesAtOnce)
+}
+
+// The catalog is read into the index once and the index is used for the next requests, so the
+// next request asks the catalog only for the games of its answer (ADR 0002).
+func TestGetSimilarGames_ReadsTheCatalogOnceForManyRequests(t *testing.T) {
+	catalog := &pagedCatalog{base: baseGame(), candidates: economicGames(1200)}
+	service := newTestService(ownedShelf(), catalog, nil)
+
+	for range 3 {
+		if _, err := service.GetSimilarGames(context.Background(), 100000); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	if len(catalog.pageQueries) != 3 {
+		t.Errorf("%d pages were read for 3 requests, want 3 (one read of the catalog)", len(catalog.pageQueries))
+	}
+}
+
+// The index has only the base games, so a game that left the catalog after the index was read
+// is not in the answer, and the others keep their order.
+func TestGetSimilarGames_LeavesOutAGameThatLeftTheCatalog(t *testing.T) {
+	candidates := economicGames(30)
+	candidates[2].Mechanics = []string{"Deck Building"} // game 3: the most similar
+	catalog := &pagedCatalog{base: baseGame(), candidates: candidates, vanished: map[int64]bool{3: true}}
+
+	got, err := newTestService(ownedShelf(), catalog, nil).GetSimilarGames(context.Background(), 100000)
+
+	if err != nil || !reflect.DeepEqual(recommendedIDs(got), []int64{1, 2, 4, 5, 6, 7, 8, 9, 10}) {
+		t.Errorf("got (%v, %v), want games 1, 2 and 4-10", recommendedIDs(got), err)
 	}
 }
 

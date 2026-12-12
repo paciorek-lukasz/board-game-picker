@@ -79,7 +79,8 @@ func run() error {
 
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
 
-	recommendService := service.New(users, catalog, settings.RequestTimeout)
+	recommendService := service.New(users, catalog, settings.RequestTimeout,
+		service.WithIndexTTL(settings.IndexTTL), service.WithMaxConcurrentRanking(settings.MaxConcurrentRanking))
 	pb.RegisterRecommendGameServiceServer(grpcServer, rpc.NewGrpcServer(recommendService))
 
 	healthServer := health.NewServer()

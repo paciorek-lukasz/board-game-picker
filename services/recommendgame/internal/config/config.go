@@ -33,6 +33,13 @@ type Config struct {
 	// services and the scoring have to fit in it.
 	RequestTimeout time.Duration `envconfig:"REQUEST_TIMEOUT" default:"3s"`
 
+	// IndexTTL is how long the copy of the catalog that games are compared on is used before
+	// it is read again. A change in the catalog shows in the answers after at most this time.
+	IndexTTL time.Duration `envconfig:"INDEX_TTL" default:"5m"`
+	// MaxConcurrentRanking is how many requests compare games at the same time; the others
+	// wait for their turn. It bounds the CPU and the memory the comparing takes.
+	MaxConcurrentRanking int `envconfig:"MAX_CONCURRENT_RANKING" default:"8"`
+
 	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50053"`
 	// GRPCReflection exposes the full API description to anyone who can reach the
 	// port (handy for grpcurl in development), so it is off unless asked for.
@@ -57,6 +64,12 @@ func Load() (Config, error) {
 func (settings Config) validate() error {
 	if settings.RequestTimeout <= 0 {
 		return fmt.Errorf("invalid RECOMMEND_REQUEST_TIMEOUT %s: must be positive", settings.RequestTimeout)
+	}
+	if settings.IndexTTL <= 0 {
+		return fmt.Errorf("invalid RECOMMEND_INDEX_TTL %s: must be positive", settings.IndexTTL)
+	}
+	if settings.MaxConcurrentRanking < 1 {
+		return fmt.Errorf("invalid RECOMMEND_MAX_CONCURRENT_RANKING %d: must be at least 1", settings.MaxConcurrentRanking)
 	}
 	if err := settings.Catalog.validate("RECOMMEND_CATALOG"); err != nil {
 		return err

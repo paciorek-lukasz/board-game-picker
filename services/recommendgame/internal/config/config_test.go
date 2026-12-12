@@ -25,6 +25,9 @@ func TestLoadConfig_AppliesDefaults(t *testing.T) {
 	if got.GRPCAddr != ":50053" || got.GRPCReflection || got.LogLevel != "info" || got.RequestTimeout != 3*time.Second {
 		t.Errorf("config = %+v, want addr :50053, reflection off, level info, request timeout 3s", got)
 	}
+	if got.IndexTTL != 5*time.Minute || got.MaxConcurrentRanking != 8 {
+		t.Errorf("config = %+v, want index TTL 5m and 8 rankings at once", got)
+	}
 }
 
 func TestLoadConfig_DependencyDefaults(t *testing.T) {
@@ -87,13 +90,16 @@ func TestLoadConfig_ReadsEveryValueFromTheEnvironment(t *testing.T) {
 	t.Setenv("RECOMMEND_GRPC_REFLECTION", "true")
 	t.Setenv("RECOMMEND_LOG_LEVEL", "debug")
 	t.Setenv("RECOMMEND_REQUEST_TIMEOUT", "5s")
+	t.Setenv("RECOMMEND_INDEX_TTL", "30s")
+	t.Setenv("RECOMMEND_MAX_CONCURRENT_RANKING", "3")
 
 	got, err := Load()
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
 
-	if got.GRPCAddr != ":9000" || !got.GRPCReflection || got.LogLevel != "debug" || got.RequestTimeout != 5*time.Second {
+	if got.GRPCAddr != ":9000" || !got.GRPCReflection || got.LogLevel != "debug" || got.RequestTimeout != 5*time.Second ||
+		got.IndexTTL != 30*time.Second || got.MaxConcurrentRanking != 3 {
 		t.Errorf("config = %+v, want every value from the environment", got)
 	}
 }
@@ -105,6 +111,10 @@ func TestLoadConfig_RejectsNonsensicalSettings(t *testing.T) {
 	}{
 		{"RECOMMEND_REQUEST_TIMEOUT", "0s"},
 		{"RECOMMEND_REQUEST_TIMEOUT", "-1s"},
+		{"RECOMMEND_INDEX_TTL", "0s"},
+		{"RECOMMEND_INDEX_TTL", "-1m"},
+		{"RECOMMEND_MAX_CONCURRENT_RANKING", "0"},
+		{"RECOMMEND_MAX_CONCURRENT_RANKING", "-2"},
 		{"RECOMMEND_CATALOG_TIMEOUT", "0s"},
 		{"RECOMMEND_CATALOG_TIMEOUT", "-1s"},
 		{"RECOMMEND_CATALOG_BREAKER_MIN_REQUESTS", "0"},

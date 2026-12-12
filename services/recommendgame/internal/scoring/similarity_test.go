@@ -8,7 +8,17 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/recommendgame/internal/domain"
 )
 
-func TestRankBySimilarity(t *testing.T) {
+// rankGames compares whole games through their profiles, as the service does.
+func rankGames(liked, candidates []domain.Game, limit int) []int64 {
+	dictionary := NewFeatureDictionary(slices.Concat(liked, candidates))
+	return profileIDs(RankClosest(Query{
+		Liked:      dictionary.ProfilesOf(liked),
+		Candidates: dictionary.ProfilesOf(candidates),
+		Limit:      limit,
+	}))
+}
+
+func TestRankClosest_OrdersByTheShareOfCommonFeatures(t *testing.T) {
 	// the base game has the features A, B and C
 	base := ratedGame(1, 7, []string{"A", "B"}, []string{"C"})
 	x := ratedGame(2, 6, []string{"A", "B"}, []string{"C"})                // 3 of 3
@@ -39,10 +49,10 @@ func TestRankBySimilarity(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			before := slices.Clone(tt.candidates)
 
-			got := RankBySimilarity(base, tt.candidates, tt.limit)
+			got := rankGames([]domain.Game{base}, tt.candidates, tt.limit)
 
-			if !reflect.DeepEqual(idsOf(got), tt.want) {
-				t.Errorf("ids = %v, want %v", idsOf(got), tt.want)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("ids = %v, want %v", got, tt.want)
 			}
 			if !reflect.DeepEqual(tt.candidates, before) {
 				t.Errorf("the input was changed: %v", idsOf(tt.candidates))
@@ -51,7 +61,7 @@ func TestRankBySimilarity(t *testing.T) {
 	}
 }
 
-func TestRankByClosest(t *testing.T) {
+func TestRankClosest_TheClosestLikedGameCounts(t *testing.T) {
 	economic := ratedGame(1, 7, []string{"A", "B"}, []string{"C"})
 	party := ratedGame(2, 7, []string{"X"}, []string{"Y"})
 
@@ -61,17 +71,17 @@ func TestRankByClosest(t *testing.T) {
 	unrelated := ratedGame(6, 9, []string{"D"}, []string{"F"})              // nothing in common
 	betterNearlyParty := ratedGame(7, 8, []string{"X", "D"}, []string{"Y"}) // 2 of 3 with party
 
-	got := RankByClosest([]domain.Game{economic, party},
+	got := rankGames([]domain.Game{economic, party},
 		[]domain.Game{unrelated, aBitOfBoth, nearlyEconomic, economic, exactlyParty, party, betterNearlyParty}, 10)
 
 	// the closest liked game counts, not the sum; liked games and unrelated ones are left out
-	if want := []int64{4, 7, 3, 5}; !reflect.DeepEqual(idsOf(got), want) {
-		t.Errorf("ids = %v, want %v", idsOf(got), want)
+	if want := []int64{4, 7, 3, 5}; !reflect.DeepEqual(got, want) {
+		t.Errorf("ids = %v, want %v", got, want)
 	}
-	if got := RankByClosest([]domain.Game{economic, party}, []domain.Game{nearlyEconomic, exactlyParty}, 1); !reflect.DeepEqual(idsOf(got), []int64{4}) {
-		t.Errorf("limit 1: ids = %v, want [4]", idsOf(got))
+	if got := rankGames([]domain.Game{economic, party}, []domain.Game{nearlyEconomic, exactlyParty}, 1); !reflect.DeepEqual(got, []int64{4}) {
+		t.Errorf("limit 1: ids = %v, want [4]", got)
 	}
-	if got := RankByClosest(nil, []domain.Game{nearlyEconomic}, 10); len(got) != 0 {
-		t.Errorf("nothing liked: ids = %v, want none", idsOf(got))
+	if got := rankGames(nil, []domain.Game{nearlyEconomic}, 10); len(got) != 0 {
+		t.Errorf("nothing liked: ids = %v, want none", got)
 	}
 }

@@ -9,11 +9,10 @@ import (
 // condition", so only the fields that are set are sent.
 func toProtoRequest(query domain.GameQuery) *pb.GetGamesRequest {
 	request := &pb.GetGamesRequest{
-		Ids:        query.IDs,
-		Types:      query.Types,
-		Categories: query.Categories,
-		Limit:      query.Limit,
-		Offset:     query.Offset,
+		Ids:    query.IDs,
+		Types:  query.Types,
+		Limit:  query.Limit,
+		Offset: query.Offset,
 	}
 
 	if query.MinPlayers > 0 {

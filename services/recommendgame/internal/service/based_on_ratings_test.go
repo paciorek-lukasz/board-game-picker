@@ -30,9 +30,12 @@ func (catalog *ratedCatalog) GetGames(ctx context.Context, query domain.GameQuer
 	if catalog.baseError != nil {
 		return nil, 0, catalog.baseError
 	}
+	// a game of the known ones hides a candidate with the same id
 	var found []domain.Game
-	for _, game := range catalog.known {
-		if slices.Contains(query.IDs, game.ID) {
+	seen := map[int64]bool{}
+	for _, game := range slices.Concat(catalog.known, catalog.candidates) {
+		if slices.Contains(query.IDs, game.ID) && !seen[game.ID] {
+			seen[game.ID] = true
 			found = append(found, game)
 		}
 	}
@@ -86,13 +89,14 @@ func TestGetBasedOnRatings_RecommendsGamesNotOnTheShelf(t *testing.T) {
 	if shelves.gotUserID != 5 || shelves.gotSection != domain.ShelfSectionAll {
 		t.Errorf("shelf of user %d, section %q, want user 5, the whole shelf", shelves.gotUserID, shelves.gotSection)
 	}
-	if want := [][]int64{{1001, 1002, 1003}}; !reflect.DeepEqual(catalog.idQueries, want) {
-		t.Errorf("games asked by id = %v, want %v", catalog.idQueries, want)
+	// the liked games first, then the ten games of the answer
+	if len(catalog.idQueries) != 2 || !reflect.DeepEqual(catalog.idQueries[0], []int64{1001, 1002, 1003}) || len(catalog.idQueries[1]) != 10 {
+		t.Errorf("games asked by id = %v, want the 3 liked games and then 10 games of the answer", catalog.idQueries)
 	}
 	if len(catalog.pageQueries) != 3 {
 		t.Fatalf("%d pages asked, want 3", len(catalog.pageQueries))
 	}
-	wantQuery := domain.GameQuery{Types: []string{"boardgame"}, Categories: []string{"Economic", "Party", "War"}, Limit: 500}
+	wantQuery := domain.GameQuery{Types: []string{"boardgame"}, Limit: 500}
 	slices.SortFunc(catalog.pageQueries, func(first, second domain.GameQuery) int { return int(first.Offset - second.Offset) })
 	if !reflect.DeepEqual(catalog.pageQueries[0], wantQuery) {
 		t.Errorf("query = %+v, want %+v", catalog.pageQueries[0], wantQuery)
