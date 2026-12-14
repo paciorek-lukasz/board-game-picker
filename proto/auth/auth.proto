@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package auth;
+
+option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/auth";
+
+// Input is never changed by the server (nothing is trimmed or normalised): a value that breaks
+// a rule is rejected with INVALID_ARGUMENT and a message saying what is wrong. Usernames are
+// compared case-insensitively, as in the users service.
+//
+// Every RPC can answer RESOURCE_EXHAUSTED (too many requests in flight; nothing was done).
+
+enum Role {
+    ROLE_UNSPECIFIED = 0;
+    ROLE_USER = 1;
+    ROLE_ADMIN = 2;
+}
+
+// TokenPair is what a signed-in user holds.
+//
+// The access token is a JWT signed with Ed25519, with the claims "sub" (the user id), "role"
+// ("user" or "admin") and "exp". It is checked without asking this service, so it keeps working
+// until it expires, also after Logout, a role change or the archiving of the account.
+//
+// The refresh token is opaque and works once: Refresh answers with a new pair. It expires after
+// 7 days, and the session it belongs to ends 30 days after Register or Login at the latest.
+message TokenPair {
+    string access_token = 1;
+    string access_token_expires_at = 2; // ISO 8601
+    string refresh_token = 3;
+}
+
+// RegisterRequest creates the account and signs the user in. A user that exists without a
+// password (an earlier Register failed half way) gets this password, and the stored profile is
+// not changed.
+//
+// Errors:
+//  - INVALID_ARGUMENT: bad username, display_name or password;
+//  - ALREADY_EXISTS: the username is taken;
+//  - UNAVAILABLE: the users service cannot answer; repeat later, repeating is safe.
+message RegisterRequest {
+    string username = 1;     // the rules of users.AddUserRequest
+    string password = 2;     // 8-128 characters, any characters
+    string display_name = 3; // optional, the rules of users.AddUserRequest
+}
+
+message RegisterResponse {
+    int64 user_id = 1;
+    TokenPair tokens = 2;
+}
+
+// LoginRequest starts a new session. Other sessions of the account keep working.
+//
+// Errors:
+//  - INVALID_ARGUMENT: empty username or password, or a password over 128 characters;
+//  - UNAUTHENTICATED: no such account or wrong password (the same answer for both);
+//  - PERMISSION_DENIED: the password is right, but the account is archived;
+//  - UNAVAILABLE: the users service cannot answer; repeat later.
+message LoginRequest {
+    string username = 1;
+    string password = 2;
+}
+
+message LoginResponse {
+    int64 user_id = 1;
+    TokenPair tokens = 2;
+}
+
+// RefreshRequest exchanges a refresh token for a new pair. A client must not send two Refresh
+// calls with the same token: using a token a second time ends the whole session.
+//
+// Errors:
+//  - INVALID_ARGUMENT: empty refresh_token;
+//  - UNAUTHENTICATED: unknown, used or expired token, or the session has ended; sign in again;
+//  - PERMISSION_DENIED: the account is archived;
+//  - UNAVAILABLE: the users service cannot answer; the token was not used, repeat later.
+message RefreshRequest {
+    string refresh_token = 1;
+}
+
+message RefreshResponse {
+    TokenPair tokens = 1;
+}
+
+// LogoutRequest ends the session the refresh token belongs to. It succeeds also for a token
+// that is unknown or expired, so it is safe to repeat.
+//
+// Errors:
+//  - INVALID_ARGUMENT: empty refresh_token.
+message LogoutRequest {
+    string refresh_token = 1;
+}
+
+message LogoutResponse {}
+
+// SetRoleRequest changes the role of a user. The new role is in the access tokens issued from
+// now on. This service does not check who is asking: the gateway allows the call to admins only.
+//
+// Errors:
+//  - INVALID_ARGUMENT: bad user_id or role;
+//  - NOT_FOUND: no account with this user_id.
+message SetRoleRequest {
+    int64 user_id = 1;
+    Role role = 2; // required
+}
+
+message SetRoleResponse {}

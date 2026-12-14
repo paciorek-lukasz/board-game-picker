@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package auth;
+
+import "proto/auth/auth.proto";
+
+option go_package = "github.com/paciorek-lukasz/board-game-picker/proto/auth";
+
+service AuthService {
+    rpc Register (auth.RegisterRequest) returns (auth.RegisterResponse);
+    rpc Login (auth.LoginRequest) returns (auth.LoginResponse);
+    rpc Refresh (auth.RefreshRequest) returns (auth.RefreshResponse);
+    rpc Logout (auth.LogoutRequest) returns (auth.LogoutResponse);
+    rpc SetRole (auth.SetRoleRequest) returns (auth.SetRoleResponse);
+}

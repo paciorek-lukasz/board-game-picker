@@ -17,3 +17,8 @@ Pojęcia używane w kodzie, proto i README. Nazywamy rzeczy tak samo wszędzie.
 | **Powód** (reason) | Krótki, czytelny dla człowieka tekst, dlaczego gra pasuje. Losowanie i rekomendacja ich nie mają. |
 | **Indeks gier** (game index) | Zwarta kopia gier bazowych katalogu w `recommendgame`: dla każdej tylko `id`, `bayes_average` i cechy jako bity. Służy do porównywania gier bez pytania katalogu o każdą. Odświeżany po `RECOMMEND_INDEX_TTL`. |
 | **Profil gry** (profile) | Wpis indeksu: `id`, `bayes_average`, liczba cech i cechy jako bity według słownika cech. |
+| **Poświadczenia** (credentials) | To, czym użytkownik się loguje: `username`, hash hasła i rola. Należą do `auth`, nie do `users`. |
+| **Konto bez poświadczeń** (orphaned account) | Użytkownik, który jest w `users`, a nie ma poświadczeń w `auth`. Ponowny `Register` je dopisuje. |
+| **Access token** | Podpisany token (JWT), ważny 15 min, mówi kim jest użytkownik i jaką ma rolę. |
+| **Refresh token** | Jednorazowy token, za który `auth` wydaje nową parę tokenów. |
+| **Sesja** (session) | Łańcuch refresh tokenów od jednego logowania, najwyżej 30 dni. `Logout` i ponowne użycie zużytego tokenu kasują ją całą. |
