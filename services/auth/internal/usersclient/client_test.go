@@ -28,11 +28,13 @@ type fakeUsersServer struct {
 	failure   error
 	failOnce  bool
 	callCount atomic.Int32
-	lastGet   *pb.GetUserRequest
+	lastGet   atomic.Pointer[pb.GetUserRequest] // abandoned calls may still be running
+	delay     time.Duration                     // how long every answer takes
 }
 
 func (fake *fakeUsersServer) answer() error {
 	callNumber := fake.callCount.Add(1)
+	time.Sleep(fake.delay)
 	if fake.failOnce && callNumber > 1 {
 		return nil
 	}
@@ -47,7 +49,7 @@ func (fake *fakeUsersServer) AddUser(_ context.Context, request *pb.AddUserReque
 }
 
 func (fake *fakeUsersServer) GetUser(_ context.Context, request *pb.GetUserRequest) (*pb.GetUserResponse, error) {
-	fake.lastGet = request
+	fake.lastGet.Store(request)
 	if err := fake.answer(); err != nil {
 		return nil, err
 	}
@@ -88,12 +90,12 @@ func TestClient_ReturnsTheAccount(t *testing.T) {
 		t.Errorf("AddUser = (%+v, %v), want %+v", added, err, want)
 	}
 	byID, err := client.GetUser(ctx, 5)
-	if err != nil || *byID != want || fake.lastGet.GetId() != 5 {
-		t.Errorf("GetUser = (%+v, %v) for %v", byID, err, fake.lastGet)
+	if err != nil || *byID != want || fake.lastGet.Load().GetId() != 5 {
+		t.Errorf("GetUser = (%+v, %v) for %v", byID, err, fake.lastGet.Load())
 	}
 	byName, err := client.GetUserByUsername(ctx, "anna")
-	if err != nil || *byName != want || fake.lastGet.GetUsername() != "anna" {
-		t.Errorf("GetUserByUsername = (%+v, %v) for %v", byName, err, fake.lastGet)
+	if err != nil || *byName != want || fake.lastGet.Load().GetUsername() != "anna" {
+		t.Errorf("GetUserByUsername = (%+v, %v) for %v", byName, err, fake.lastGet.Load())
 	}
 }
 
@@ -166,5 +168,25 @@ func TestClient_StopsAskingAUsersServiceThatKeepsFailing(t *testing.T) {
 
 	if !errors.Is(err, domain.ErrUsersUnavailable) || fake.callCount.Load() != 5 {
 		t.Errorf("err = %v after %d calls, want ErrUsersUnavailable without a sixth call", err, fake.callCount.Load())
+	}
+}
+
+// A request that has already spent its time (waiting to hash a password) says nothing about the
+// health of users, and must not open the breaker.
+func TestClient_DoesNotBlameUsersWhenTheCallerRunsOutOfTime(t *testing.T) {
+	fake := &fakeUsersServer{delay: 50 * time.Millisecond}
+	client := startFakeUsers(t, fake)
+
+	for range 8 {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Millisecond)
+		_, err := client.GetUser(ctx, 5)
+		cancel()
+		if !errors.Is(err, context.DeadlineExceeded) || errors.Is(err, domain.ErrUsersUnavailable) {
+			t.Fatalf("err = %v, want the deadline of the caller", err)
+		}
+	}
+
+	if _, err := client.GetUser(context.Background(), 5); err != nil {
+		t.Errorf("a call with enough time: %v", err)
 	}
 }

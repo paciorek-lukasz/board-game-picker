@@ -1,6 +1,6 @@
 # Board Game Picker
 
-Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves and a "what should we play tonight" recommender. Backend only, no frontend.
+Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves a "what should we play tonight" recommender and accounts with tokens. Backend only, no frontend.
 
 The target architecture is described in [PLAN.md](PLAN.md).
 
@@ -13,6 +13,7 @@ Each service is an independent Go module with its own database and its own Docke
 | `catalog` | implemented: gRPC CRUD and filtering on PostgreSQL | [services/catalog](services/catalog/README.md) |
 | `users` | implemented: user profiles and shelves (owned / wishlist) over gRPC; checks games in the catalog | [services/users](services/users/README.md) |
 | `recommendgame` | implemented: four recommendation RPCs (random game for tonight, recommendation, similar games, based on ratings); stateless, reads the catalog and users | [services/recommendgame](services/recommendgame/README.md) |
+| `auth` | implemented: registration, sign-in, rotating refresh tokens and roles; demo accounts | [services/auth](services/auth/README.md) |
 | `gateway` | planned | |
 
 ## Repository layout
@@ -24,7 +25,8 @@ Each service is an independent Go module with its own database and its own Docke
 ├── services/
 │   ├── catalog/            # catalog service (own module, Makefile)
 │   ├── users/              # users service (own module, Makefile)
-│   └── recommendgame/      # recommendgame service (own module, Makefile)
+│   ├── recommendgame/      # recommendgame service (own module, Makefile)
+│   └── auth/               # auth service (own module, Makefile)
 ├── deploy/
 │   ├── postgres/           # init script (one database and role per service) and the local PostgreSQL for Kubernetes
 │   └── k8s/local/          # the whole system on a local Kubernetes cluster (kustomize)
@@ -49,12 +51,12 @@ Each service is an independent Go module with its own database and its own Docke
 ### One command
 
 ```sh
-make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052) + recommendgame (:50053)
+make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052) + recommendgame (:50053) + auth (:50054)
 make stop     # stops it all; the data is kept (make db-reset deletes it)
 make status   # container states
 ```
 
-`make start` is safe to repeat: it starts PostgreSQL (one instance, a database per service), applies the migrations, loads the sample games and users (idempotent), then builds and starts the `catalog` and `users` containers and waits until they are healthy. The services listen with gRPC reflection on, so `grpcurl` needs no `.proto` files.
+`make start` is safe to repeat: it starts PostgreSQL (one instance, a database per service), applies the migrations, loads the sample games and users (idempotent), then builds and starts the service containers, waits until they are healthy and creates the demo accounts (their passwords are in `.local/seed.env`, see the [auth README](services/auth/README.md#demo-accounts)). The services listen with gRPC reflection on, so `grpcurl` needs no `.proto` files.
 
 Check that it works:
 
@@ -83,7 +85,7 @@ Details (configuration, `grpcurl` examples, Make targets): [catalog](services/ca
 
 ### Kubernetes
 
-The whole system (one PostgreSQL with a database per service, catalog and users) runs on a local cluster such as Docker Desktop's Kubernetes:
+The whole system (one PostgreSQL with a database per service and all the services) runs on a local cluster such as Docker Desktop's Kubernetes:
 
 ```sh
 make k8s-up        # builds the images, deploys, waits for the migrations

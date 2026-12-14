@@ -232,7 +232,7 @@ Also:
 - **Resilience of the catalog call** is described in "Dependency on the catalog". The retry and the circuit breaker work inside each replica; with several replicas each one has its own breaker. A mesh (for example Envoy/Istio) can take over the same job at the infrastructure level.
 - **Memory.** About 12 MiB idle with the sample data. The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` (compose sets the same). There is no CPU limit on purpose. Measured with `loadtest/limits.sh` on 6 CPUs, `GetUser` with 500 shelf items, one run of 10 s from a fresh container per point: 25 MiB with 100 requests at once, 42 MiB with 500, 48-60 MiB flooded with 4 000 (over `USERS_MAX_IN_FLIGHT` rejected); nothing was killed. Raise the numbers if shelves or page sizes grow.
 - **No archived-user cleanup:** `DeleteUser` only archives, so profiles and shelves are kept. Removing them for good (for example to honour a request to delete personal data) is not implemented.
-- **Not included yet:** an Ingress or gateway, authentication and authorization (the `auth` service), NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC.
+- **Not included yet:** an Ingress or gateway, authorization of calls (the [`auth` service](../auth/README.md) issues the tokens, the gateway will check them), NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC.
 
 ## Project layout
 

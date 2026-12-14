@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Environment-independent description of the auth service. Overlays set the namespace, image
+# tags, database host and the Secrets auth-db and auth-keys (see the service README).
+resources:
+  - deployment.yaml
+  - service.yaml
+  - migrate-job.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: board-game-picker
+
+# Non-secret settings. Defaults are production-safe: TLS to the database, no gRPC reflection.
+# The ConfigMap name gets a content hash, so a change rolls the Deployment.
+configMapGenerator:
+  - name: auth-config
+    literals:
+      - AUTH_DB_HOST=postgres
+      - AUTH_DB_PORT=5432
+      - AUTH_DB_NAME=auth
+      - AUTH_DB_SSLMODE=require
+      - AUTH_GRPC_ADDR=:50054
+      - AUTH_GRPC_REFLECTION=false
+      # requests served at once; further ones get ResourceExhausted
+      - AUTH_MAX_IN_FLIGHT=100
+      - AUTH_MAX_CONCURRENT_HASHING=1
+      - AUTH_LOG_LEVEL=info
+      # the users service, where the profiles live (plaintext inside the cluster)
+      - AUTH_USERS_ADDR=users:50052
+      - AUTH_USERS_TIMEOUT=2s
+      - AUTH_USERS_TLS=false
+
+# Overlays pick the real images; these names are placeholders.
+images:
+  - name: auth
+    newName: auth
+  - name: auth-migrate
+    newName: auth-migrate

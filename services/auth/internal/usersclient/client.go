@@ -130,7 +130,13 @@ func (client *Client) call(ctx context.Context, rpc func(context.Context) (*pb.U
 	user, err := client.breaker.Execute(func() (*pb.User, error) {
 		callCtx, cancel := context.WithTimeout(ctx, client.timeout)
 		defer cancel()
-		return rpc(callCtx)
+		user, err := rpc(callCtx)
+		if err != nil {
+			if cause := endOfCaller(ctx); cause != nil {
+				return nil, &callerGaveUpError{cause: cause}
+			}
+		}
+		return user, err
 	})
 	if err != nil {
 		return nil, translateError(err)
@@ -138,7 +144,31 @@ func (client *Client) call(ctx context.Context, rpc func(context.Context) (*pb.U
 	return &domain.Account{UserID: user.GetId(), Username: user.GetUsername(), IsActive: user.GetIsActive()}, nil
 }
 
+// callerGaveUpError: the context of the request ended during the call, so the call says nothing
+// about the users service.
+type callerGaveUpError struct{ cause error }
+
+func (gaveUp *callerGaveUpError) Error() string { return "call to users: " + gaveUp.cause.Error() }
+func (gaveUp *callerGaveUpError) Unwrap() error { return gaveUp.cause }
+
+// endOfCaller tells why the request is over, or nil while it still has time. The deadline is
+// compared too: the answer to a call can arrive after the deadline and before the timer of the
+// context has marked it as ended.
+func endOfCaller(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if deadline, ok := ctx.Deadline(); ok && !time.Now().Before(deadline) {
+		return context.DeadlineExceeded
+	}
+	return nil
+}
+
 func translateError(err error) error {
+	var gaveUp *callerGaveUpError
+	if errors.As(err, &gaveUp) {
+		return err
+	}
 	if errors.Is(err, gobreaker.ErrOpenState) || errors.Is(err, gobreaker.ErrTooManyRequests) {
 		return fmt.Errorf("%w: %w", domain.ErrUsersUnavailable, err)
 	}
@@ -175,6 +205,10 @@ func newCircuitBreaker(settings BreakerSettings, logger *slog.Logger) *gobreaker
 // isSuccessfulCall decides what counts against the users service. Only its own failures do;
 // a refused value, a taken name or a busy service say nothing about its health.
 func isSuccessfulCall(err error) bool {
+	var gaveUp *callerGaveUpError
+	if errors.As(err, &gaveUp) {
+		return true
+	}
 	switch status.Code(err) {
 	case codes.Unavailable, codes.DeadlineExceeded, codes.Internal:
 		return false

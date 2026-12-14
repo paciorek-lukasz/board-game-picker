@@ -25,3 +25,4 @@ SQL
 
 create_database catalog catalog
 create_database users users
+create_database auth auth

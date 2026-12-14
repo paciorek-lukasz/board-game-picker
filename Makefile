@@ -9,7 +9,7 @@ PROTO_FILES := $(shell find $(PROTO_DIR) -name "*.proto")
 .PHONY: all generate clean help install-deps \
 	start stop status seed loadtest loadtest-recommendgame \
 	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog \
-	migrate-users migrate-down-users \
+	migrate-users migrate-down-users migrate-auth migrate-down-auth auth-secrets seed-auth loadtest-auth \
 	k8s-build k8s-up k8s-seed k8s-down
 
 all: generate
@@ -18,11 +18,13 @@ help:
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
 
-## start:        everything with one command - PostgreSQL, migrations, sample data, catalog, users and recommendgame containers
-start: db-up migrate seed
-	docker compose up -d --build --wait catalog users recommendgame
-	@echo "✅ Gotowe: catalog na localhost:50051, users na localhost:50052, recommendgame na localhost:50053 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
+## start:        everything with one command - PostgreSQL, migrations, sample data, catalog, users, recommendgame and auth containers, demo accounts
+start: db-up migrate seed auth-secrets
+	docker compose up -d --build --wait catalog users recommendgame auth
+	$(MAKE) seed-auth
+	@echo "✅ Gotowe: catalog na localhost:50051, users na localhost:50052, recommendgame na localhost:50053, auth na localhost:50054 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
 	@echo "   Sprawdź: grpcurl -plaintext localhost:50052 list"
+	@echo "   Hasła kont demo i admina: .local/seed.env"
 
 ## stop:         stop everything started by `make start` (the data is kept; `make db-reset` deletes it)
 stop:
@@ -40,6 +42,18 @@ seed:
 ## loadtest:     ghz load test of catalog and users at the same time (needs `make start`; DURATION=10s to shorten)
 loadtest:
 	./loadtest/run.sh
+
+## auth-secrets: create the local signing key of auth and the demo passwords in .local/ (kept if they exist)
+auth-secrets:
+	./deploy/local-auth-secrets.sh
+
+## seed-auth:    give the sample users their passwords and create the admin (needs `make seed` and a running users)
+seed-auth: auth-secrets
+	$(MAKE) -C services/auth seed
+
+## loadtest-auth: memory and throughput of auth.Login in its container (needs `make start`; DURATION=10s, LEVELS="1 20 100")
+loadtest-auth:
+	./loadtest/auth.sh
 
 ## loadtest-recommendgame: load test of the heaviest recommendgame call with memory/CPU peaks (needs `make start`; DURATION=10s, LEVELS="1 5 20")
 loadtest-recommendgame:
@@ -81,7 +95,7 @@ createdb:
 	docker compose exec -T postgres sh /docker-entrypoint-initdb.d/01-create-databases.sh
 
 ## migrate:      apply the migrations of all services
-migrate: migrate-catalog migrate-users
+migrate: migrate-catalog migrate-users migrate-auth
 
 ## migrate-catalog: apply the catalog migrations
 migrate-catalog:
@@ -99,8 +113,16 @@ migrate-users:
 migrate-down-users:
 	docker compose run --rm migrate-users down 1
 
+## migrate-auth: apply the auth migrations
+migrate-auth:
+	docker compose run --rm migrate-auth up
+
+## migrate-down-auth: revert the last auth migration
+migrate-down-auth:
+	docker compose run --rm migrate-auth down 1
+
 # --- The whole system on a local Kubernetes cluster (Docker Desktop: Settings > Kubernetes) ---
-# One PostgreSQL with a database per service, catalog, users and recommendgame, in the namespace below.
+# One PostgreSQL with a database per service, catalog, users, recommendgame and auth, in the namespace below.
 # (Each service can also run alone: `make -C services/catalog k8s-up`.)
 K8S_NAMESPACE := board-game-picker
 
@@ -111,18 +133,24 @@ k8s-build:
 	docker build --provenance=false -f services/users/Dockerfile -t game-night/users:dev .
 	docker build --provenance=false -f services/users/Dockerfile --target migrate -t game-night/users-migrate:dev .
 	docker build --provenance=false -f services/recommendgame/Dockerfile -t game-night/recommendgame:dev .
+	docker build --provenance=false -f services/auth/Dockerfile -t game-night/auth:dev .
+	docker build --provenance=false -f services/auth/Dockerfile --target migrate -t game-night/auth-migrate:dev .
 
 ## k8s-up:       build images, deploy PostgreSQL, the migrations and all services to the local cluster
-k8s-up: k8s-build
-	kubectl -n $(K8S_NAMESPACE) delete job catalog-migrate users-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
+k8s-up: k8s-build auth-secrets
+	kubectl apply -f deploy/k8s/local/namespace.yaml
+	kubectl -n $(K8S_NAMESPACE) create secret generic auth-keys --from-file=private-key=.local/jwt.pem \
+		--dry-run=client -o yaml | kubectl apply -f -
+	kubectl -n $(K8S_NAMESPACE) delete job catalog-migrate users-migrate auth-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
 	./deploy/k8s/apply-with-content-tags.sh deploy/k8s/local \
-		catalog:dev catalog-migrate:dev game-night/users:dev game-night/users-migrate:dev game-night/recommendgame:dev
+		catalog:dev catalog-migrate:dev game-night/users:dev game-night/users-migrate:dev game-night/recommendgame:dev \
+		game-night/auth:dev game-night/auth-migrate:dev
 	kubectl -n $(K8S_NAMESPACE) rollout status statefulset/postgres --timeout=180s
-	kubectl -n $(K8S_NAMESPACE) wait --for=condition=complete job/catalog-migrate job/users-migrate --timeout=180s
-	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame --timeout=120s
+	kubectl -n $(K8S_NAMESPACE) wait --for=condition=complete job/catalog-migrate job/users-migrate job/auth-migrate --timeout=180s
+	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame deployment/auth --timeout=120s
 
-## k8s-seed:     load the sample games and users into the cluster's PostgreSQL (via a temporary port-forward)
-k8s-seed:
+## k8s-seed:     load the sample games and users into the cluster's PostgreSQL (via a temporary port-forward), with the demo accounts
+k8s-seed: auth-secrets
 	kubectl -n $(K8S_NAMESPACE) port-forward svc/postgres 55432:5432 >/dev/null & PF=$$!; \
 	for i in $$(seq 1 30); do nc -z localhost 55432 && break; sleep 1; done; \
 	(cd fixtures/seed && \
@@ -130,6 +158,10 @@ k8s-seed:
 		go run . games -file ../games_fixture.json && \
 	USERS_DB_HOST=localhost USERS_DB_PORT=55432 USERS_DB_NAME=users USERS_DB_USER=users USERS_DB_PASSWORD=users \
 		go run . users -file ../users_fixture.json); RC=$$?; kill $$PF; exit $$RC
+	kubectl -n $(K8S_NAMESPACE) port-forward svc/postgres 55432:5432 >/dev/null & PF=$$!; \
+	kubectl -n $(K8S_NAMESPACE) port-forward svc/users 55052:50052 >/dev/null & PF_USERS=$$!; \
+	for port in 55432 55052; do for i in $$(seq 1 30); do nc -z localhost $$port && break; sleep 1; done; done; \
+	$(MAKE) -C services/auth seed AUTH_DB_PORT=55432 AUTH_USERS_ADDR=localhost:55052; RC=$$?; kill $$PF $$PF_USERS; exit $$RC
 
 ## k8s-down:     delete the namespace (and the database data) from the local cluster
 k8s-down:
