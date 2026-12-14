@@ -46,7 +46,10 @@ func IsOutage(err error) bool {
 		return true
 	}
 	switch status.Code(err) {
-	case codes.Unavailable, codes.DeadlineExceeded:
+	// ResourceExhausted is a service that sheds load: it cannot answer now, so the caller is
+	// told to repeat later. It does not open the breaker (see the function deciding what counts
+	// against the service).
+	case codes.Unavailable, codes.DeadlineExceeded, codes.ResourceExhausted:
 		return true
 	default:
 		return false

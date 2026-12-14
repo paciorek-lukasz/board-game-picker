@@ -21,7 +21,8 @@ import (
 )
 
 // retryServiceConfig makes gRPC retry the reads (safe to repeat) up to 3 times
-// when the catalog is Unavailable. Waits grow from 50 ms to 200 ms, each randomised (jitter) by
+// when the catalog is Unavailable
+// or too busy to take the call (ResourceExhausted). Waits grow from 50 ms to 200 ms, each randomised (jitter) by
 // gRPC so that many instances do not retry at the same moment. The whole call still has to fit
 // in Settings.Timeout. Answers such as InvalidArgument, and DeadlineExceeded, are never retried.
 const retryServiceConfig = `{
@@ -35,7 +36,7 @@ const retryServiceConfig = `{
       "initialBackoff": "0.05s",
       "maxBackoff": "0.2s",
       "backoffMultiplier": 2,
-      "retryableStatusCodes": ["UNAVAILABLE"]
+      "retryableStatusCodes": ["UNAVAILABLE", "RESOURCE_EXHAUSTED"]
     }
   }]
 }`

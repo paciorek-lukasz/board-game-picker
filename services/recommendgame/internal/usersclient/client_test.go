@@ -351,3 +351,37 @@ func TestClient_NewWithTLS_DoesNotTalkPlaintext(t *testing.T) {
 }
 
 func ptr[T any](value T) *T { return &value }
+
+// A service that rejects a call because it has too many in flight is busy for a moment: the
+// call is repeated, and if it stays busy it counts as not available.
+func TestClient_ABusyUsersIsRetriedAndCountsAsUnavailable(t *testing.T) {
+	fake := &fakeUsers{getShelfFunc: func(context.Context, int32, *pb.GetShelfRequest) (*pb.GetShelfResponse, error) {
+		return nil, status.Error(codes.ResourceExhausted, "busy")
+	}}
+	client := startFakeUsers(t, fake, nil)
+
+	_, err := client.GetShelf(context.Background(), 1, domain.ShelfSectionAll)
+
+	if !errors.Is(err, domain.ErrUsersUnavailable) {
+		t.Errorf("err = %v, want it marked as an outage", err)
+	}
+	if calls := len(fake.receivedRequests()); calls != 3 {
+		t.Errorf("%d calls, want 3 attempts", calls)
+	}
+}
+
+// The breaker is for a service that cannot answer. One that sheds load is working, and shutting
+// it out for the open timeout would turn a short peak into an outage.
+func TestClient_CircuitBreaker_ABusyUsersDoesNotOpenIt(t *testing.T) {
+	fake := &fakeUsers{getShelfFunc: func(context.Context, int32, *pb.GetShelfRequest) (*pb.GetShelfResponse, error) {
+		return nil, status.Error(codes.ResourceExhausted, "busy")
+	}}
+	client := startFakeUsers(t, fake, nil)
+
+	for range 5 {
+		_, err := client.GetShelf(context.Background(), 1, domain.ShelfSectionAll)
+		if errors.Is(err, gobreaker.ErrOpenState) {
+			t.Fatal("the breaker opened on a busy service")
+		}
+	}
+}

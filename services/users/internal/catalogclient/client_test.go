@@ -292,3 +292,37 @@ func TestClient_NewWithTLS_DoesNotTalkPlaintext(t *testing.T) {
 		t.Errorf("the plaintext server handled a call from a TLS client")
 	}
 }
+
+// A service that rejects a call because it has too many in flight is busy for a moment: the
+// call is repeated, and if it stays busy it counts as not available.
+func TestClient_ABusyCatalogIsRetriedAndCountsAsUnavailable(t *testing.T) {
+	fake := &fakeCatalog{getGameFunc: func(context.Context, int32) (*pb.GetGameResponse, error) {
+		return nil, status.Error(codes.ResourceExhausted, "busy")
+	}}
+	client, _ := startFakeCatalog(t, fake, nil)
+
+	_, err := client.GameExists(context.Background(), 1)
+
+	if !errors.Is(err, domain.ErrGameCatalogUnavailable) {
+		t.Errorf("err = %v, want it marked as an outage", err)
+	}
+	if calls := fake.callCount.Load(); calls != 3 {
+		t.Errorf("%d calls, want 3 attempts", calls)
+	}
+}
+
+// The breaker is for a service that cannot answer. One that sheds load is working, and shutting
+// it out for the open timeout would turn a short peak into an outage.
+func TestClient_CircuitBreaker_ABusyCatalogDoesNotOpenIt(t *testing.T) {
+	fake := &fakeCatalog{getGameFunc: func(context.Context, int32) (*pb.GetGameResponse, error) {
+		return nil, status.Error(codes.ResourceExhausted, "busy")
+	}}
+	client, _ := startFakeCatalog(t, fake, nil)
+
+	for range 5 {
+		_, err := client.GameExists(context.Background(), 1)
+		if errors.Is(err, gobreaker.ErrOpenState) {
+			t.Fatal("the breaker opened on a busy service")
+		}
+	}
+}
