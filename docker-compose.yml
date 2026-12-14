@@ -1,6 +1,8 @@
 # Local development stack. One PostgreSQL instance with a separate database and role per
 # service (created by deploy/postgres/init, see `make createdb`). Credentials below are for
 # local use only.
+# Ports are published on 127.0.0.1 only: the services trust whoever calls them (for example
+# auth.SetRole does not check the caller), so they must not be reachable from the network.
 name: board-game-picker
 
 services:
@@ -14,7 +16,7 @@ services:
     # Measured: ~50 MiB idle, shared_buffers is 128 MB; the sample data (~100 MiB) fits in it
     mem_limit: 256m
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -45,7 +47,7 @@ services:
     # Docker Desktop readable (measured: ~7 MiB idle, up to 60 MiB with many pages of 500 games)
     mem_limit: 64m
     ports:
-      - "50051:50051"
+      - "127.0.0.1:50051:50051"
 
   # The users service, built from the repository root (it needs ./proto).
   # Apply the schema first (`make migrate-users`); `make -C services/users up` starts it.
@@ -70,7 +72,7 @@ services:
       GOMEMLIMIT: 48MiB # keeps the Go GC below the container limit, as in the Kubernetes manifest
     mem_limit: 64m # the same as in the Kubernetes manifests
     ports:
-      - "50052:50052"
+      - "127.0.0.1:50052:50052"
 
   # The recommendgame service, built from the repository root (it needs ./proto). It is
   # stateless: no database, it reads games from the catalog and shelves from users.
@@ -91,7 +93,7 @@ services:
     # loadtest/recommendgame.sh: ~9 MiB idle, ~40 MiB with 100 requests at once, up to 59 MiB when flooded (see the service README)
     mem_limit: 64m
     ports:
-      - "50053:50053"
+      - "127.0.0.1:50053:50053"
 
   # The auth service, built from the repository root (it needs ./proto).
   auth:
@@ -117,7 +119,7 @@ services:
       GOMEMLIMIT: 48MiB # keeps the Go GC below the container limit, as in the Kubernetes manifest
     mem_limit: 64m # the same as in the Kubernetes manifest; see the README of auth
     ports:
-      - "50054:50054"
+      - "127.0.0.1:50054:50054"
 
   # One-off tool: `docker compose run --rm migrate-catalog [up|down 1|version]`
   # (see `make migrate-catalog`). Not started by `docker compose up` because of the
