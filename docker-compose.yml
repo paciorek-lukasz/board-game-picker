@@ -2,7 +2,8 @@
 # service (created by deploy/postgres/init, see `make createdb`). Credentials below are for
 # local use only.
 # Ports are published on 127.0.0.1 only: the services trust whoever calls them (for example
-# auth.SetRole does not check the caller), so they must not be reachable from the network.
+# auth.SetRole does not check the caller) and the database passwords are public, so none of
+# them may be reachable from the network.
 name: board-game-picker
 
 services:

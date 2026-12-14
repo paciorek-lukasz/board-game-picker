@@ -9,7 +9,7 @@ AUTH_DB_NAME         ?= auth
 AUTH_DB_USER         ?= auth
 AUTH_DB_PASSWORD     ?= auth
 AUTH_USERS_ADDR      ?= localhost:50052
-AUTH_GRPC_ADDR       ?= :50054
+AUTH_GRPC_ADDR       ?= 127.0.0.1:50054
 AUTH_GRPC_REFLECTION ?= true
 AUTH_LOG_LEVEL       ?= info
 

@@ -6,7 +6,7 @@
 # Local development defaults (match ../../docker-compose.yml); override with e.g. `make run RECOMMEND_GRPC_ADDR=:9000`
 RECOMMEND_CATALOG_ADDR          ?= localhost:50051
 RECOMMEND_USERS_ADDR            ?= localhost:50052
-RECOMMEND_GRPC_ADDR             ?= :50053
+RECOMMEND_GRPC_ADDR             ?= 127.0.0.1:50053
 RECOMMEND_GRPC_REFLECTION       ?= true
 RECOMMEND_LOG_LEVEL             ?= info
 RECOMMEND_INDEX_TTL             ?= 5m
