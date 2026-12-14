@@ -3,6 +3,7 @@ go 1.26.0
 use (
 	./fixtures/seed
 	./proto
+	./services/auth
 	./services/catalog
 	./services/recommendgame
 	./services/users
