@@ -30,3 +30,23 @@ type NewSession struct {
 	SessionExpiresAt time.Time // the hard end of the session, refreshing does not move it
 	Token            NewRefreshToken
 }
+
+// Account is what the auth service needs to know about a user of the users service.
+type Account struct {
+	UserID   int64
+	Username string
+	IsActive bool // false = archived
+}
+
+// Tokens is what a signed-in user holds.
+type Tokens struct {
+	AccessToken          string
+	AccessTokenExpiresAt time.Time
+	RefreshToken         string
+}
+
+// SignedIn is the result of Register and Login.
+type SignedIn struct {
+	UserID int64
+	Tokens Tokens
+}
