@@ -22,8 +22,8 @@ func (service *Service) Login(ctx context.Context, username, password string) (*
 	if err := validateLookupUsername(username); err != nil {
 		return nil, err
 	}
-	if password == "" || utf8.RuneCountInString(password) > maxPasswordLength {
-		return nil, status.Errorf(codes.InvalidArgument, "password must have 1-%d characters", maxPasswordLength)
+	if password == "" || utf8.RuneCountInString(password) > domain.MaxPasswordLength {
+		return nil, status.Errorf(codes.InvalidArgument, "password must have 1-%d characters", domain.MaxPasswordLength)
 	}
 
 	credentials, err := service.repository.GetCredentialsByUsername(ctx, username)

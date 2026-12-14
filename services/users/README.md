@@ -185,7 +185,7 @@ The service has a multi-stage [Dockerfile](Dockerfile) (build on `golang:1.26-al
 
 ### Sample data
 
-`make seed` runs [`fixtures/seed users`](../../fixtures/seed) (a separate Go module), which loads `fixtures/users_fixture.json`: 15 users and 428 shelf items, on games of the sample catalog (`fixtures/games_fixture.json`, so `AddToShelf` accepts them once the catalog is seeded too). It includes edge cases to try: archived users (one with a shelf), a user with an empty shelf, one with 120 games (to show paging), usernames with capital letters, a display name with Polish letters, multi-line bios and notes, users without bio and country.
+`make seed` runs [`fixtures/seed users`](../../fixtures/seed) (a separate Go module), which loads `fixtures/users_fixture.json`: 18 users and 448 shelf items, on games of the sample catalog (`fixtures/games_fixture.json`, so `AddToShelf` accepts them once the catalog is seeded too). It includes edge cases to try: archived users (one with a shelf), a user with an empty shelf, one with 120 games (to show paging), usernames with capital letters, a display name with Polish letters, multi-line bios and notes, users without bio and country, and three demo accounts (`demo.collector`, `demo.newbie`, `demo.casual`).
 
 - it is **idempotent**: users are upserted by id, and the shelf of every user in the fixture is **replaced as a whole**, so after the run the database matches the fixture. Manual changes to the shelves of these users are lost; users that are not in the fixture are left alone;
 - it runs in a single transaction: if anything fails, nothing is written;

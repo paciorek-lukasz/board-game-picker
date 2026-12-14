@@ -13,20 +13,15 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/auth/internal/repository"
 )
 
-const (
-	minPasswordLength = 8
-	maxPasswordLength = 128
-)
-
 var errAccountExists = status.Error(codes.AlreadyExists, "a user with this username already exists")
 
 // Register creates the account and signs the user in. It can be repeated: when an earlier
 // call created the user in the users service and failed afterwards, this one stores the
 // credentials of that user.
 func (service *Service) Register(ctx context.Context, username, password, displayName string) (*domain.SignedIn, error) {
-	if length := utf8.RuneCountInString(password); length < minPasswordLength || length > maxPasswordLength {
+	if length := utf8.RuneCountInString(password); length < domain.MinPasswordLength || length > domain.MaxPasswordLength {
 		return nil, status.Errorf(codes.InvalidArgument, "password must have %d-%d characters, got %d",
-			minPasswordLength, maxPasswordLength, length)
+			domain.MinPasswordLength, domain.MaxPasswordLength, length)
 	}
 	if err := validateLookupUsername(username); err != nil {
 		return nil, err

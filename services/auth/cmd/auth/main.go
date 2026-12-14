@@ -1,4 +1,5 @@
-// Command auth runs the auth gRPC service.
+// Command auth runs the auth gRPC service; `auth seed` sets up the demo accounts and the
+// first admin.
 package main
 
 import (
@@ -37,7 +38,11 @@ const (
 )
 
 func main() {
-	if err := run(); err != nil {
+	command := run
+	if len(os.Args) > 1 {
+		command = func() error { return runSubcommand(os.Args[1], os.Args[2:]) }
+	}
+	if err := command(); err != nil {
 		fmt.Fprintln(os.Stderr, "auth:", err)
 		os.Exit(1)
 	}
@@ -57,34 +62,18 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := pgxpool.New(ctx, settings.DatabaseURL())
+	pool, err := connectToDatabase(ctx, settings.DatabaseURL())
 	if err != nil {
-		return fmt.Errorf("create database pool: %w", err)
+		return err
 	}
 	defer pool.Close()
-
-	pingCtx, cancel := context.WithTimeout(ctx, dbPingTimeout)
-	defer cancel()
-	if err := pool.Ping(pingCtx); err != nil {
-		return fmt.Errorf("ping database: %w", err)
-	}
 
 	privateKey, err := settings.PrivateKey()
 	if err != nil {
 		return err
 	}
 
-	users, err := usersclient.New(usersclient.Settings{
-		Address: settings.UsersAddr,
-		Timeout: settings.UsersTimeout,
-		UseTLS:  settings.UsersTLS,
-		Breaker: usersclient.BreakerSettings{
-			MinRequests:  settings.UsersBreakerMinRequests,
-			FailureRatio: settings.UsersBreakerFailureRatio,
-			Window:       settings.UsersBreakerWindow,
-			OpenTimeout:  settings.UsersBreakerOpenTimeout,
-		},
-	}, logger)
+	users, err := newUsersClient(settings.UsersConnection, logger)
 	if err != nil {
 		return err
 	}
@@ -140,6 +129,34 @@ func run() error {
 	}
 
 	return nil
+}
+
+func connectToDatabase(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
+	pool, err := pgxpool.New(ctx, databaseURL)
+	if err != nil {
+		return nil, fmt.Errorf("create database pool: %w", err)
+	}
+	pingCtx, cancel := context.WithTimeout(ctx, dbPingTimeout)
+	defer cancel()
+	if err := pool.Ping(pingCtx); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("ping database: %w", err)
+	}
+	return pool, nil
+}
+
+func newUsersClient(settings config.UsersConnection, logger *slog.Logger) (*usersclient.Client, error) {
+	return usersclient.New(usersclient.Settings{
+		Address: settings.UsersAddr,
+		Timeout: settings.UsersTimeout,
+		UseTLS:  settings.UsersTLS,
+		Breaker: usersclient.BreakerSettings{
+			MinRequests:  settings.UsersBreakerMinRequests,
+			FailureRatio: settings.UsersBreakerFailureRatio,
+			Window:       settings.UsersBreakerWindow,
+			OpenTimeout:  settings.UsersBreakerOpenTimeout,
+		},
+	}, logger)
 }
 
 // shutdown stops the server gracefully and falls back to a hard stop

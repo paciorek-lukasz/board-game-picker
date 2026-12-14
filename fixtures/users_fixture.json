@@ -2574,6 +2574,156 @@
           "added_at": "2024-03-02T13:02:16Z"
         }
       ]
+    },
+    {
+      "id": 16,
+      "username": "demo.collector",
+      "display_name": "Demo Collector",
+      "bio": "Demo account with a full shelf: try every recommendation.",
+      "country": "Poland",
+      "joined_at": "2026-10-01T12:00:00Z",
+      "is_active": true,
+      "shelf": [
+        {
+          "game_id": 1,
+          "section": "owned",
+          "rating": 9,
+          "added_at": "2026-11-01T18:00:00Z"
+        },
+        {
+          "game_id": 38,
+          "section": "owned",
+          "rating": 9,
+          "added_at": "2026-11-02T18:00:00Z"
+        },
+        {
+          "game_id": 32,
+          "section": "owned",
+          "rating": 9,
+          "added_at": "2026-11-03T18:00:00Z"
+        },
+        {
+          "game_id": 9,
+          "section": "owned",
+          "rating": 9,
+          "added_at": "2026-11-04T18:00:00Z"
+        },
+        {
+          "game_id": 241,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-05T18:00:00Z"
+        },
+        {
+          "game_id": 46,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-06T18:00:00Z"
+        },
+        {
+          "game_id": 30,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-07T18:00:00Z"
+        },
+        {
+          "game_id": 175,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-08T18:00:00Z"
+        },
+        {
+          "game_id": 99,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-09T18:00:00Z"
+        },
+        {
+          "game_id": 24,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-10T18:00:00Z"
+        },
+        {
+          "game_id": 163,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-11T18:00:00Z"
+        },
+        {
+          "game_id": 34,
+          "section": "owned",
+          "rating": 7,
+          "added_at": "2026-11-12T18:00:00Z"
+        },
+        {
+          "game_id": 27,
+          "section": "owned",
+          "rating": 7,
+          "added_at": "2026-11-13T18:00:00Z"
+        },
+        {
+          "game_id": 61,
+          "section": "owned",
+          "rating": 7,
+          "added_at": "2026-11-14T18:00:00Z"
+        },
+        {
+          "game_id": 149,
+          "section": "owned",
+          "rating": 7,
+          "added_at": "2026-11-15T18:00:00Z"
+        },
+        {
+          "game_id": 11,
+          "section": "wishlist",
+          "added_at": "2026-11-20T18:00:00Z"
+        },
+        {
+          "game_id": 47,
+          "section": "wishlist",
+          "added_at": "2026-11-21T18:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "username": "demo.newbie",
+      "display_name": "Demo Newbie",
+      "bio": "Demo account with an empty shelf.",
+      "country": "Poland",
+      "joined_at": "2026-10-01T12:00:00Z",
+      "is_active": true,
+      "shelf": []
+    },
+    {
+      "id": 18,
+      "username": "demo.casual",
+      "display_name": "Demo Casual",
+      "bio": "Demo account with too few ratings for rating based recommendations.",
+      "country": "Poland",
+      "joined_at": "2026-10-01T12:00:00Z",
+      "is_active": true,
+      "shelf": [
+        {
+          "game_id": 627,
+          "section": "owned",
+          "rating": 8,
+          "added_at": "2026-11-01T18:00:00Z"
+        },
+        {
+          "game_id": 263,
+          "section": "owned",
+          "rating": 7,
+          "added_at": "2026-11-02T18:00:00Z"
+        },
+        {
+          "game_id": 244,
+          "section": "owned",
+          "rating": 5,
+          "added_at": "2026-11-03T18:00:00Z"
+        }
+      ]
     }
   ]
 }

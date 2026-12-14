@@ -99,3 +99,23 @@ func TestLoad_RequiresTheVariablesWithoutADefault(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 }
+
+func TestLoadSeed_NeedsBothPasswordsButNoSigningKey(t *testing.T) {
+	setRequiredEnvironment(t)
+	t.Setenv("AUTH_JWT_PRIVATE_KEY", "")
+	t.Setenv("AUTH_SEED_DEMO_PASSWORD", "demo-password-for-tests")
+	t.Setenv("AUTH_SEED_ADMIN_PASSWORD", "admin-password-for-tests")
+
+	settings, err := LoadSeed()
+	if err != nil {
+		t.Fatalf("LoadSeed: %v", err)
+	}
+	if settings.DemoPassword != "demo-password-for-tests" || settings.AdminPassword != "admin-password-for-tests" || settings.DBName != "auth" {
+		t.Errorf("settings not read: %+v", settings.Database.DBName)
+	}
+
+	t.Setenv("AUTH_SEED_ADMIN_PASSWORD", "")
+	if _, err := LoadSeed(); err == nil || !strings.Contains(err.Error(), "AUTH_SEED_ADMIN_PASSWORD") {
+		t.Errorf("err = %v", err)
+	}
+}

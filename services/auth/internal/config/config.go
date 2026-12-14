@@ -13,8 +13,8 @@ import (
 	"github.com/kelseyhightower/envconfig"
 )
 
-// Config is read from AUTH_* environment variables.
-type Config struct {
+// Database is where the data of the service is.
+type Database struct {
 	// Database: host, port, name and sslmode are plain settings (ConfigMap),
 	// user and password are secrets (Kubernetes Secret).
 	DBHost     string `envconfig:"DB_HOST" required:"true"`
@@ -23,15 +23,10 @@ type Config struct {
 	DBUser     string `envconfig:"DB_USER" required:"true"`
 	DBPassword string `envconfig:"DB_PASSWORD" required:"true"`
 	DBSSLMode  string `envconfig:"DB_SSLMODE" default:"disable"`
+}
 
-	// The Ed25519 private key that signs access tokens, PEM (PKCS #8), a secret. Generate with
-	// `openssl genpkey -algorithm ed25519`.
-	JWTPrivateKey string `envconfig:"JWT_PRIVATE_KEY" required:"true"`
-
-	// MaxConcurrentHashing is how many passwords are hashed at once; further ones wait. Every
-	// hash takes 12 MiB, so this bounds the memory of the service (ADR 0003).
-	MaxConcurrentHashing int `envconfig:"MAX_CONCURRENT_HASHING" default:"1"`
-
+// UsersConnection is how to reach the users service.
+type UsersConnection struct {
 	// The users service, where the profiles live.
 	UsersAddr    string        `envconfig:"USERS_ADDR" required:"true"`
 	UsersTimeout time.Duration `envconfig:"USERS_TIMEOUT" default:"2s"` // one call, retries included
@@ -43,6 +38,20 @@ type Config struct {
 	UsersBreakerFailureRatio float64       `envconfig:"USERS_BREAKER_FAILURE_RATIO" default:"0.6"`
 	UsersBreakerWindow       time.Duration `envconfig:"USERS_BREAKER_WINDOW" default:"30s"`
 	UsersBreakerOpenTimeout  time.Duration `envconfig:"USERS_BREAKER_OPEN_TIMEOUT" default:"30s"`
+}
+
+// Config is what the server reads from AUTH_* environment variables.
+type Config struct {
+	Database
+	UsersConnection
+
+	// The Ed25519 private key that signs access tokens, PEM (PKCS #8), a secret. Generate with
+	// `openssl genpkey -algorithm ed25519`.
+	JWTPrivateKey string `envconfig:"JWT_PRIVATE_KEY" required:"true"`
+
+	// MaxConcurrentHashing is how many passwords are hashed at once; further ones wait. Every
+	// hash takes 12 MiB, so this bounds the memory of the service (ADR 0003).
+	MaxConcurrentHashing int `envconfig:"MAX_CONCURRENT_HASHING" default:"1"`
 
 	// MaxInFlight is how many requests are served at the same time; further ones are rejected
 	// at once. 100 requests waiting to hash fit in the timeout of a call (ADR 0003).
@@ -76,6 +85,12 @@ func (settings Config) validate() error {
 		return fmt.Errorf("invalid AUTH_MAX_IN_FLIGHT %d: must be at least 1", settings.MaxInFlight)
 	case settings.MaxConcurrentHashing < 1:
 		return fmt.Errorf("invalid AUTH_MAX_CONCURRENT_HASHING %d: must be at least 1", settings.MaxConcurrentHashing)
+	}
+	return settings.UsersConnection.validate()
+}
+
+func (settings UsersConnection) validate() error {
+	switch {
 	case settings.UsersTimeout <= 0:
 		return fmt.Errorf("invalid AUTH_USERS_TIMEOUT %s: must be positive", settings.UsersTimeout)
 	case settings.UsersBreakerMinRequests == 0:
@@ -88,6 +103,34 @@ func (settings Config) validate() error {
 		return fmt.Errorf("invalid AUTH_USERS_BREAKER_OPEN_TIMEOUT %s: must be positive", settings.UsersBreakerOpenTimeout)
 	}
 	return nil
+}
+
+// Seed is what `auth seed` reads. It signs no tokens, so it needs no key.
+type Seed struct {
+	Database
+	UsersConnection
+
+	// DemoPassword is shared by the demo accounts and public by design; AdminPassword is a secret.
+	DemoPassword  string `envconfig:"SEED_DEMO_PASSWORD" required:"true"`
+	AdminPassword string `envconfig:"SEED_ADMIN_PASSWORD" required:"true"`
+}
+
+// LoadSeed reads the settings of `auth seed`.
+func LoadSeed() (Seed, error) {
+	var settings Seed
+	if err := envconfig.Process("auth", &settings); err != nil {
+		return Seed{}, fmt.Errorf("load seed config: %w", err)
+	}
+	if settings.DemoPassword == "" {
+		return Seed{}, fmt.Errorf("AUTH_SEED_DEMO_PASSWORD is empty")
+	}
+	if settings.AdminPassword == "" {
+		return Seed{}, fmt.Errorf("AUTH_SEED_ADMIN_PASSWORD is empty")
+	}
+	if err := settings.UsersConnection.validate(); err != nil {
+		return Seed{}, err
+	}
+	return settings, nil
 }
 
 // PrivateKey parses JWTPrivateKey. The error never repeats the value.
@@ -109,7 +152,7 @@ func (settings Config) PrivateKey() (ed25519.PrivateKey, error) {
 
 // DatabaseURL builds the PostgreSQL connection URL. url.UserPassword takes
 // care of escaping special characters in the user name and password.
-func (settings Config) DatabaseURL() string {
+func (settings Database) DatabaseURL() string {
 	databaseURL := url.URL{
 		Scheme:   "postgres",
 		User:     url.UserPassword(settings.DBUser, settings.DBPassword),
