@@ -52,7 +52,7 @@ func TestUnaryInterceptors_LogCallsThatPanicked(t *testing.T) {
 	logger := slog.New(slog.NewJSONHandler(&logs, nil))
 
 	lis := bufconn.Listen(1 << 16)
-	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(UnaryInterceptors(logger)...))
+	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(UnaryInterceptors(logger, 10)...))
 	srv.RegisterService(&grpc.ServiceDesc{
 		ServiceName: "test.Panicker",
 		HandlerType: (*any)(nil),

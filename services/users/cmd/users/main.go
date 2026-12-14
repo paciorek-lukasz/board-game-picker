@@ -86,7 +86,7 @@ func run() error {
 		return fmt.Errorf("listen on %s: %w", settings.GRPCAddr, err)
 	}
 
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger, settings.MaxInFlight)...))
 
 	usersService := service.New(postgres.NewPostgresRepository(pool), catalog)
 	pb.RegisterUsersServiceServer(grpcServer, rpc.NewGrpcServer(usersService))

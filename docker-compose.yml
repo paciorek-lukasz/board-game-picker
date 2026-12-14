@@ -40,8 +40,9 @@ services:
       CATALOG_DB_USER: catalog
       CATALOG_DB_PASSWORD: catalog
       CATALOG_GRPC_REFLECTION: "true" # local only: lets grpcurl work without a .proto file
+      GOMEMLIMIT: 48MiB # keeps the Go GC below the container limit, as in the Kubernetes manifest
     # hard memory limit, the same as in the Kubernetes manifests; keeps the usage chart in
-    # Docker Desktop readable (measured: ~7 MiB idle, ~20 MiB after pages of 500 games)
+    # Docker Desktop readable (measured: ~7 MiB idle, up to 60 MiB with many pages of 500 games)
     mem_limit: 64m
     ports:
       - "50051:50051"
@@ -66,6 +67,7 @@ services:
       # AddToShelf answers Unavailable until the catalog is up.
       USERS_CATALOG_ADDR: catalog:50051
       USERS_GRPC_REFLECTION: "true" # local only: lets grpcurl work without a .proto file
+      GOMEMLIMIT: 48MiB # keeps the Go GC below the container limit, as in the Kubernetes manifest
     mem_limit: 64m # the same as in the Kubernetes manifests
     ports:
       - "50052:50052"

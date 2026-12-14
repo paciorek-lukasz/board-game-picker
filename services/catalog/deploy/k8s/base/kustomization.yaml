@@ -23,6 +23,8 @@ configMapGenerator:
       - CATALOG_DB_SSLMODE=require
       - CATALOG_GRPC_ADDR=:50051
       - CATALOG_GRPC_REFLECTION=false
+      # requests served at once; further ones get ResourceExhausted
+      - CATALOG_MAX_IN_FLIGHT=200
       - CATALOG_LOG_LEVEL=info
 
 # Overlays pick the real images; these names are placeholders.

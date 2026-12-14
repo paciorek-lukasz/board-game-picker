@@ -23,6 +23,8 @@ configMapGenerator:
       - USERS_DB_SSLMODE=require
       - USERS_GRPC_ADDR=:50052
       - USERS_GRPC_REFLECTION=false
+      # requests served at once; further ones get ResourceExhausted
+      - USERS_MAX_IN_FLIGHT=200
       - USERS_LOG_LEVEL=info
       # The catalog service, asked whether a game exists before it goes on a shelf. Only
       # AddToShelf depends on it (the connection is lazy, users starts without the catalog).

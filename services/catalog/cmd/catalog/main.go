@@ -41,11 +41,23 @@ type config struct {
 	DBPassword string `envconfig:"DB_PASSWORD" required:"true"`
 	DBSSLMode  string `envconfig:"DB_SSLMODE" default:"disable"`
 
+	// MaxInFlight is how many requests are served at the same time; further ones are rejected
+	// at once. It bounds the memory the service needs under load.
+	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"200"`
+
 	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50051"`
 	// GRPCReflection exposes the full API description to anyone who can reach the
 	// port (handy for grpcurl in development), so it is off unless asked for.
 	GRPCReflection bool   `envconfig:"GRPC_REFLECTION" default:"false"`
 	LogLevel       string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
+}
+
+// validate rejects values that would make the service misbehave silently.
+func (c config) validate() error {
+	if c.MaxInFlight < 1 {
+		return fmt.Errorf("invalid CATALOG_MAX_IN_FLIGHT %d: must be at least 1", c.MaxInFlight)
+	}
+	return nil
 }
 
 // databaseURL builds the PostgreSQL connection URL. url.UserPassword takes
@@ -74,6 +86,9 @@ func run() error {
 	if err := envconfig.Process("catalog", &cfg); err != nil {
 		return fmt.Errorf("load config: %w", err)
 	}
+	if err := cfg.validate(); err != nil {
+		return err
+	}
 
 	logger, err := newLogger(cfg.LogLevel)
 	if err != nil {
@@ -100,7 +115,7 @@ func run() error {
 		return fmt.Errorf("listen on %s: %w", cfg.GRPCAddr, err)
 	}
 
-	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger)...))
+	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(rpc.UnaryInterceptors(logger, cfg.MaxInFlight)...))
 
 	pb.RegisterCatalogServiceServer(srv, rpc.NewGrpcServer(games.NewServiceWithPostgresDb(pool)))
 

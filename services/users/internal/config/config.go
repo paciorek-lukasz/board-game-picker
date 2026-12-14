@@ -33,6 +33,10 @@ type Config struct {
 	CatalogBreakerWindow       time.Duration `envconfig:"CATALOG_BREAKER_WINDOW" default:"30s"`
 	CatalogBreakerOpenTimeout  time.Duration `envconfig:"CATALOG_BREAKER_OPEN_TIMEOUT" default:"30s"`
 
+	// MaxInFlight is how many requests are served at the same time; further ones are rejected
+	// at once. It bounds the memory the service needs under load.
+	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"200"`
+
 	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50052"`
 	// GRPCReflection exposes the full API description to anyone who can reach the
 	// port (handy for grpcurl in development), so it is off unless asked for.
@@ -56,6 +60,8 @@ func Load() (Config, error) {
 // timeout, a breaker that trips on nothing or never closes).
 func (settings Config) validate() error {
 	switch {
+	case settings.MaxInFlight < 1:
+		return fmt.Errorf("invalid USERS_MAX_IN_FLIGHT %d: must be at least 1", settings.MaxInFlight)
 	case settings.CatalogTimeout <= 0:
 		return fmt.Errorf("invalid USERS_CATALOG_TIMEOUT %s: must be positive", settings.CatalogTimeout)
 	case settings.CatalogBreakerMinRequests == 0:

@@ -148,3 +148,23 @@ func TestConfig_DatabaseURL_EscapesSpecialCharacters(t *testing.T) {
 			settings.DatabaseURL(), parsed.Host, parsed.Path, parsed.User.Username(), password)
 	}
 }
+
+func TestLoadConfig_TheLimitOfRequestsInFlight(t *testing.T) {
+	setRequiredDatabaseSettings(t)
+	got, err := Load()
+	if err != nil || got.MaxInFlight != 200 {
+		t.Fatalf("got (%d, %v), want 200 by default", got.MaxInFlight, err)
+	}
+
+	t.Setenv("USERS_MAX_IN_FLIGHT", "7")
+	if got, err = Load(); err != nil || got.MaxInFlight != 7 {
+		t.Errorf("got (%d, %v), want 7 from the environment", got.MaxInFlight, err)
+	}
+
+	for _, value := range []string{"0", "-1"} {
+		t.Setenv("USERS_MAX_IN_FLIGHT", value)
+		if _, err := Load(); err == nil || !strings.Contains(err.Error(), "USERS_MAX_IN_FLIGHT") {
+			t.Errorf("%s: err = %v, want an error that names the variable", value, err)
+		}
+	}
+}

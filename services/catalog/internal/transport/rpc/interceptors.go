@@ -27,7 +27,9 @@ func RecoveryInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 	}
 }
 
-// LoggingInterceptor logs every call with its method, status code and duration.
+// LoggingInterceptor logs every call with its method, status code and duration. A call rejected
+// because the service is busy is logged only at debug level: there can be thousands of them a
+// second, and writing them would cost the memory and CPU that rejecting saves.
 func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		start := time.Now()
@@ -36,8 +38,11 @@ func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 
 		code := status.Code(err)
 		level := slog.LevelInfo
-		if code == codes.Internal || code == codes.Unknown {
+		switch code {
+		case codes.Internal, codes.Unknown:
 			level = slog.LevelError
+		case codes.ResourceExhausted:
+			level = slog.LevelDebug
 		}
 		attrs := []any{"method", info.FullMethod, "code", code.String(), "duration", time.Since(start)}
 		if err != nil {
@@ -54,10 +59,12 @@ func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 //
 // Logging wraps Recovery: a panic is turned into an Internal error by the inner
 // Recovery, so the outer Logging still sees the finished call and writes its
-// "grpc call" line (method, code, duration) for it.
-func UnaryInterceptors(logger *slog.Logger) []grpc.UnaryServerInterceptor {
+// "grpc call" line (method, code, duration) for it. The limit of calls in flight is inside
+// both, so that a rejected call is logged too.
+func UnaryInterceptors(logger *slog.Logger, maxInFlight int) []grpc.UnaryServerInterceptor {
 	return []grpc.UnaryServerInterceptor{
 		LoggingInterceptor(logger),
 		RecoveryInterceptor(logger),
+		InFlightLimitInterceptor(maxInFlight),
 	}
 }

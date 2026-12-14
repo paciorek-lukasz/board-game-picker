@@ -62,6 +62,7 @@ Clients only get a fixed, safe message; the full cause (SQL text, hosts, ...) is
 | `NotFound` | no such user |
 | `AlreadyExists` | the username is taken (case-insensitively) |
 | `FailedPrecondition` | the user is archived (changing the shelf of an archived user, including `RemoveFromShelf`) |
+| `ResourceExhausted` | the service already serves `USERS_MAX_IN_FLIGHT` requests; nothing was read or written, try again in a moment (the services that call it do, on their own) |
 | `Unavailable` | `AddToShelf` could not ask the catalog (it is down, timed out, or the circuit breaker is open); nothing was stored, so the call can be repeated |
 | `DeadlineExceeded` / `Canceled` | request timed out / was canceled |
 | `Internal` | anything else (including recovered panics, and a catalog answer that is not an outage, such as a rejected call: the details are only in the logs) |
@@ -103,6 +104,7 @@ Environment variables (prefix `USERS_`):
 | `USERS_GRPC_ADDR` | `:50052` | address to listen on |
 | `USERS_GRPC_REFLECTION` | `false` | `true` enables gRPC server reflection (used by `grpcurl` without a `.proto`) |
 | `USERS_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `USERS_MAX_IN_FLIGHT` | `200` | requests served at the same time; further ones are rejected at once (at least 1). The health check is not counted; rejections are logged at `debug` level only |
 
 Invalid values (a zero timeout, a ratio outside 0-1, ...) stop the service at startup with a message that names the variable. Host, port, name and sslmode are plain settings (a Kubernetes `ConfigMap`), while user and password are meant to come from a Kubernetes `Secret`. The connection URL is built in code, so special characters in the password need no manual escaping.
 
@@ -228,9 +230,9 @@ Also:
 - **Migrations** run as the `users-migrate` Job. A Job cannot be changed once created, so delete it before deploying a new image (`kubectl -n <ns> delete job users-migrate --ignore-not-found`); `make k8s-up` does this locally. Do not seed production: `seed` is for sample data only.
 - **Traffic to the catalog is not encrypted yet.** The catalog server does not serve TLS, so the manifests set `USERS_CATALOG_TLS=false`. The `users` client is ready for TLS (`USERS_CATALOG_TLS=true`, system root certificates); what is missing is TLS (better: mutual TLS with certificates from your own CA) on the servers, or a service mesh that does it. Until then keep the services on a private network.
 - **Resilience of the catalog call** is described in "Dependency on the catalog". The retry and the circuit breaker work inside each replica; with several replicas each one has its own breaker. A mesh (for example Envoy/Istio) can take over the same job at the infrastructure level.
-- **Memory.** About 12 MiB idle with the sample data. The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB`. There is no CPU limit on purpose. Raise the numbers if shelves or page sizes grow.
+- **Memory.** About 12 MiB idle with the sample data. The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` (compose sets the same). There is no CPU limit on purpose. Measured with `loadtest/limits.sh` on 6 CPUs, `GetUser` with 500 shelf items, one run of 10 s from a fresh container per point: 25 MiB with 100 requests at once, 42 MiB with 500, 48-60 MiB flooded with 4 000 (over `USERS_MAX_IN_FLIGHT` rejected); nothing was killed. Raise the numbers if shelves or page sizes grow.
 - **No archived-user cleanup:** `DeleteUser` only archives, so profiles and shelves are kept. Removing them for good (for example to honour a request to delete personal data) is not implemented.
-- **Not included yet:** an Ingress or gateway, authentication and authorization (the `auth` service), NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC. Also not yet: a limit of requests in flight, which every service is to get (`recommendgame` has it).
+- **Not included yet:** an Ingress or gateway, authentication and authorization (the `auth` service), NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC.
 
 ## Project layout
 

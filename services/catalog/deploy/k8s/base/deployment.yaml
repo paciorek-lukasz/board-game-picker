@@ -66,7 +66,8 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 10
             failureThreshold: 3
-          # measured with the 9.9k-game catalog: ~7 MiB idle, ~20 MiB after 500-game pages
+          # measured with the 9.9k-game catalog: ~7 MiB idle, up to 60 MiB with pages of 500 games
+          # at CATALOG_MAX_IN_FLIGHT or above (see the README)
           resources:
             requests:
               cpu: 10m

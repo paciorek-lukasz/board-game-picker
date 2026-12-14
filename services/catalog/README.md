@@ -50,6 +50,7 @@ Clients only get a fixed, safe message; the full cause (SQL text, hosts, ...) is
 | `NotFound` | game does not exist |
 | `AlreadyExists` | a game with this name already exists (names are unique) |
 | `DeadlineExceeded` / `Canceled` | request timed out / was canceled |
+| `ResourceExhausted` | the service already serves `CATALOG_MAX_IN_FLIGHT` requests; nothing was read or written, try again in a moment (the services that call it do, on their own) |
 | `Internal` | anything else (including recovered panics) |
 
 The server also exposes the standard gRPC health service (`grpc.health.v1.Health`). Server reflection is **off by default** (it reveals the whole API to anyone who can reach the port) and is enabled for local development by `make run` and the root `docker-compose.yml` (see `CATALOG_GRPC_REFLECTION` below).
@@ -69,6 +70,7 @@ Environment variables (prefix `CATALOG_`):
 | `CATALOG_GRPC_ADDR` | `:50051` | address to listen on |
 | `CATALOG_GRPC_REFLECTION` | `false` | `true` enables gRPC server reflection (used by `grpcurl` without a `.proto`) |
 | `CATALOG_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `CATALOG_MAX_IN_FLIGHT` | `200` | requests served at the same time; further ones are rejected at once (at least 1). The health check is not counted; rejections are logged at `debug` level only |
 
 Host, port, name and sslmode are plain settings (a Kubernetes `ConfigMap` or `value:`), while user and password are meant to come from a Kubernetes `Secret` (`secretKeyRef`). The connection URL is built in code, so special characters in the password need no manual escaping.
 
@@ -236,11 +238,19 @@ There is no production overlay in the repository yet, because it depends on the 
 Also:
 
 - **Migrations** run as the `catalog-migrate` Job before (or together with) the rollout of the service. A Job cannot be changed once created (it is deleted automatically an hour after it finishes), so before deploying a new image run `kubectl -n <ns> delete job catalog-migrate --ignore-not-found`, otherwise `kubectl apply` fails on the existing Job; `make k8s-up` does this for the local cluster. Keep the `sslmode` in `database-url` the same as `CATALOG_DB_SSLMODE`: the service reads the ConfigMap, the Job only reads the URL. Do not seed production: `make seed` and `k8s-seed` are for sample data only.
-- **Memory.** The service uses about 7 MiB idle and about 20 MiB after pages of 500 games (measured on the 9.9k-game catalog). The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` so the Go GC stays under the limit. There is no CPU limit on purpose (a limit only causes throttling). Raise the numbers if the catalog or the page size grows.
+- **Memory.** The service uses about 7 MiB idle. The Deployment requests 16 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` (compose sets the same) so the Go GC stays under the limit. There is no CPU limit on purpose (a limit only causes throttling). Measured with `loadtest/limits.sh` on 6 CPUs and the 9.9k-game catalog, each point one run of 10 s from a fresh container:
+
+  | Call | Requests at once | peak memory | |
+  |---|---|---|---|
+  | `GetGames`, 500 games | 100 | 60 MiB | 730 requests/s, all answered |
+  | `GetGames`, 500 games | 500 and 2 000 (flood) | 51-60 MiB | over `CATALOG_MAX_IN_FLIGHT` rejected |
+  | `GetGame` | 4 000 (flood) | 43-48 MiB | over the limit rejected |
+
+  Nothing was killed, but with pages of 500 games the margin under 64 MiB can be only 4 MiB, so raise the memory if the data or the load grows. Without the limit of requests in flight, 2 000 such pages at once ended mostly in `DeadlineExceeded`.
 - **gRPC reflection stays off** (`CATALOG_GRPC_REFLECTION=false`, the default): it describes the whole API to anyone who can reach the port.
 - **Probes** are native gRPC probes on the standard health service (Kubernetes 1.24+), which k3s supports.
 - **Logs** are JSON on stderr: `kubectl logs deploy/catalog`. Clients only ever see short, safe error messages; the details are in these logs.
-- **Not included yet:** an Ingress or gateway in front of the service, NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC. They belong to the rollout of the other services. Also not yet: a limit of requests in flight, which every service is to get (`recommendgame` has it).
+- **Not included yet:** an Ingress or gateway in front of the service, NetworkPolicies, autoscaling, a PodDisruptionBudget and TLS for gRPC. They belong to the rollout of the other services.
 
 ## Project layout
 
