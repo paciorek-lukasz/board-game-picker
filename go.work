@@ -5,6 +5,7 @@ use (
 	./proto
 	./services/auth
 	./services/catalog
+	./services/gateway
 	./services/recommendgame
 	./services/users
 )

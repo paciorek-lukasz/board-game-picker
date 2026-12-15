@@ -1,0 +1,81 @@
+package httpapi
+
+import (
+	"crypto/rand"
+	"log/slog"
+	"net/http"
+	"time"
+)
+
+const requestIDHeader = "X-Request-Id"
+
+// logRequests gives every request an id, sends it back in X-Request-Id and writes one line about
+// the finished request. Only the path is logged: the query and the headers may carry secrets.
+func logRequests(logger *slog.Logger, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		start := time.Now()
+		requestID := rand.Text()
+		writer.Header().Set(requestIDHeader, requestID)
+
+		recordedResponse := &statusRecorder{ResponseWriter: writer}
+		// deferred: an aborted answer leaves the handlers as a panic, and is logged too
+		defer func() {
+			logger.Log(request.Context(), logLevel(request.URL.Path, recordedResponse), "http request",
+				"request_id", requestID, "method", request.Method, "path", request.URL.Path,
+				"status", recordedResponse.status(), "duration", time.Since(start))
+		}()
+
+		next.ServeHTTP(recordedResponse, request)
+	})
+}
+
+// logLevel keeps the frequent and uninteresting lines out of the log: health checks come every
+// few seconds, and rejections of a busy gateway can come thousands a second.
+func logLevel(path string, response *statusRecorder) slog.Level {
+	switch {
+	case isHealthCheck(path) || response.rejectedAsBusy:
+		return slog.LevelDebug
+	case response.brokenOff || response.status() >= http.StatusInternalServerError:
+		return slog.LevelError
+	default:
+		return slog.LevelInfo
+	}
+}
+
+// markRejectedAsBusy tells the logging that the request was not served because too many are in
+// flight, so that it is not logged as a failure.
+func markRejectedAsBusy(writer http.ResponseWriter) {
+	if recorder, ok := writer.(*statusRecorder); ok {
+		recorder.rejectedAsBusy = true
+	}
+}
+
+// statusRecorder remembers the status of the answer.
+type statusRecorder struct {
+	http.ResponseWriter
+	sentStatus     int // 0 until the header is sent
+	rejectedAsBusy bool
+	brokenOff      bool // the handler failed after the answer had started
+}
+
+func (recorder *statusRecorder) WriteHeader(status int) {
+	if recorder.sentStatus == 0 {
+		recorder.sentStatus = status
+	}
+	recorder.ResponseWriter.WriteHeader(status)
+}
+
+func (recorder *statusRecorder) Write(body []byte) (int, error) {
+	if recorder.sentStatus == 0 {
+		recorder.sentStatus = http.StatusOK
+	}
+	return recorder.ResponseWriter.Write(body)
+}
+
+// status is what the client gets: net/http sends 200 when a handler writes nothing.
+func (recorder *statusRecorder) status() int {
+	if recorder.sentStatus == 0 {
+		return http.StatusOK
+	}
+	return recorder.sentStatus
+}

@@ -22,3 +22,5 @@ Pojęcia używane w kodzie, proto i README. Nazywamy rzeczy tak samo wszędzie.
 | **Access token** | Podpisany token (JWT), ważny 15 min, mówi kim jest użytkownik i jaką ma rolę. |
 | **Refresh token** | Jednorazowy token, za który `auth` wydaje nową parę tokenów. |
 | **Sesja** (session) | Łańcuch refresh tokenów od jednego logowania, najwyżej 30 dni. `Logout` i ponowne użycie zużytego tokenu kasują ją całą. |
+| **Gateway** | Jedyne publiczne wejście do aplikacji. Sprawdza, kim jest wołający i co mu wolno; pozostałe serwisy mu ufają. |
+| **Gość** (guest) | Ktoś niezalogowany. Może tylko przeglądać gry. |
