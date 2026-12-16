@@ -25,6 +25,7 @@ type Config struct {
 	CatalogAddr       string `envconfig:"CATALOG_ADDR" required:"true"`
 	RecommendGameAddr string `envconfig:"RECOMMENDGAME_ADDR" required:"true"`
 	AuthAddr          string `envconfig:"AUTH_ADDR" required:"true"`
+	UsersAddr         string `envconfig:"USERS_ADDR" required:"true"`
 
 	// JWTPublicKey is the Ed25519 public key (PEM, PKIX) that checks the signature of access tokens;
 	// the private half is a secret of auth. It is no secret, so it may be in a ConfigMap.

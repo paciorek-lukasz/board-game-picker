@@ -3,6 +3,7 @@ module github.com/paciorek-lukasz/board-game-picker/services/gateway
 go 1.26.0
 
 require (
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/paciorek-lukasz/board-game-picker/proto v0.0.0-00010101000000-000000000000
 	github.com/sony/gobreaker/v2 v2.4.0

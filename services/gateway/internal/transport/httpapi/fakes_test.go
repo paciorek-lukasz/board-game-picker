@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net"
+	"net/http/httptest"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -14,6 +15,8 @@ import (
 	authpb "github.com/paciorek-lukasz/board-game-picker/proto/auth"
 	catalogpb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
 	recommendpb "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame"
+	userspb "github.com/paciorek-lukasz/board-game-picker/proto/users"
+	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/transport/httpapi"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/upstream"
 )
 
@@ -48,7 +51,25 @@ type fakeRecommendGame struct {
 	recommendpb.UnimplementedRecommendGameServiceServer
 	Calls atomic.Int32
 
-	OnGetSimilarGames func(*recommendpb.SimilarGamesRequest) (*recommendpb.SimilarGamesResponse, error)
+	OnGetSimilarGames         func(*recommendpb.SimilarGamesRequest) (*recommendpb.SimilarGamesResponse, error)
+	OnGetRecommendation       func(*recommendpb.GetRecommendationRequest) (*recommendpb.GetRecommendationResponse, error)
+	OnGetBasedOnRatings       func(*recommendpb.BasedOnRatingsRequest) (*recommendpb.BasedOnRatingsResponse, error)
+	OnGetRandomGameForTonight func(*recommendpb.GetRandomGameForTonightRequest) (*recommendpb.GetRandomGameForTonightResponse, error)
+}
+
+func (fake *fakeRecommendGame) GetRecommendation(_ context.Context, request *recommendpb.GetRecommendationRequest) (*recommendpb.GetRecommendationResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnGetRecommendation(request)
+}
+
+func (fake *fakeRecommendGame) GetBasedOnRatings(_ context.Context, request *recommendpb.BasedOnRatingsRequest) (*recommendpb.BasedOnRatingsResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnGetBasedOnRatings(request)
+}
+
+func (fake *fakeRecommendGame) GetRandomGameForTonight(_ context.Context, request *recommendpb.GetRandomGameForTonightRequest) (*recommendpb.GetRandomGameForTonightResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnGetRandomGameForTonight(request)
 }
 
 func (fake *fakeRecommendGame) GetSimilarGames(_ context.Context, request *recommendpb.SimilarGamesRequest) (*recommendpb.SimilarGamesResponse, error) {
@@ -146,4 +167,75 @@ func connectToFakeAuth(t *testing.T, fake *fakeAuth, settings upstream.Settings)
 		authpb.RegisterAuthServiceServer(grpcServer, fake)
 	})
 	return authpb.NewAuthServiceClient(connection)
+}
+
+// fakeUsers is the users service in memory.
+type fakeUsers struct {
+	userspb.UnimplementedUsersServiceServer
+	Calls atomic.Int32
+
+	OnGetUser         func(*userspb.GetUserRequest) (*userspb.GetUserResponse, error)
+	OnUpdateUser      func(*userspb.UpdateUserRequest) (*userspb.UpdateUserResponse, error)
+	OnGetShelf        func(*userspb.GetShelfRequest) (*userspb.GetShelfResponse, error)
+	OnAddToShelf      func(*userspb.AddToShelfRequest) (*userspb.AddToShelfResponse, error)
+	OnRemoveFromShelf func(*userspb.RemoveFromShelfRequest) (*userspb.RemoveFromShelfResponse, error)
+}
+
+func (fake *fakeUsers) GetUser(_ context.Context, request *userspb.GetUserRequest) (*userspb.GetUserResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnGetUser(request)
+}
+
+func (fake *fakeUsers) UpdateUser(_ context.Context, request *userspb.UpdateUserRequest) (*userspb.UpdateUserResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnUpdateUser(request)
+}
+
+func (fake *fakeUsers) GetShelf(_ context.Context, request *userspb.GetShelfRequest) (*userspb.GetShelfResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnGetShelf(request)
+}
+
+func (fake *fakeUsers) AddToShelf(_ context.Context, request *userspb.AddToShelfRequest) (*userspb.AddToShelfResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnAddToShelf(request)
+}
+
+func (fake *fakeUsers) RemoveFromShelf(_ context.Context, request *userspb.RemoveFromShelfRequest) (*userspb.RemoveFromShelfResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnRemoveFromShelf(request)
+}
+
+// connectToFakeUsers connects to the fake the way the gateway does: only the reads are repeated.
+func connectToFakeUsers(t *testing.T, fake *fakeUsers, settings upstream.Settings) userspb.UsersServiceClient {
+	t.Helper()
+	settings.ReadMethods = upstream.ReadMethodsOf(userspb.UsersService_ServiceDesc, "GetUser", "GetShelf")
+	connection := connectToFake(t, "users", settings, func(grpcServer *grpc.Server) {
+		userspb.RegisterUsersServiceServer(grpcServer, fake)
+	})
+	return userspb.NewUsersServiceClient(connection)
+}
+
+// fakeServices are the services a signed-in user's request may reach; unset ones are not connected.
+type fakeServices struct {
+	Users         *fakeUsers
+	Catalog       *fakeCatalog
+	RecommendGame *fakeRecommendGame
+}
+
+// startGatewayWithServices serves a gateway connected to the given fakes, which accepts the
+// access tokens of the issuer.
+func startGatewayWithServices(t *testing.T, issuer tokenIssuer, services fakeServices) *httptest.Server {
+	t.Helper()
+	options := httpapi.Options{AccessTokenPublicKey: issuer.PublicKey}
+	if services.Users != nil {
+		options.Users = connectToFakeUsers(t, services.Users, quickUpstreamSettings())
+	}
+	if services.Catalog != nil {
+		options.Catalog = connectToFakeCatalog(t, services.Catalog, quickUpstreamSettings())
+	}
+	if services.RecommendGame != nil {
+		options.RecommendGame = connectToFakeRecommendGame(t, services.RecommendGame, quickUpstreamSettings())
+	}
+	return startGateway(t, options)
 }

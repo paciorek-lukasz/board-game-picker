@@ -16,6 +16,9 @@ func logRequests(logger *slog.Logger, next http.Handler) http.Handler {
 		start := time.Now()
 		requestID := rand.Text()
 		writer.Header().Set(requestIDHeader, requestID)
+		// nothing the gateway says may be kept by a cache: it is personal (profile, shelf, tokens)
+		// or about to change
+		writer.Header().Set("Cache-Control", "no-store")
 
 		recordedResponse := &statusRecorder{ResponseWriter: writer}
 		// deferred: an aborted answer leaves the handlers as a panic, and is logged too

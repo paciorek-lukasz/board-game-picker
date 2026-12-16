@@ -91,6 +91,14 @@ func (reader *queryReader) int32OrZero(name string) int32 {
 	return 0
 }
 
+// int32OrDefault returns the fallback when the parameter is absent.
+func (reader *queryReader) int32OrDefault(name string, fallback int32) int32 {
+	if value := reader.optionalInt32(name); value != nil {
+		return *value
+	}
+	return fallback
+}
+
 // optionalFloat64 returns nil when the parameter is absent.
 func (reader *queryReader) optionalFloat64(name string) *float64 {
 	text, present := reader.valueOf(name)
@@ -111,6 +119,13 @@ func (reader *queryReader) rejectNumber(name string, parseErr error) {
 		return
 	}
 	reader.rejectField(name, "must be a number")
+}
+
+// requireRange rejects a parameter whose value is outside min..max.
+func (reader *queryReader) requireRange(name string, value, min, max int32) {
+	if value < min || value > max {
+		reader.rejectField(name, fmt.Sprintf("must be between %d and %d", min, max))
+	}
 }
 
 // enumValue returns the value that belongs to the text of the parameter, or the zero value when
@@ -151,4 +166,14 @@ func (reader *queryReader) collectProblems() []FieldError {
 		reader.rejectField(name, "unknown parameter")
 	}
 	return reader.fieldErrors
+}
+
+// rejectedQuery answers 400 when the query has anything wrong, and tells whether it did.
+func rejectedQuery(writer http.ResponseWriter, reader *queryReader) bool {
+	fieldErrors := reader.collectProblems()
+	if len(fieldErrors) == 0 {
+		return false
+	}
+	writeProblem(writer, invalidFieldsProblem(fieldErrors...))
+	return true
 }

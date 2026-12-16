@@ -10,6 +10,7 @@ import (
 	authpb "github.com/paciorek-lukasz/board-game-picker/proto/auth"
 	catalogpb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
 	recommendpb "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame"
+	userspb "github.com/paciorek-lukasz/board-game-picker/proto/users"
 )
 
 // Options is what NewHandler needs.
@@ -20,6 +21,7 @@ type Options struct {
 	RequestTimeout time.Duration
 
 	Auth          authpb.AuthServiceClient
+	Users         userspb.UsersServiceClient
 	Catalog       catalogpb.CatalogServiceClient
 	RecommendGame recommendpb.RecommendGameServiceClient
 
@@ -45,6 +47,22 @@ func NewHandler(options Options) http.Handler {
 	routes.HandleFunc("POST /v1/auth/refresh", accounts.refresh)
 	routes.HandleFunc("POST /v1/auth/logout", accounts.logout)
 
+	guard := newGuard(options.AccessTokenPublicKey)
+	profiles := profileHandlers{users: options.Users}
+	routes.HandleFunc("GET /v1/me", guard.RequireUser(profiles.getOwnProfile))
+	routes.HandleFunc("PATCH /v1/me", guard.RequireUser(profiles.changeOwnProfile))
+	routes.HandleFunc("GET /v1/users/{username}", guard.RequireUser(profiles.getPublicProfile))
+
+	shelves := shelfHandlers{users: options.Users, catalog: options.Catalog}
+	routes.HandleFunc("GET /v1/me/shelf", guard.RequireUser(shelves.listShelf))
+	routes.HandleFunc("PUT /v1/me/shelf/{game_id}", guard.RequireUser(shelves.putGameOnShelf))
+	routes.HandleFunc("DELETE /v1/me/shelf/{game_id}", guard.RequireUser(shelves.takeGameOffShelf))
+
+	recommendations := recommendationHandlers{recommendGame: options.RecommendGame}
+	routes.HandleFunc("GET /v1/me/recommendations", guard.RequireUser(recommendations.recommendNewGames))
+	routes.HandleFunc("GET /v1/me/recommendations/based-on-ratings", guard.RequireUser(recommendations.recommendGamesLikeTheLikedOnes))
+	routes.HandleFunc("GET /v1/me/tonight", guard.RequireUser(recommendations.drawGameForTonight))
+
 	games := gamesHandlers{catalog: options.Catalog, recommendGame: options.RecommendGame}
 	routes.HandleFunc("GET /v1/game-attributes", games.listGameAttributes)
 	routes.HandleFunc("GET /v1/games", games.listGames)
@@ -52,7 +70,7 @@ func NewHandler(options Options) http.Handler {
 	routes.HandleFunc("GET /v1/games/{id}/similar", games.listSimilarGames)
 
 	if options.RegisterRoutes != nil {
-		options.RegisterRoutes(routes, newGuard(options.AccessTokenPublicKey))
+		options.RegisterRoutes(routes, guard)
 	}
 
 	// outermost first: logging sees every answer, also the one of a panic or of a rejection

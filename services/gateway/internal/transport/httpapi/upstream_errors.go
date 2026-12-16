@@ -49,6 +49,20 @@ func writeUpstreamProblem(writer http.ResponseWriter, callErr error) {
 // answer, but it keeps a client that left from being logged as a failure of the gateway.
 const statusClientClosedRequest = 499
 
+// writeDependencyProblem answers a failed call that the gateway makes for itself, not on behalf of
+// a mistake of the client in the request, such as the games of a shelf. What the service calls a
+// mistake there is the gateway's fault: 502, with nothing of the service's message.
+func writeDependencyProblem(writer http.ResponseWriter, callErr error) {
+	switch status.Code(callErr) {
+	case codes.InvalidArgument, codes.NotFound, codes.AlreadyExists, codes.FailedPrecondition,
+		codes.PermissionDenied, codes.Unauthenticated:
+		markFailureCause(writer, callErr)
+		writeProblem(writer, newProblem(http.StatusBadGateway, ""))
+	default:
+		writeUpstreamProblem(writer, callErr)
+	}
+}
+
 func httpStatusOf(code codes.Code) int {
 	switch code {
 	case codes.InvalidArgument:

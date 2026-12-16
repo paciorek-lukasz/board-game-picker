@@ -18,6 +18,7 @@ func setRequiredEnvironment(t *testing.T) {
 	t.Setenv("GATEWAY_CATALOG_ADDR", "catalog:50051")
 	t.Setenv("GATEWAY_RECOMMENDGAME_ADDR", "recommendgame:50053")
 	t.Setenv("GATEWAY_AUTH_ADDR", "auth:50054")
+	t.Setenv("GATEWAY_USERS_ADDR", "users:50052")
 	t.Setenv("GATEWAY_JWT_PUBLIC_KEY", publicKeyPEM(t, generatedPublicKey(t)))
 }
 
@@ -52,7 +53,7 @@ func TestLoad_UsesTheDefaultsWhenOnlyTheRequiredValuesAreSet(t *testing.T) {
 
 	want := Config{
 		HTTPAddr: ":8080", MaxInFlight: 200, LogLevel: "info", CookieSecure: true,
-		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053", AuthAddr: "auth:50054",
+		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053", AuthAddr: "auth:50054", UsersAddr: "users:50052",
 		JWTPublicKey: publicKeyPEM(t, publicKey),
 		CallTimeout:  4 * time.Second, RequestTimeout: 8 * time.Second,
 		BreakerMinRequests: 5, BreakerFailureRatio: 0.6, BreakerWindow: 30 * time.Second, BreakerOpenTimeout: 30 * time.Second,
@@ -82,7 +83,7 @@ func TestLoad_ReadsTheEnvironment(t *testing.T) {
 
 	want := Config{
 		HTTPAddr: "127.0.0.1:9000", MaxInFlight: 50, LogLevel: "debug", CookieSecure: false,
-		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053", AuthAddr: "auth:50054",
+		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053", AuthAddr: "auth:50054", UsersAddr: "users:50052",
 		JWTPublicKey: settings.JWTPublicKey,
 		CallTimeout:  time.Second, RequestTimeout: 3 * time.Second,
 		BreakerMinRequests: 10, BreakerFailureRatio: 0.5, BreakerWindow: time.Minute, BreakerOpenTimeout: 10 * time.Second,
@@ -93,7 +94,7 @@ func TestLoad_ReadsTheEnvironment(t *testing.T) {
 }
 
 func TestLoad_RejectsAMissingServiceAddress(t *testing.T) {
-	for _, variable := range []string{"GATEWAY_CATALOG_ADDR", "GATEWAY_RECOMMENDGAME_ADDR", "GATEWAY_AUTH_ADDR", "GATEWAY_JWT_PUBLIC_KEY"} {
+	for _, variable := range []string{"GATEWAY_CATALOG_ADDR", "GATEWAY_RECOMMENDGAME_ADDR", "GATEWAY_AUTH_ADDR", "GATEWAY_USERS_ADDR", "GATEWAY_JWT_PUBLIC_KEY"} {
 		t.Run(variable, func(t *testing.T) {
 			setRequiredEnvironment(t)
 			t.Setenv(variable, "") // makes the test restore the variable afterwards

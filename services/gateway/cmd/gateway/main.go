@@ -18,6 +18,7 @@ import (
 	authpb "github.com/paciorek-lukasz/board-game-picker/proto/auth"
 	catalogpb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
 	recommendpb "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame"
+	userspb "github.com/paciorek-lukasz/board-game-picker/proto/users"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/config"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/transport/httpapi"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/upstream"
@@ -80,6 +81,7 @@ func run() error {
 
 			AccessTokenPublicKey: accessTokenPublicKey,
 			Auth:                 authpb.NewAuthServiceClient(connections.auth),
+			Users:                userspb.NewUsersServiceClient(connections.users),
 			Catalog:              catalogpb.NewCatalogServiceClient(connections.catalog),
 			RecommendGame:        recommendpb.NewRecommendGameServiceClient(connections.recommendGame),
 		}),
@@ -95,7 +97,7 @@ func run() error {
 	go func() { serveErr <- server.Serve(listener) }()
 
 	logger.Info("gateway started", "addr", listener.Addr().String(), "maxInFlight", settings.MaxInFlight,
-		"auth", settings.AuthAddr, "catalog", settings.CatalogAddr, "recommendgame", settings.RecommendGameAddr,
+		"auth", settings.AuthAddr, "catalog", settings.CatalogAddr, "recommendgame", settings.RecommendGameAddr, "users", settings.UsersAddr,
 		"secureCookie", settings.CookieSecure)
 
 	select {
@@ -118,12 +120,14 @@ type serviceConnections struct {
 	auth          *grpc.ClientConn
 	catalog       *grpc.ClientConn
 	recommendGame *grpc.ClientConn
+	users         *grpc.ClientConn
 }
 
 func (connections serviceConnections) close() {
 	connections.auth.Close()
 	connections.catalog.Close()
 	connections.recommendGame.Close()
+	connections.users.Close()
 }
 
 // connectToServices prepares the connections to the services behind the gateway. They are made
@@ -158,6 +162,11 @@ func connectToServices(settings config.Config, logger *slog.Logger) (serviceConn
 			"GetRecommendation", "GetRandomGameForTonight", "GetBasedOnRatings", "GetSimilarGames")); err != nil {
 		connections.auth.Close()
 		connections.catalog.Close()
+		return serviceConnections{}, err
+	}
+	if connections.users, err = dial("users", settings.UsersAddr,
+		upstream.ReadMethodsOf(userspb.UsersService_ServiceDesc, "GetUser", "GetShelf")); err != nil {
+		connections.close()
 		return serviceConnections{}, err
 	}
 	return connections, nil

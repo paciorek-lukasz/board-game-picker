@@ -63,8 +63,7 @@ func (handlers gamesHandlers) listGames(writer http.ResponseWriter, request *htt
 		Limit:           reader.int32OrZero("limit"),
 		Offset:          reader.int32OrZero("offset"),
 	}
-	if fieldErrors := reader.collectProblems(); len(fieldErrors) > 0 {
-		writeProblem(writer, invalidFieldsProblem(fieldErrors...))
+	if rejectedQuery(writer, reader) {
 		return
 	}
 
@@ -83,7 +82,7 @@ func (handlers gamesHandlers) getGame(writer http.ResponseWriter, request *http.
 	if rejectParameters(writer, request) {
 		return
 	}
-	gameID, ok := parseGameID(writer, request)
+	gameID, ok := parseGameID(writer, request, "id")
 	if !ok {
 		return
 	}
@@ -99,7 +98,7 @@ func (handlers gamesHandlers) listSimilarGames(writer http.ResponseWriter, reque
 	if rejectParameters(writer, request) {
 		return
 	}
-	gameID, ok := parseGameID(writer, request)
+	gameID, ok := parseGameID(writer, request, "id")
 	if !ok {
 		return
 	}
@@ -108,16 +107,17 @@ func (handlers gamesHandlers) listSimilarGames(writer http.ResponseWriter, reque
 		writeUpstreamProblem(writer, err)
 		return
 	}
-	writeJSON(writer, http.StatusOK, struct {
-		Games []*catalogpb.Game `json:"games"`
-	}{Games: nonNil(similar.GetGames())})
+	writeJSON(writer, http.StatusOK, gamesAnswer{Games: nonNil(similar.GetGames())})
 }
 
-// parseGameID reads the id from the path; when it is not a positive number, it answers 400 itself.
-func parseGameID(writer http.ResponseWriter, request *http.Request) (gameID int64, ok bool) {
-	gameID, err := strconv.ParseInt(request.PathValue("id"), 10, 64)
-	if err != nil || gameID < 1 {
-		writeProblem(writer, invalidFieldsProblem(FieldError{Field: "id", Message: "must be a whole number greater than 0"}))
+// parseGameID reads the id of a game from the path wildcard of the given name; when it is not a
+// positive number, it answers 400 itself, naming the wildcard.
+func parseGameID(writer http.ResponseWriter, request *http.Request, wildcardName string) (gameID int64, ok bool) {
+	text := request.PathValue(wildcardName)
+	gameID, err := strconv.ParseInt(text, 10, 64)
+	// "+5" and "007" would name game 5 as well, and so two addresses for one thing
+	if err != nil || gameID < 1 || strconv.FormatInt(gameID, 10) != text {
+		writeProblem(writer, invalidFieldsProblem(FieldError{Field: wildcardName, Message: "must be a whole number greater than 0"}))
 		return 0, false
 	}
 	return gameID, true
@@ -132,6 +132,10 @@ func rejectParameters(writer http.ResponseWriter, request *http.Request) (reject
 	}
 	writeProblem(writer, invalidFieldsProblem(fieldErrors...))
 	return true
+}
+
+type gamesAnswer struct {
+	Games []*catalogpb.Game `json:"games"`
 }
 
 // nonNil makes an empty list an empty JSON array and not null.

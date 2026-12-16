@@ -9,6 +9,7 @@ import (
 	"mime"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 )
 
 // maxBodyBytes is the largest body the gateway reads. The longest text a client may send is 1000
@@ -28,6 +29,11 @@ func decodeJSONBody(writer http.ResponseWriter, request *http.Request, target an
 	body, err := io.ReadAll(http.MaxBytesReader(writer, request.Body, maxBodyBytes))
 	if err != nil {
 		writeProblem(writer, problemOfBodyError(err))
+		return false
+	}
+	// the JSON decoder would replace a broken byte with U+FFFD, a silent change of what was sent
+	if !utf8.Valid(body) {
+		writeProblem(writer, newProblem(http.StatusBadRequest, "the body must be valid UTF-8 text"))
 		return false
 	}
 	// "null" and the like would decode without an error and leave target empty
