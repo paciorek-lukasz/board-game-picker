@@ -20,9 +20,13 @@ func logRequests(logger *slog.Logger, next http.Handler) http.Handler {
 		recordedResponse := &statusRecorder{ResponseWriter: writer}
 		// deferred: an aborted answer leaves the handlers as a panic, and is logged too
 		defer func() {
-			logger.Log(request.Context(), logLevel(request.URL.Path, recordedResponse), "http request",
-				"request_id", requestID, "method", request.Method, "path", request.URL.Path,
-				"status", recordedResponse.status(), "duration", time.Since(start))
+			attributes := []any{"request_id", requestID, "method", request.Method, "path", request.URL.Path,
+				"status", recordedResponse.status(), "duration", time.Since(start)}
+			if recordedResponse.cause != nil {
+				// the full error stays in the log; the client only gets its status
+				attributes = append(attributes, "error", recordedResponse.cause.Error())
+			}
+			logger.Log(request.Context(), logLevel(request.URL.Path, recordedResponse), "http request", attributes...)
 		}()
 
 		next.ServeHTTP(recordedResponse, request)
@@ -42,6 +46,13 @@ func logLevel(path string, response *statusRecorder) slog.Level {
 	}
 }
 
+// markFailureCause tells the logging why the request failed.
+func markFailureCause(writer http.ResponseWriter, cause error) {
+	if recorder, ok := writer.(*statusRecorder); ok {
+		recorder.cause = cause
+	}
+}
+
 // markRejectedAsBusy tells the logging that the request was not served because too many are in
 // flight, so that it is not logged as a failure.
 func markRejectedAsBusy(writer http.ResponseWriter) {
@@ -55,7 +66,8 @@ type statusRecorder struct {
 	http.ResponseWriter
 	sentStatus     int // 0 until the header is sent
 	rejectedAsBusy bool
-	brokenOff      bool // the handler failed after the answer had started
+	brokenOff      bool  // the handler failed after the answer had started
+	cause          error // why the request failed, for the log
 }
 
 func (recorder *statusRecorder) WriteHeader(status int) {

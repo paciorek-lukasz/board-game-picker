@@ -1,9 +1,11 @@
 package httpapi
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"time"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/limiter"
 )
@@ -62,5 +64,15 @@ func recoverPanics(logger *slog.Logger, next http.Handler) http.Handler {
 		}()
 
 		next.ServeHTTP(writer, request)
+	})
+}
+
+// limitRequestTime ends the request, and with it every call of a service made for it, after the
+// given time.
+func limitRequestTime(timeout time.Duration, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		ctx, cancel := context.WithTimeout(request.Context(), timeout)
+		defer cancel()
+		next.ServeHTTP(writer, request.WithContext(ctx))
 	})
 }

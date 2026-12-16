@@ -13,8 +13,13 @@ import (
 	"syscall"
 	"time"
 
+	"google.golang.org/grpc"
+
+	catalogpb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
+	recommendpb "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/config"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/transport/httpapi"
+	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/upstream"
 )
 
 // Limits of the HTTP server: a client that sends or reads slowly must not hold a connection, and
@@ -22,7 +27,7 @@ import (
 const (
 	readHeaderTimeout   = 5 * time.Second
 	readTimeout         = 10 * time.Second
-	writeTimeout        = 15 * time.Second // longer than the 8 s a request may take (ADR 0004)
+	writeTimeoutMargin  = 5 * time.Second // added to the request timeout, so that an answer is not cut off
 	idleTimeout         = 60 * time.Second
 	maxHeaderBytes      = 16 << 10
 	gracefulStopTimeout = 10 * time.Second
@@ -54,11 +59,24 @@ func run() error {
 		return fmt.Errorf("listen on %s: %w", settings.HTTPAddr, err)
 	}
 
+	catalogConnection, recommendGameConnection, err := connectToServices(settings, logger)
+	if err != nil {
+		return err
+	}
+	defer catalogConnection.Close()
+	defer recommendGameConnection.Close()
+
 	server := &http.Server{
-		Handler:           httpapi.NewHandler(httpapi.Options{Logger: logger, MaxInFlight: settings.MaxInFlight}),
+		Handler: httpapi.NewHandler(httpapi.Options{
+			Logger:         logger,
+			MaxInFlight:    settings.MaxInFlight,
+			RequestTimeout: settings.RequestTimeout,
+			Catalog:        catalogpb.NewCatalogServiceClient(catalogConnection),
+			RecommendGame:  recommendpb.NewRecommendGameServiceClient(recommendGameConnection),
+		}),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
-		WriteTimeout:      writeTimeout,
+		WriteTimeout:      settings.RequestTimeout + writeTimeoutMargin,
 		IdleTimeout:       idleTimeout,
 		MaxHeaderBytes:    maxHeaderBytes,
 		ErrorLog:          slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
@@ -67,7 +85,8 @@ func run() error {
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.Serve(listener) }()
 
-	logger.Info("gateway started", "addr", listener.Addr().String(), "maxInFlight", settings.MaxInFlight)
+	logger.Info("gateway started", "addr", listener.Addr().String(), "maxInFlight", settings.MaxInFlight,
+		"catalog", settings.CatalogAddr, "recommendgame", settings.RecommendGameAddr)
 
 	select {
 	case err := <-serveErr:
@@ -82,6 +101,38 @@ func run() error {
 		return fmt.Errorf("serve: %w", err)
 	}
 	return nil
+}
+
+// connectToServices prepares the connections to the services behind the gateway. They are made
+// lazily, so the services do not have to be running yet.
+func connectToServices(settings config.Config, logger *slog.Logger) (catalogConnection, recommendGameConnection *grpc.ClientConn, err error) {
+	breaker := upstream.BreakerSettings{
+		MinRequests:  settings.BreakerMinRequests,
+		FailureRatio: settings.BreakerFailureRatio,
+		Window:       settings.BreakerWindow,
+		OpenTimeout:  settings.BreakerOpenTimeout,
+	}
+	catalogConnection, err = upstream.Dial("catalog", upstream.Settings{
+		Address:     settings.CatalogAddr,
+		CallTimeout: settings.CallTimeout,
+		Breaker:     breaker,
+		ReadMethods: upstream.ReadMethodsOf(catalogpb.CatalogService_ServiceDesc, "GetGames", "GetGame", "GetGameAttributes"),
+	}, logger)
+	if err != nil {
+		return nil, nil, err
+	}
+	recommendGameConnection, err = upstream.Dial("recommendgame", upstream.Settings{
+		Address:     settings.RecommendGameAddr,
+		CallTimeout: settings.CallTimeout,
+		Breaker:     breaker,
+		ReadMethods: upstream.ReadMethodsOf(recommendpb.RecommendGameService_ServiceDesc,
+			"GetRecommendation", "GetRandomGameForTonight", "GetBasedOnRatings", "GetSimilarGames"),
+	}, logger)
+	if err != nil {
+		catalogConnection.Close()
+		return nil, nil, err
+	}
+	return catalogConnection, recommendGameConnection, nil
 }
 
 // shutdown stops the server gracefully and falls back to a hard stop

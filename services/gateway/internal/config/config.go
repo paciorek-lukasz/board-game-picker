@@ -3,6 +3,7 @@ package config
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/kelseyhightower/envconfig"
 )
@@ -16,6 +17,22 @@ type Config struct {
 	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"200"`
 
 	LogLevel string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
+
+	// The services behind the gateway (host:port of their gRPC servers), plaintext inside the cluster.
+	CatalogAddr       string `envconfig:"CATALOG_ADDR" required:"true"`
+	RecommendGameAddr string `envconfig:"RECOMMENDGAME_ADDR" required:"true"`
+
+	// CallTimeout limits one call of a service, retries included. RequestTimeout limits a whole
+	// request, so it covers several calls one after another.
+	CallTimeout    time.Duration `envconfig:"CALL_TIMEOUT" default:"4s"`
+	RequestTimeout time.Duration `envconfig:"REQUEST_TIMEOUT" default:"8s"`
+
+	// Circuit breaker, one for each service: it opens when at least MIN_REQUESTS calls in the
+	// WINDOW were made and FAILURE_RATIO of them failed, and stays open for OPEN_TIMEOUT.
+	BreakerMinRequests  uint32        `envconfig:"BREAKER_MIN_REQUESTS" default:"5"`
+	BreakerFailureRatio float64       `envconfig:"BREAKER_FAILURE_RATIO" default:"0.6"`
+	BreakerWindow       time.Duration `envconfig:"BREAKER_WINDOW" default:"30s"`
+	BreakerOpenTimeout  time.Duration `envconfig:"BREAKER_OPEN_TIMEOUT" default:"30s"`
 }
 
 // Load reads the configuration from the environment.
@@ -24,8 +41,31 @@ func Load() (Config, error) {
 	if err := envconfig.Process("gateway", &settings); err != nil {
 		return Config{}, fmt.Errorf("load config: %w", err)
 	}
-	if settings.MaxInFlight < 1 {
-		return Config{}, fmt.Errorf("invalid GATEWAY_MAX_IN_FLIGHT %d: must be at least 1", settings.MaxInFlight)
+	if err := settings.validate(); err != nil {
+		return Config{}, err
 	}
 	return settings, nil
+}
+
+func (settings Config) validate() error {
+	switch {
+	case settings.MaxInFlight < 1:
+		return fmt.Errorf("invalid GATEWAY_MAX_IN_FLIGHT %d: must be at least 1", settings.MaxInFlight)
+	case settings.CallTimeout <= 0:
+		return fmt.Errorf("invalid GATEWAY_CALL_TIMEOUT %s: must be positive", settings.CallTimeout)
+	case settings.RequestTimeout <= 0:
+		return fmt.Errorf("invalid GATEWAY_REQUEST_TIMEOUT %s: must be positive", settings.RequestTimeout)
+	case settings.CallTimeout > settings.RequestTimeout:
+		return fmt.Errorf("invalid GATEWAY_CALL_TIMEOUT %s: must not be longer than GATEWAY_REQUEST_TIMEOUT %s",
+			settings.CallTimeout, settings.RequestTimeout)
+	case settings.BreakerMinRequests == 0:
+		return fmt.Errorf("invalid GATEWAY_BREAKER_MIN_REQUESTS 0: must be at least 1")
+	case settings.BreakerFailureRatio <= 0 || settings.BreakerFailureRatio > 1:
+		return fmt.Errorf("invalid GATEWAY_BREAKER_FAILURE_RATIO %v: must be above 0 and at most 1", settings.BreakerFailureRatio)
+	case settings.BreakerWindow <= 0:
+		return fmt.Errorf("invalid GATEWAY_BREAKER_WINDOW %s: must be positive", settings.BreakerWindow)
+	case settings.BreakerOpenTimeout <= 0:
+		return fmt.Errorf("invalid GATEWAY_BREAKER_OPEN_TIMEOUT %s: must be positive", settings.BreakerOpenTimeout)
+	}
+	return nil
 }

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/transport/httpapi"
 )
@@ -19,6 +20,9 @@ func startGateway(t *testing.T, options httpapi.Options) *httptest.Server {
 	}
 	if options.MaxInFlight == 0 {
 		options.MaxInFlight = 10
+	}
+	if options.RequestTimeout == 0 {
+		options.RequestTimeout = 5 * time.Second
 	}
 	server := httptest.NewServer(httpapi.NewHandler(options))
 	t.Cleanup(server.Close)
