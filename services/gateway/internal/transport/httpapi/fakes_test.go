@@ -11,6 +11,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/test/bufconn"
 
+	authpb "github.com/paciorek-lukasz/board-game-picker/proto/auth"
 	catalogpb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
 	recommendpb "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/upstream"
@@ -104,4 +105,45 @@ func connectToFakeRecommendGame(t *testing.T, fake *fakeRecommendGame, settings 
 		recommendpb.RegisterRecommendGameServiceServer(grpcServer, fake)
 	})
 	return recommendpb.NewRecommendGameServiceClient(connection)
+}
+
+// fakeAuth is the auth service in memory.
+type fakeAuth struct {
+	authpb.UnimplementedAuthServiceServer
+	Calls atomic.Int32
+
+	OnRegister func(*authpb.RegisterRequest) (*authpb.RegisterResponse, error)
+	OnLogin    func(*authpb.LoginRequest) (*authpb.LoginResponse, error)
+	OnRefresh  func(*authpb.RefreshRequest) (*authpb.RefreshResponse, error)
+	OnLogout   func(*authpb.LogoutRequest) (*authpb.LogoutResponse, error)
+}
+
+func (fake *fakeAuth) Register(_ context.Context, request *authpb.RegisterRequest) (*authpb.RegisterResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnRegister(request)
+}
+
+func (fake *fakeAuth) Login(_ context.Context, request *authpb.LoginRequest) (*authpb.LoginResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnLogin(request)
+}
+
+func (fake *fakeAuth) Refresh(_ context.Context, request *authpb.RefreshRequest) (*authpb.RefreshResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnRefresh(request)
+}
+
+func (fake *fakeAuth) Logout(_ context.Context, request *authpb.LogoutRequest) (*authpb.LogoutResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnLogout(request)
+}
+
+// connectToFakeAuth connects to the fake the way the gateway does. No call of auth is repeated:
+// they change data (ADR 0004).
+func connectToFakeAuth(t *testing.T, fake *fakeAuth, settings upstream.Settings) authpb.AuthServiceClient {
+	t.Helper()
+	connection := connectToFake(t, "auth", settings, func(grpcServer *grpc.Server) {
+		authpb.RegisterAuthServiceServer(grpcServer, fake)
+	})
+	return authpb.NewAuthServiceClient(connection)
 }

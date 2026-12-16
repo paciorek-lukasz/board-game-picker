@@ -17,7 +17,7 @@ func startBusyGateway(t *testing.T, logger *slog.Logger) (gatewayURL string, fin
 	gateway := startGateway(t, httpapi.Options{
 		Logger:      logger,
 		MaxInFlight: 1,
-		RegisterRoutes: func(routes *http.ServeMux) {
+		RegisterRoutes: func(routes *http.ServeMux, _ httpapi.Guard) {
 			routes.HandleFunc("GET /slow", func(http.ResponseWriter, *http.Request) {
 				close(slowStarted)
 				<-mayFinish
@@ -93,7 +93,7 @@ func TestUnavailableAnswerOfARouteIsLoggedAsAnError(t *testing.T) {
 	logs := &logRecorder{}
 	gateway := startGateway(t, httpapi.Options{
 		Logger: logs.logger(slog.LevelInfo),
-		RegisterRoutes: func(routes *http.ServeMux) {
+		RegisterRoutes: func(routes *http.ServeMux, _ httpapi.Guard) {
 			routes.HandleFunc("GET /down", func(writer http.ResponseWriter, _ *http.Request) {
 				writer.WriteHeader(http.StatusServiceUnavailable)
 			})
@@ -112,7 +112,7 @@ func TestPanicInARouteAnswersInternalServerError(t *testing.T) {
 	logs := &logRecorder{}
 	gateway := startGateway(t, httpapi.Options{
 		Logger: logs.logger(slog.LevelInfo),
-		RegisterRoutes: func(routes *http.ServeMux) {
+		RegisterRoutes: func(routes *http.ServeMux, _ httpapi.Guard) {
 			routes.HandleFunc("GET /broken", func(http.ResponseWriter, *http.Request) {
 				panic("broken route")
 			})

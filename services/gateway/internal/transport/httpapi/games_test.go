@@ -2,6 +2,7 @@ package httpapi_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -346,3 +347,12 @@ func TestEveryGamesEndpointRejectsAParameterItDoesNotKnow(t *testing.T) {
 		t.Error("a service was asked with an unknown parameter")
 	}
 }
+
+func decodeJSONBytes(t *testing.T, body []byte, target any) {
+	t.Helper()
+	if err := json.Unmarshal(body, target); err != nil {
+		t.Fatalf("decode body %q: %v", body, err)
+	}
+}
+
+func logValueAsText(value any) string { return fmt.Sprint(value) }

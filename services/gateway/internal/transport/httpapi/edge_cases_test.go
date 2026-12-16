@@ -33,7 +33,7 @@ func TestPanicAfterTheAnswerStartedDropsTheConnectionAndIsLogged(t *testing.T) {
 	logs := &logRecorder{}
 	gateway := startGateway(t, httpapi.Options{
 		Logger: logs.logger(slog.LevelInfo),
-		RegisterRoutes: func(routes *http.ServeMux) {
+		RegisterRoutes: func(routes *http.ServeMux, _ httpapi.Guard) {
 			routes.HandleFunc("GET /half", func(writer http.ResponseWriter, _ *http.Request) {
 				_, _ = writer.Write([]byte(`{"half":`))
 				panic("broken after writing")

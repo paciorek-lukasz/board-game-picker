@@ -15,6 +15,7 @@ import (
 
 	"google.golang.org/grpc"
 
+	authpb "github.com/paciorek-lukasz/board-game-picker/proto/auth"
 	catalogpb "github.com/paciorek-lukasz/board-game-picker/proto/catalog"
 	recommendpb "github.com/paciorek-lukasz/board-game-picker/proto/recommendgame"
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/config"
@@ -59,20 +60,28 @@ func run() error {
 		return fmt.Errorf("listen on %s: %w", settings.HTTPAddr, err)
 	}
 
-	catalogConnection, recommendGameConnection, err := connectToServices(settings, logger)
+	accessTokenPublicKey, err := settings.PublicKey()
 	if err != nil {
 		return err
 	}
-	defer catalogConnection.Close()
-	defer recommendGameConnection.Close()
+
+	connections, err := connectToServices(settings, logger)
+	if err != nil {
+		return err
+	}
+	defer connections.close()
 
 	server := &http.Server{
 		Handler: httpapi.NewHandler(httpapi.Options{
 			Logger:         logger,
 			MaxInFlight:    settings.MaxInFlight,
 			RequestTimeout: settings.RequestTimeout,
-			Catalog:        catalogpb.NewCatalogServiceClient(catalogConnection),
-			RecommendGame:  recommendpb.NewRecommendGameServiceClient(recommendGameConnection),
+			SecureCookie:   settings.CookieSecure,
+
+			AccessTokenPublicKey: accessTokenPublicKey,
+			Auth:                 authpb.NewAuthServiceClient(connections.auth),
+			Catalog:              catalogpb.NewCatalogServiceClient(connections.catalog),
+			RecommendGame:        recommendpb.NewRecommendGameServiceClient(connections.recommendGame),
 		}),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
@@ -86,7 +95,8 @@ func run() error {
 	go func() { serveErr <- server.Serve(listener) }()
 
 	logger.Info("gateway started", "addr", listener.Addr().String(), "maxInFlight", settings.MaxInFlight,
-		"catalog", settings.CatalogAddr, "recommendgame", settings.RecommendGameAddr)
+		"auth", settings.AuthAddr, "catalog", settings.CatalogAddr, "recommendgame", settings.RecommendGameAddr,
+		"secureCookie", settings.CookieSecure)
 
 	select {
 	case err := <-serveErr:
@@ -103,36 +113,54 @@ func run() error {
 	return nil
 }
 
+// serviceConnections are the connections to the services behind the gateway.
+type serviceConnections struct {
+	auth          *grpc.ClientConn
+	catalog       *grpc.ClientConn
+	recommendGame *grpc.ClientConn
+}
+
+func (connections serviceConnections) close() {
+	connections.auth.Close()
+	connections.catalog.Close()
+	connections.recommendGame.Close()
+}
+
 // connectToServices prepares the connections to the services behind the gateway. They are made
-// lazily, so the services do not have to be running yet.
-func connectToServices(settings config.Config, logger *slog.Logger) (catalogConnection, recommendGameConnection *grpc.ClientConn, err error) {
-	breaker := upstream.BreakerSettings{
-		MinRequests:  settings.BreakerMinRequests,
-		FailureRatio: settings.BreakerFailureRatio,
-		Window:       settings.BreakerWindow,
-		OpenTimeout:  settings.BreakerOpenTimeout,
+// lazily, so the services do not have to be running yet. Only reads are repeated: auth has none.
+func connectToServices(settings config.Config, logger *slog.Logger) (serviceConnections, error) {
+	dial := func(name, address string, readMethods []string) (*grpc.ClientConn, error) {
+		return upstream.Dial(name, upstream.Settings{
+			Address:     address,
+			CallTimeout: settings.CallTimeout,
+			ReadMethods: readMethods,
+			Breaker: upstream.BreakerSettings{
+				MinRequests:  settings.BreakerMinRequests,
+				FailureRatio: settings.BreakerFailureRatio,
+				Window:       settings.BreakerWindow,
+				OpenTimeout:  settings.BreakerOpenTimeout,
+			},
+		}, logger)
 	}
-	catalogConnection, err = upstream.Dial("catalog", upstream.Settings{
-		Address:     settings.CatalogAddr,
-		CallTimeout: settings.CallTimeout,
-		Breaker:     breaker,
-		ReadMethods: upstream.ReadMethodsOf(catalogpb.CatalogService_ServiceDesc, "GetGames", "GetGame", "GetGameAttributes"),
-	}, logger)
-	if err != nil {
-		return nil, nil, err
+
+	var connections serviceConnections
+	var err error
+	if connections.auth, err = dial("auth", settings.AuthAddr, nil); err != nil {
+		return serviceConnections{}, err
 	}
-	recommendGameConnection, err = upstream.Dial("recommendgame", upstream.Settings{
-		Address:     settings.RecommendGameAddr,
-		CallTimeout: settings.CallTimeout,
-		Breaker:     breaker,
-		ReadMethods: upstream.ReadMethodsOf(recommendpb.RecommendGameService_ServiceDesc,
-			"GetRecommendation", "GetRandomGameForTonight", "GetBasedOnRatings", "GetSimilarGames"),
-	}, logger)
-	if err != nil {
-		catalogConnection.Close()
-		return nil, nil, err
+	if connections.catalog, err = dial("catalog", settings.CatalogAddr,
+		upstream.ReadMethodsOf(catalogpb.CatalogService_ServiceDesc, "GetGames", "GetGame", "GetGameAttributes")); err != nil {
+		connections.auth.Close()
+		return serviceConnections{}, err
 	}
-	return catalogConnection, recommendGameConnection, nil
+	if connections.recommendGame, err = dial("recommendgame", settings.RecommendGameAddr,
+		upstream.ReadMethodsOf(recommendpb.RecommendGameService_ServiceDesc,
+			"GetRecommendation", "GetRandomGameForTonight", "GetBasedOnRatings", "GetSimilarGames")); err != nil {
+		connections.auth.Close()
+		connections.catalog.Close()
+		return serviceConnections{}, err
+	}
+	return connections, nil
 }
 
 // shutdown stops the server gracefully and falls back to a hard stop

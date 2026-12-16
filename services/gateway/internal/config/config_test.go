@@ -1,6 +1,11 @@
 package config
 
 import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
+	"encoding/pem"
 	"os"
 	"strings"
 	"testing"
@@ -12,10 +17,33 @@ func setRequiredEnvironment(t *testing.T) {
 	t.Helper()
 	t.Setenv("GATEWAY_CATALOG_ADDR", "catalog:50051")
 	t.Setenv("GATEWAY_RECOMMENDGAME_ADDR", "recommendgame:50053")
+	t.Setenv("GATEWAY_AUTH_ADDR", "auth:50054")
+	t.Setenv("GATEWAY_JWT_PUBLIC_KEY", publicKeyPEM(t, generatedPublicKey(t)))
+}
+
+func generatedPublicKey(t *testing.T) ed25519.PublicKey {
+	t.Helper()
+	publicKey, _, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return publicKey
+}
+
+func publicKeyPEM(t *testing.T, publicKey any) string {
+	t.Helper()
+	der, err := x509.MarshalPKIXPublicKey(publicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der}))
 }
 
 func TestLoad_UsesTheDefaultsWhenOnlyTheRequiredValuesAreSet(t *testing.T) {
 	setRequiredEnvironment(t)
+
+	publicKey := generatedPublicKey(t)
+	t.Setenv("GATEWAY_JWT_PUBLIC_KEY", publicKeyPEM(t, publicKey))
 
 	settings, err := Load()
 	if err != nil {
@@ -23,9 +51,10 @@ func TestLoad_UsesTheDefaultsWhenOnlyTheRequiredValuesAreSet(t *testing.T) {
 	}
 
 	want := Config{
-		HTTPAddr: ":8080", MaxInFlight: 200, LogLevel: "info",
-		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053",
-		CallTimeout: 4 * time.Second, RequestTimeout: 8 * time.Second,
+		HTTPAddr: ":8080", MaxInFlight: 200, LogLevel: "info", CookieSecure: true,
+		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053", AuthAddr: "auth:50054",
+		JWTPublicKey: publicKeyPEM(t, publicKey),
+		CallTimeout:  4 * time.Second, RequestTimeout: 8 * time.Second,
 		BreakerMinRequests: 5, BreakerFailureRatio: 0.6, BreakerWindow: 30 * time.Second, BreakerOpenTimeout: 30 * time.Second,
 	}
 	if settings != want {
@@ -38,6 +67,7 @@ func TestLoad_ReadsTheEnvironment(t *testing.T) {
 	t.Setenv("GATEWAY_HTTP_ADDR", "127.0.0.1:9000")
 	t.Setenv("GATEWAY_MAX_IN_FLIGHT", "50")
 	t.Setenv("GATEWAY_LOG_LEVEL", "debug")
+	t.Setenv("GATEWAY_COOKIE_SECURE", "false")
 	t.Setenv("GATEWAY_CALL_TIMEOUT", "1s")
 	t.Setenv("GATEWAY_REQUEST_TIMEOUT", "3s")
 	t.Setenv("GATEWAY_BREAKER_MIN_REQUESTS", "10")
@@ -51,9 +81,10 @@ func TestLoad_ReadsTheEnvironment(t *testing.T) {
 	}
 
 	want := Config{
-		HTTPAddr: "127.0.0.1:9000", MaxInFlight: 50, LogLevel: "debug",
-		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053",
-		CallTimeout: time.Second, RequestTimeout: 3 * time.Second,
+		HTTPAddr: "127.0.0.1:9000", MaxInFlight: 50, LogLevel: "debug", CookieSecure: false,
+		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053", AuthAddr: "auth:50054",
+		JWTPublicKey: settings.JWTPublicKey,
+		CallTimeout:  time.Second, RequestTimeout: 3 * time.Second,
 		BreakerMinRequests: 10, BreakerFailureRatio: 0.5, BreakerWindow: time.Minute, BreakerOpenTimeout: 10 * time.Second,
 	}
 	if settings != want {
@@ -62,7 +93,7 @@ func TestLoad_ReadsTheEnvironment(t *testing.T) {
 }
 
 func TestLoad_RejectsAMissingServiceAddress(t *testing.T) {
-	for _, variable := range []string{"GATEWAY_CATALOG_ADDR", "GATEWAY_RECOMMENDGAME_ADDR"} {
+	for _, variable := range []string{"GATEWAY_CATALOG_ADDR", "GATEWAY_RECOMMENDGAME_ADDR", "GATEWAY_AUTH_ADDR", "GATEWAY_JWT_PUBLIC_KEY"} {
 		t.Run(variable, func(t *testing.T) {
 			setRequiredEnvironment(t)
 			t.Setenv(variable, "") // makes the test restore the variable afterwards
@@ -124,5 +155,55 @@ func TestLoad_RejectsACallTimeoutLongerThanTheRequestTimeout(t *testing.T) {
 
 	if err == nil || !strings.Contains(err.Error(), "GATEWAY_CALL_TIMEOUT") {
 		t.Errorf("error = %v, want one that mentions GATEWAY_CALL_TIMEOUT", err)
+	}
+}
+
+func TestLoad_ParsesThePublicKey(t *testing.T) {
+	publicKey := generatedPublicKey(t)
+	setRequiredEnvironment(t)
+	t.Setenv("GATEWAY_JWT_PUBLIC_KEY", publicKeyPEM(t, publicKey))
+	settings, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := settings.PublicKey()
+
+	if err != nil || !got.Equal(publicKey) {
+		t.Errorf("PublicKey() = %v, %v, want the key of the PEM", got, err)
+	}
+}
+
+func TestLoad_RejectsAPublicKeyThatIsNotAnEd25519PublicKey(t *testing.T) {
+	rsaKey, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	privateKeyDER, err := x509.MarshalPKCS8PrivateKey(rsaKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	testCases := []struct {
+		name  string
+		value string
+	}{
+		{"not a PEM", "not a key at all"},
+		{"an RSA public key", publicKeyPEM(t, &rsaKey.PublicKey)},
+		{"a private key given by mistake", string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateKeyDER}))},
+	}
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			setRequiredEnvironment(t)
+			t.Setenv("GATEWAY_JWT_PUBLIC_KEY", testCase.value)
+
+			_, err := Load()
+
+			if err == nil || !strings.Contains(err.Error(), "GATEWAY_JWT_PUBLIC_KEY") {
+				t.Fatalf("error = %v, want one that mentions GATEWAY_JWT_PUBLIC_KEY", err)
+			}
+			if strings.Contains(err.Error(), testCase.value) && testCase.value != "" {
+				t.Error("the error repeats the value of the variable")
+			}
+		})
 	}
 }

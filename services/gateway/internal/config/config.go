@@ -2,6 +2,9 @@
 package config
 
 import (
+	"crypto/ed25519"
+	"crypto/x509"
+	"encoding/pem"
 	"fmt"
 	"time"
 
@@ -21,6 +24,15 @@ type Config struct {
 	// The services behind the gateway (host:port of their gRPC servers), plaintext inside the cluster.
 	CatalogAddr       string `envconfig:"CATALOG_ADDR" required:"true"`
 	RecommendGameAddr string `envconfig:"RECOMMENDGAME_ADDR" required:"true"`
+	AuthAddr          string `envconfig:"AUTH_ADDR" required:"true"`
+
+	// JWTPublicKey is the Ed25519 public key (PEM, PKIX) that checks the signature of access tokens;
+	// the private half is a secret of auth. It is no secret, so it may be in a ConfigMap.
+	JWTPublicKey string `envconfig:"JWT_PUBLIC_KEY" required:"true"`
+
+	// CookieSecure marks the cookie of the refresh token Secure, so that a browser sends it only
+	// over HTTPS. Turn it off only for local work over plain HTTP.
+	CookieSecure bool `envconfig:"COOKIE_SECURE" default:"true"`
 
 	// CallTimeout limits one call of a service, retries included. RequestTimeout limits a whole
 	// request, so it covers several calls one after another.
@@ -48,6 +60,9 @@ func Load() (Config, error) {
 }
 
 func (settings Config) validate() error {
+	if _, err := settings.PublicKey(); err != nil {
+		return err
+	}
 	switch {
 	case settings.MaxInFlight < 1:
 		return fmt.Errorf("invalid GATEWAY_MAX_IN_FLIGHT %d: must be at least 1", settings.MaxInFlight)
@@ -68,4 +83,21 @@ func (settings Config) validate() error {
 		return fmt.Errorf("invalid GATEWAY_BREAKER_OPEN_TIMEOUT %s: must be positive", settings.BreakerOpenTimeout)
 	}
 	return nil
+}
+
+// PublicKey parses JWTPublicKey. The error never repeats the value.
+func (settings Config) PublicKey() (ed25519.PublicKey, error) {
+	block, _ := pem.Decode([]byte(settings.JWTPublicKey))
+	if block == nil {
+		return nil, fmt.Errorf("invalid GATEWAY_JWT_PUBLIC_KEY: not a PEM block")
+	}
+	parsedKey, err := x509.ParsePKIXPublicKey(block.Bytes)
+	if err != nil {
+		return nil, fmt.Errorf("invalid GATEWAY_JWT_PUBLIC_KEY: not a PKIX public key: %w", err)
+	}
+	publicKey, ok := parsedKey.(ed25519.PublicKey)
+	if !ok {
+		return nil, fmt.Errorf("invalid GATEWAY_JWT_PUBLIC_KEY: an Ed25519 key is required, got %T", parsedKey)
+	}
+	return publicKey, nil
 }
