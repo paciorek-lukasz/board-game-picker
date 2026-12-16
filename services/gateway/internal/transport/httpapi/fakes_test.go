@@ -137,6 +137,12 @@ type fakeAuth struct {
 	OnLogin    func(*authpb.LoginRequest) (*authpb.LoginResponse, error)
 	OnRefresh  func(*authpb.RefreshRequest) (*authpb.RefreshResponse, error)
 	OnLogout   func(*authpb.LogoutRequest) (*authpb.LogoutResponse, error)
+	OnSetRole  func(*authpb.SetRoleRequest) (*authpb.SetRoleResponse, error)
+}
+
+func (fake *fakeAuth) SetRole(_ context.Context, request *authpb.SetRoleRequest) (*authpb.SetRoleResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnSetRole(request)
 }
 
 func (fake *fakeAuth) Register(_ context.Context, request *authpb.RegisterRequest) (*authpb.RegisterResponse, error) {
@@ -174,11 +180,17 @@ type fakeUsers struct {
 	userspb.UnimplementedUsersServiceServer
 	Calls atomic.Int32
 
+	OnGetUsers        func(*userspb.GetUsersRequest) (*userspb.GetUsersResponse, error)
 	OnGetUser         func(*userspb.GetUserRequest) (*userspb.GetUserResponse, error)
 	OnUpdateUser      func(*userspb.UpdateUserRequest) (*userspb.UpdateUserResponse, error)
 	OnGetShelf        func(*userspb.GetShelfRequest) (*userspb.GetShelfResponse, error)
 	OnAddToShelf      func(*userspb.AddToShelfRequest) (*userspb.AddToShelfResponse, error)
 	OnRemoveFromShelf func(*userspb.RemoveFromShelfRequest) (*userspb.RemoveFromShelfResponse, error)
+}
+
+func (fake *fakeUsers) GetUsers(_ context.Context, request *userspb.GetUsersRequest) (*userspb.GetUsersResponse, error) {
+	fake.Calls.Add(1)
+	return fake.OnGetUsers(request)
 }
 
 func (fake *fakeUsers) GetUser(_ context.Context, request *userspb.GetUserRequest) (*userspb.GetUserResponse, error) {
@@ -209,7 +221,7 @@ func (fake *fakeUsers) RemoveFromShelf(_ context.Context, request *userspb.Remov
 // connectToFakeUsers connects to the fake the way the gateway does: only the reads are repeated.
 func connectToFakeUsers(t *testing.T, fake *fakeUsers, settings upstream.Settings) userspb.UsersServiceClient {
 	t.Helper()
-	settings.ReadMethods = upstream.ReadMethodsOf(userspb.UsersService_ServiceDesc, "GetUser", "GetShelf")
+	settings.ReadMethods = upstream.ReadMethodsOf(userspb.UsersService_ServiceDesc, "GetUsers", "GetUser", "GetShelf")
 	connection := connectToFake(t, "users", settings, func(grpcServer *grpc.Server) {
 		userspb.RegisterUsersServiceServer(grpcServer, fake)
 	})
@@ -218,6 +230,7 @@ func connectToFakeUsers(t *testing.T, fake *fakeUsers, settings upstream.Setting
 
 // fakeServices are the services a signed-in user's request may reach; unset ones are not connected.
 type fakeServices struct {
+	Auth          *fakeAuth
 	Users         *fakeUsers
 	Catalog       *fakeCatalog
 	RecommendGame *fakeRecommendGame
@@ -228,6 +241,9 @@ type fakeServices struct {
 func startGatewayWithServices(t *testing.T, issuer tokenIssuer, services fakeServices) *httptest.Server {
 	t.Helper()
 	options := httpapi.Options{AccessTokenPublicKey: issuer.PublicKey}
+	if services.Auth != nil {
+		options.Auth = connectToFakeAuth(t, services.Auth, quickUpstreamSettings())
+	}
 	if services.Users != nil {
 		options.Users = connectToFakeUsers(t, services.Users, quickUpstreamSettings())
 	}

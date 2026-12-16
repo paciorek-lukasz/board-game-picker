@@ -71,6 +71,7 @@ func (guard Guard) require(adminOnly bool, next http.HandlerFunc) http.HandlerFu
 			writeProblem(writer, problem)
 			return
 		}
+		markCaller(writer, caller) // also when the caller is refused below, which is worth a line in the log
 		if adminOnly && caller.Role != RoleAdmin {
 			writeProblem(writer, newProblem(http.StatusForbidden, "only an admin may do this"))
 			return

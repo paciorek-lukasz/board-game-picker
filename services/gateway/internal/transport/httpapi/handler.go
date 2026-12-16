@@ -63,6 +63,11 @@ func NewHandler(options Options) http.Handler {
 	routes.HandleFunc("GET /v1/me/recommendations/based-on-ratings", guard.RequireUser(recommendations.recommendGamesLikeTheLikedOnes))
 	routes.HandleFunc("GET /v1/me/tonight", guard.RequireUser(recommendations.drawGameForTonight))
 
+	admin := adminHandlers{users: options.Users, auth: options.Auth}
+	routes.HandleFunc("GET /v1/admin/users", guard.RequireAdmin(admin.listUsers))
+	routes.HandleFunc("PUT /v1/admin/users/{id}/role", guard.RequireAdmin(admin.changeRole))
+	routes.HandleFunc("PATCH /v1/admin/users/{id}", guard.RequireAdmin(admin.changeAccountState))
+
 	games := gamesHandlers{catalog: options.Catalog, recommendGame: options.RecommendGame}
 	routes.HandleFunc("GET /v1/game-attributes", games.listGameAttributes)
 	routes.HandleFunc("GET /v1/games", games.listGames)

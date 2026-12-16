@@ -165,7 +165,7 @@ func connectToServices(settings config.Config, logger *slog.Logger) (serviceConn
 		return serviceConnections{}, err
 	}
 	if connections.users, err = dial("users", settings.UsersAddr,
-		upstream.ReadMethodsOf(userspb.UsersService_ServiceDesc, "GetUser", "GetShelf")); err != nil {
+		upstream.ReadMethodsOf(userspb.UsersService_ServiceDesc, "GetUsers", "GetUser", "GetShelf")); err != nil {
 		connections.close()
 		return serviceConnections{}, err
 	}

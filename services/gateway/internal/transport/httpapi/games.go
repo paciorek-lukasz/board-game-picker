@@ -82,7 +82,7 @@ func (handlers gamesHandlers) getGame(writer http.ResponseWriter, request *http.
 	if rejectParameters(writer, request) {
 		return
 	}
-	gameID, ok := parseGameID(writer, request, "id")
+	gameID, ok := parseIDFromPath(writer, request, "id")
 	if !ok {
 		return
 	}
@@ -98,7 +98,7 @@ func (handlers gamesHandlers) listSimilarGames(writer http.ResponseWriter, reque
 	if rejectParameters(writer, request) {
 		return
 	}
-	gameID, ok := parseGameID(writer, request, "id")
+	gameID, ok := parseIDFromPath(writer, request, "id")
 	if !ok {
 		return
 	}
@@ -110,17 +110,17 @@ func (handlers gamesHandlers) listSimilarGames(writer http.ResponseWriter, reque
 	writeJSON(writer, http.StatusOK, gamesAnswer{Games: nonNil(similar.GetGames())})
 }
 
-// parseGameID reads the id of a game from the path wildcard of the given name; when it is not a
-// positive number, it answers 400 itself, naming the wildcard.
-func parseGameID(writer http.ResponseWriter, request *http.Request, wildcardName string) (gameID int64, ok bool) {
+// parseIDFromPath reads an id (of a game, of a user) from the path wildcard of the given name; when
+// it is not a positive number, it answers 400 itself, naming the wildcard.
+func parseIDFromPath(writer http.ResponseWriter, request *http.Request, wildcardName string) (pathID int64, ok bool) {
 	text := request.PathValue(wildcardName)
-	gameID, err := strconv.ParseInt(text, 10, 64)
+	pathID, err := strconv.ParseInt(text, 10, 64)
 	// "+5" and "007" would name game 5 as well, and so two addresses for one thing
-	if err != nil || gameID < 1 || strconv.FormatInt(gameID, 10) != text {
+	if err != nil || pathID < 1 || strconv.FormatInt(pathID, 10) != text {
 		writeProblem(writer, invalidFieldsProblem(FieldError{Field: wildcardName, Message: "must be a whole number greater than 0"}))
 		return 0, false
 	}
-	return gameID, true
+	return pathID, true
 }
 
 // rejectParameters answers 400 when a request that takes no parameters has any, and tells whether

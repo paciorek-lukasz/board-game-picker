@@ -125,7 +125,7 @@ func (handlers shelfHandlers) putGameOnShelf(writer http.ResponseWriter, request
 	if rejectParameters(writer, request) {
 		return
 	}
-	gameID, ok := parseGameID(writer, request, "game_id")
+	gameID, ok := parseIDFromPath(writer, request, "game_id")
 	if !ok {
 		return
 	}
@@ -170,7 +170,7 @@ func (handlers shelfHandlers) takeGameOffShelf(writer http.ResponseWriter, reque
 	if rejectParameters(writer, request) {
 		return
 	}
-	gameID, ok := parseGameID(writer, request, "game_id")
+	gameID, ok := parseIDFromPath(writer, request, "game_id")
 	if !ok {
 		return
 	}

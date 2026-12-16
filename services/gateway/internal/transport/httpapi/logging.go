@@ -25,6 +25,9 @@ func logRequests(logger *slog.Logger, next http.Handler) http.Handler {
 		defer func() {
 			attributes := []any{"request_id", requestID, "method", request.Method, "path", request.URL.Path,
 				"status", recordedResponse.status(), "duration", time.Since(start)}
+			if recordedResponse.caller != nil {
+				attributes = append(attributes, "user_id", recordedResponse.caller.UserID, "role", string(recordedResponse.caller.Role))
+			}
 			if recordedResponse.cause != nil {
 				// the full error stays in the log; the client only gets its status
 				attributes = append(attributes, "error", recordedResponse.cause.Error())
@@ -49,6 +52,13 @@ func logLevel(path string, response *statusRecorder) slog.Level {
 	}
 }
 
+// markCaller tells the logging who sent the request.
+func markCaller(writer http.ResponseWriter, caller Caller) {
+	if recorder, ok := writer.(*statusRecorder); ok {
+		recorder.caller = &caller
+	}
+}
+
 // markFailureCause tells the logging why the request failed.
 func markFailureCause(writer http.ResponseWriter, cause error) {
 	if recorder, ok := writer.(*statusRecorder); ok {
@@ -69,8 +79,9 @@ type statusRecorder struct {
 	http.ResponseWriter
 	sentStatus     int // 0 until the header is sent
 	rejectedAsBusy bool
-	brokenOff      bool  // the handler failed after the answer had started
-	cause          error // why the request failed, for the log
+	brokenOff      bool    // the handler failed after the answer had started
+	cause          error   // why the request failed, for the log
+	caller         *Caller // who sent the request, when it had a valid access token, for the log
 }
 
 func (recorder *statusRecorder) WriteHeader(status int) {

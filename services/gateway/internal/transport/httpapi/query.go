@@ -68,6 +68,13 @@ func (reader *queryReader) texts(name string) []string {
 	return given
 }
 
+// textsMayBeEmpty returns every value of a parameter that may be repeated; an empty one is a value
+// like any other, for filters where "" means "none" (users has it so for countries).
+func (reader *queryReader) textsMayBeEmpty(name string) []string {
+	reader.readNames = append(reader.readNames, name)
+	return reader.values[name]
+}
+
 // optionalInt32 returns nil when the parameter is absent.
 func (reader *queryReader) optionalInt32(name string) *int32 {
 	text, present := reader.valueOf(name)
@@ -89,6 +96,21 @@ func (reader *queryReader) int32OrZero(name string) int32 {
 		return *value
 	}
 	return 0
+}
+
+// optionalBool returns nil when the parameter is absent; only true and false are accepted.
+func (reader *queryReader) optionalBool(name string) *bool {
+	text, present := reader.valueOf(name)
+	if !present {
+		return nil
+	}
+	// only these two words: strconv.ParseBool would take "1" and "t" too
+	if text != "true" && text != "false" {
+		reader.rejectField(name, "must be true or false")
+		return nil
+	}
+	value := text == "true"
+	return &value
 }
 
 // int32OrDefault returns the fallback when the parameter is absent.
