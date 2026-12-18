@@ -34,7 +34,7 @@ There is no degraded mode: when a service the request needs is down, the answer 
 
 ## How games are compared
 
-`GetSimilarGames` and `GetBasedOnRatings` have to compare a game with every base game of the catalog (about 9 900 in the sample data). Asking the catalog for all of them on every request cost about 100 ms and 15 MiB per request and kept the catalog busy, so the service keeps a compact copy instead:
+`GetSimilarGames` and `GetBasedOnRatings` have to compare a game with every base game of the catalog (about 2000 in the sample data (9 900 before the sample catalog was made from real data)). Asking the catalog for all of them on every request cost about 100 ms and 15 MiB per request and kept the catalog busy, so the service keeps a compact copy instead:
 
 - **The index** holds, for every base game, only its id, its bayes average and its mechanics and categories as bits (`internal/gameindex`, `internal/scoring`). It is read from the catalog page by page on the first request and again after `RECOMMEND_INDEX_TTL`; requests that arrive while it is being read wait for the same read. A change in the catalog shows in the answers after at most that time.
 - **If reading the index fails** (the catalog is down) after the TTL, the request gets `Unavailable`. The old index is not used instead, because the answer would look fresh and not be. The next request tries again.
@@ -99,7 +99,7 @@ Manifests are in [`deploy/k8s/base`](deploy/k8s/base) (kustomize): a `Deployment
 ## Production notes
 
 - **The port must not be public.** The service trusts the caller about `user_id`. Only the gateway is reachable from outside.
-- **Memory and CPU.** Measured with `make loadtest-recommendgame` on `GetBasedOnRatings` of user 13, the heaviest case in the sample data (22 liked games, about 9 900 base games), in containers on a machine with 6 CPUs and 12 GB given to Docker, with the catalog and users running next to it. The Deployment requests 32 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` (compose sets the same); there is no CPU limit on purpose (a limit only causes throttling). Idle it uses about 9 MiB.
+- **Memory and CPU.** Measured with `make loadtest-recommendgame` on `GetBasedOnRatings` of user 13, the heaviest case in the sample data (22 liked games, about 9 900 base games: the earlier sample catalog; it has 2000 games with real attributes now and the shelf of user 13 was redone, so these numbers have not been measured again), in containers on a machine with 6 CPUs and 12 GB given to Docker, with the catalog and users running next to it. The Deployment requests 32 MiB and is limited to 64 MiB, with `GOMEMLIMIT=48MiB` (compose sets the same); there is no CPU limit on purpose (a limit only causes throttling). Idle it uses about 9 MiB.
 
   Within the limit of requests in flight (measured before that limit was added):
 

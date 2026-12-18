@@ -1,6 +1,7 @@
 go 1.26.0
 
 use (
+	./fixtures/build
 	./fixtures/seed
 	./proto
 	./services/auth

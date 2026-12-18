@@ -31,7 +31,7 @@ Each service is an independent Go module with its own database and its own Docke
 ├── deploy/
 │   ├── postgres/           # init script (one database and role per service) and the local PostgreSQL for Kubernetes
 │   └── k8s/local/          # the whole system on a local Kubernetes cluster (kustomize)
-├── fixtures/               # sample data (games, users) and the `seed` loader (own module)
+├── fixtures/               # sample data (games, users), the `seed` loader and the `build` tool that makes the games from real data (own modules)
 ├── docker-compose.yml      # local PostgreSQL (one instance, a database per service), services, migrate tools
 └── Makefile                # make start/stop, protobuf code generation, local PostgreSQL, migrations, local Kubernetes
 ```

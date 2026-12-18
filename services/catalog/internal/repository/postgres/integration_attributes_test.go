@@ -16,13 +16,22 @@ func TestIntegration_GetGameAttributes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetGameAttributes: %v", err)
 	}
-	if len(attributes.Categories) != 20 || len(attributes.Mechanics) != 18 {
-		t.Errorf("got %d categories and %d mechanics, want 20 and 18", len(attributes.Categories), len(attributes.Mechanics))
+	// the real values of BoardGameGeek that the games of the sample catalog use (migration 000004)
+	if len(attributes.Categories) != 84 || len(attributes.Mechanics) != 181 {
+		t.Errorf("got %d categories and %d mechanics, want 84 and 181", len(attributes.Categories), len(attributes.Mechanics))
 	}
 	if !slices.IsSorted(attributes.Categories) || !slices.IsSorted(attributes.Mechanics) {
 		t.Errorf("lists are not sorted by name: %v / %v", attributes.Categories, attributes.Mechanics)
 	}
-	if !slices.Contains(attributes.Categories, "Economic") || !slices.Contains(attributes.Mechanics, "Deck Building") {
-		t.Errorf("known values are missing: %v / %v", attributes.Categories, attributes.Mechanics)
+	// values with an apostrophe, an ampersand and a comma are the ones a badly written migration would break
+	for _, category := range []string{"Economic", "Children's Game", "Print & Play"} {
+		if !slices.Contains(attributes.Categories, category) {
+			t.Errorf("the category %q is missing: %v", category, attributes.Categories)
+		}
+	}
+	for _, mechanic := range []string{"Hand Management", "Prisoner's Dilemma", "Deck, Bag, and Pool Building"} {
+		if !slices.Contains(attributes.Mechanics, mechanic) {
+			t.Errorf("the mechanic %q is missing: %v", mechanic, attributes.Mechanics)
+		}
 	}
 }

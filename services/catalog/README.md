@@ -38,7 +38,7 @@ The response has `games` (the requested page) and `total` (the number of **all**
 
 ### Categories and mechanics
 
-Only the values listed by `GetGameAttributes` are accepted, spelled exactly so (case included): the `categories` and `mechanics` of `GetGames`, `AddGame` and `UpdateGame` are checked and any other value is rejected. The lists live in the tables `game_categories` and `game_mechanics` (migration `000003`); a new value needs a new migration. The `seed` command checks the fixture against the same tables.
+Only the values listed by `GetGameAttributes` are accepted, spelled exactly so (case included): the `categories` and `mechanics` of `GetGames`, `AddGame` and `UpdateGame` are checked and any other value is rejected. The lists live in the tables `game_categories` and `game_mechanics` and hold the real categories and mechanics of BoardGameGeek that the sample games use (84 and 181 values, migration `000004`; `000003` had 20 and 18 simplified ones); a new value needs a new migration. The `seed` command checks the fixture against the same tables.
 
 ### Errors
 
@@ -89,7 +89,7 @@ Database and migration targets (`db-up`, `db-down`, `db-reset`, `createdb`, `mig
 ```sh
 make db-up migrate-catalog       # (repository root) PostgreSQL 16 in Docker, waits until healthy, then creates the schema; safe to repeat
 cd services/catalog
-make seed       # load ~10k sample games from fixtures/games_fixture.json (optional)
+make seed       # load the 2000 sample games from fixtures/games_fixture.json (optional)
 make run        # start the service in this terminal, on :50051
 ```
 
@@ -191,12 +191,13 @@ The root `docker-compose.yml` passes the `CATALOG_DB_*` variables to the contain
 
 ### Sample data
 
-`make seed` runs [`fixtures/seed games`](../../fixtures/seed) (a separate Go module) which loads `fixtures/games_fixture.json` (9928 games, unique names) into the database:
+`make seed` runs [`fixtures/seed games`](../../fixtures/seed) (a separate Go module) which loads `fixtures/games_fixture.json` (2000 games with real attributes, unique names, see [`fixtures/build`](../../fixtures/build/README.md)) into the database:
 
 - it is **idempotent**: games are upserted by id, so running it again does not create duplicates;
 - it runs in a single transaction: if anything fails, nothing is written;
-- after loading it moves the `id` sequence past the largest fixture id, so `AddGame` keeps working (new games get ids above 10000);
-- it fails with a clear message if a game with the same **name** but a different id already exists (names are unique).
+- after loading it moves the `id` sequence past the largest fixture id, so `AddGame` keeps working (new games get ids above 2000);
+- it fails with a clear message if a game with the same **name** but a different id already exists (names are unique);
+- it only adds and updates: after the sample catalog changed (it had 9928 games with random attributes before), reset the local database with `make db-reset` and load it again, or the old games stay.
 
 It uses the same `CATALOG_DB_*` variables as the service, and the Make defaults match the root `docker-compose.yml`.
 
@@ -284,7 +285,7 @@ Integration tests (build tag `integration`, in `internal/repository/postgres`) s
 
 ### Query performance
 
-Checked with `EXPLAIN ANALYZE` on the 9928 seeded games (PostgreSQL 16): typical `GetGames` queries run in about 1-3 ms. Notes:
+Checked with `EXPLAIN ANALYZE` on the 9928 games of the earlier sample catalog (it has 2000 now; not measured again) (PostgreSQL 16): typical `GetGames` queries run in about 1-3 ms. Notes:
 
 - The GIN indexes on `mechanics` and `categories` and the trigram index on `name` are usable by the queries (the planner still prefers a sequential scan on a table this small, so the indexes start to matter as the catalog grows). The filters compare the bare columns on purpose: wrapping them in a function such as `coalesce(...)` makes the GIN indexes unusable.
 - The listings sorted by `bayes_average`, `average` or `users_rated` in descending order ("best first") are served by indexes whose expressions are exactly those of `ORDER BY` (migration `000002`): PostgreSQL reads the games in the requested order and stops after the first page, about 0.05 ms instead of 2-30 ms. The ascending order and the sort by rank still sort the matching games. The same migration adds statistics on the filter expressions (`create statistics`): without them the planner estimated 17 matching games instead of about 3,000 and preferred to scan and sort the whole table. A test runs the real planner on 10,000 generated games to keep it that way. The `total` (`count(*)`) still scans the table, about 2 ms.
