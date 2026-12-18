@@ -252,3 +252,16 @@ func TestLoad_TrustsNoProxyByDefault(t *testing.T) {
 		t.Errorf("TrustedProxyNetworks() = %v, want none", got)
 	}
 }
+
+func TestLoad_TreatsAnEmptyTrustedProxiesVariableAsNoProxy(t *testing.T) {
+	setRequiredEnvironment(t)
+	t.Setenv("GATEWAY_TRUSTED_PROXIES", "") // the Kubernetes manifest sets it to nothing on purpose
+	settings, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := settings.TrustedProxyNetworks(); len(got) != 0 {
+		t.Errorf("TrustedProxyNetworks() = %v, want none", got)
+	}
+}

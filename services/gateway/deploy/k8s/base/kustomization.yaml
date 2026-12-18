@@ -1,0 +1,43 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Environment-independent description of the gateway. Overlays set the namespace and the image
+# tag, and the environment creates the ConfigMap gateway-jwt with the public key (see the README).
+# There is no Ingress here: how the gateway is exposed (and over TLS) belongs to the deployment.
+resources:
+  - deployment.yaml
+  - service.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: board-game-picker
+
+# Non-secret settings. Defaults are production-safe: the cookie of the refresh token is Secure and
+# no proxy is trusted. The ConfigMap name gets a content hash, so a change rolls the Deployment.
+configMapGenerator:
+  - name: gateway-config
+    literals:
+      - GATEWAY_HTTP_ADDR=:8080
+      # requests served at once; further ones get 503
+      - GATEWAY_MAX_IN_FLIGHT=200
+      - GATEWAY_LOG_LEVEL=info
+      - GATEWAY_COOKIE_SECURE=true
+      # the services behind the gateway (plaintext inside the cluster)
+      - GATEWAY_CATALOG_ADDR=catalog:50051
+      - GATEWAY_USERS_ADDR=users:50052
+      - GATEWAY_RECOMMENDGAME_ADDR=recommendgame:50053
+      - GATEWAY_AUTH_ADDR=auth:50054
+      - GATEWAY_CALL_TIMEOUT=4s
+      - GATEWAY_REQUEST_TIMEOUT=8s
+      # rate limits per minute: sign-ins per address, other requests per address, requests per account
+      - GATEWAY_LOGIN_RATE_PER_MINUTE=10
+      - GATEWAY_REQUEST_RATE_PER_MINUTE=120
+      - GATEWAY_ACCOUNT_RATE_PER_MINUTE=600
+      # Empty: nobody is believed when they say which address a client has. Behind an ingress, set it
+      # to the network of the ingress, or every client counts as the ingress itself.
+      - GATEWAY_TRUSTED_PROXIES=
+
+# Overlays pick the real image; this name is a placeholder.
+images:
+  - name: gateway
+    newName: gateway

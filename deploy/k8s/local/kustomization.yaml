@@ -3,7 +3,7 @@ kind: Kustomization
 
 # The whole system on a local cluster (Docker Desktop's Kubernetes or any cluster that can see
 # images built with the local Docker): one PostgreSQL with a database per service, and the
-# catalog, users, recommendgame and auth services, all in the "board-game-picker" namespace.
+# catalog, users, recommendgame, auth and gateway services, all in the "board-game-picker" namespace.
 #
 # Each service can also run alone with its own overlay (for the catalog:
 # services/catalog/deploy/k8s/overlays/local, with its own PostgreSQL).
@@ -16,6 +16,7 @@ resources:
   - ../../../services/users/deploy/k8s/base
   - ../../../services/recommendgame/deploy/k8s/base
   - ../../../services/auth/deploy/k8s/base
+  - ../../../services/gateway/deploy/k8s/base
 
 # Locally built images are never in a registry. With a tag other than "latest" Kubernetes
 # defaults to imagePullPolicy IfNotPresent, so the local images are used as they are.
@@ -41,6 +42,9 @@ images:
   - name: auth-migrate
     newName: game-night/auth-migrate
     newTag: dev
+  - name: gateway
+    newName: game-night/gateway
+    newTag: dev
 
 configMapGenerator:
   - name: catalog-config
@@ -58,6 +62,10 @@ configMapGenerator:
     literals:
       - AUTH_DB_SSLMODE=disable
       - AUTH_GRPC_REFLECTION=true
+  - name: gateway-config
+    behavior: merge
+    literals:
+      - GATEWAY_COOKIE_SECURE=false # reached over plain HTTP by port-forward, where a Secure cookie is not kept
   - name: recommendgame-config
     behavior: merge
     literals:
@@ -66,7 +74,8 @@ configMapGenerator:
 # LOCAL ONLY: throw-away passwords. They match the ones the init script gives the roles
 # (deploy/postgres/init/01-create-databases.sh). Real environments create these Secrets
 # themselves (kubectl create secret / sealed secrets / an operator) and never commit them.
-# The Secret auth-keys (the signing key) is created by `make k8s-up` from the generated local key.
+# The Secret auth-keys (the signing key) and the ConfigMap gateway-jwt (its public half) are created
+# by `make k8s-up` from the generated local key.
 secretGenerator:
   - name: postgres-admin
     options:

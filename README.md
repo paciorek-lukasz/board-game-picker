@@ -1,6 +1,6 @@
 # Board Game Picker
 
-Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves a "what should we play tonight" recommender and accounts with tokens. Backend only, no frontend.
+Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves, a "what should we play tonight" recommender and accounts with tokens, behind an HTTP/JSON gateway. Backend only, no frontend.
 
 The target architecture is described in [PLAN.md](PLAN.md).
 
@@ -14,7 +14,7 @@ Each service is an independent Go module with its own database and its own Docke
 | `users` | implemented: user profiles and shelves (owned / wishlist) over gRPC; checks games in the catalog | [services/users](services/users/README.md) |
 | `recommendgame` | implemented: four recommendation RPCs (random game for tonight, recommendation, similar games, based on ratings); stateless, reads the catalog and users | [services/recommendgame](services/recommendgame/README.md) |
 | `auth` | implemented: registration, sign-in, rotating refresh tokens and roles; demo accounts | [services/auth](services/auth/README.md) |
-| `gateway` | planned | |
+| `gateway` | implemented: the public HTTP/JSON API (sign-in with a refresh token cookie, games, profile, shelf, recommendations, admin), rate limits | [services/gateway](services/gateway/README.md) |
 
 ## Repository layout
 
@@ -26,7 +26,8 @@ Each service is an independent Go module with its own database and its own Docke
 │   ├── catalog/            # catalog service (own module, Makefile)
 │   ├── users/              # users service (own module, Makefile)
 │   ├── recommendgame/      # recommendgame service (own module, Makefile)
-│   └── auth/               # auth service (own module, Makefile)
+│   ├── auth/               # auth service (own module, Makefile)
+│   └── gateway/            # gateway: the public HTTP API (own module, Makefile)
 ├── deploy/
 │   ├── postgres/           # init script (one database and role per service) and the local PostgreSQL for Kubernetes
 │   └── k8s/local/          # the whole system on a local Kubernetes cluster (kustomize)
@@ -51,7 +52,7 @@ Each service is an independent Go module with its own database and its own Docke
 ### One command
 
 ```sh
-make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052) + recommendgame (:50053) + auth (:50054)
+make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052) + recommendgame (:50053) + auth (:50054) + gateway (HTTP, :8080)
 make stop     # stops it all; the data is kept (make db-reset deletes it)
 make status   # container states
 ```
@@ -61,13 +62,14 @@ make status   # container states
 Check that it works:
 
 ```sh
+curl -s localhost:8080/v1/game-attributes | head -c 200                 # through the gateway (HTTP)
 grpcurl -plaintext localhost:50052 grpc.health.v1.Health/Check          # {"status": "SERVING"}
 grpcurl -plaintext -d '{"limit":3,"sort_by":"USER_SORT_BY_USERNAME"}' localhost:50052 users.UsersService/GetUsers
 grpcurl -plaintext -d '{"username":"bigshelf.gamer","include_shelf":true,"shelf_limit":3}' localhost:50052 users.UsersService/GetUser
 grpcurl -plaintext -d '{"limit":3}' localhost:50051 catalog.CatalogService/GetGames
 ```
 
-More calls (adding users, shelves, errors): [users README](services/users/README.md#trying-it).
+More calls (adding users, shelves, errors): [users README](services/users/README.md#trying-it). The HTTP API (sign-in, shelf, recommendations): [gateway README](services/gateway/README.md#api). The gRPC ports are published on `127.0.0.1` only: the services trust their callers, so on a server only the gateway may be reachable from the network.
 
 ### Step by step and running from source
 
@@ -91,6 +93,7 @@ The whole system (one PostgreSQL with a database per service and all the service
 make k8s-up        # builds the images, deploys, waits for the migrations
 make k8s-seed      # sample games and users
 make -C services/users k8s-forward     # localhost:50052 -> users
+make -C services/gateway k8s-forward   # localhost:8080 -> gateway (HTTP)
 kubectl -n board-game-picker port-forward svc/catalog 50051:50051   # localhost:50051 -> catalog
 make k8s-down      # removes everything, including the data
 ```

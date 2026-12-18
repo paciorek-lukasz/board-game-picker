@@ -18,12 +18,12 @@ help:
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
 
-## start:        everything with one command - PostgreSQL, migrations, sample data, catalog, users, recommendgame and auth containers, demo accounts
+## start:        everything with one command - PostgreSQL, migrations, sample data, catalog, users, recommendgame, auth and gateway containers, demo accounts
 start: db-up migrate seed auth-secrets
-	docker compose up -d --build --wait catalog users recommendgame auth
+	docker compose up -d --build --wait catalog users recommendgame auth gateway
 	$(MAKE) seed-auth
-	@echo "✅ Gotowe: catalog na localhost:50051, users na localhost:50052, recommendgame na localhost:50053, auth na localhost:50054 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
-	@echo "   Sprawdź: grpcurl -plaintext localhost:50052 list"
+	@echo "✅ Gotowe: gateway (HTTP) na http://localhost:8080; za nim catalog na localhost:50051, users na localhost:50052, recommendgame na localhost:50053, auth na localhost:50054 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
+	@echo "   Sprawdź: curl http://localhost:8080/v1/game-attributes   albo   grpcurl -plaintext localhost:50052 list"
 	@echo "   Hasła kont demo i admina: .local/seed.env"
 
 ## stop:         stop everything started by `make start` (the data is kept; `make db-reset` deletes it)
@@ -43,7 +43,7 @@ seed:
 loadtest:
 	./loadtest/run.sh
 
-## auth-secrets: create the local signing key of auth and the demo passwords in .local/ (kept if they exist)
+## auth-secrets: create the local signing key of auth, its public half for the gateway and the demo passwords in .local/ (the keys are derived again)
 auth-secrets:
 	./deploy/local-auth-secrets.sh
 
@@ -122,7 +122,7 @@ migrate-down-auth:
 	docker compose run --rm migrate-auth down 1
 
 # --- The whole system on a local Kubernetes cluster (Docker Desktop: Settings > Kubernetes) ---
-# One PostgreSQL with a database per service, catalog, users, recommendgame and auth, in the namespace below.
+# One PostgreSQL with a database per service, catalog, users, recommendgame, auth and gateway, in the namespace below.
 # (Each service can also run alone: `make -C services/catalog k8s-up`.)
 K8S_NAMESPACE := board-game-picker
 
@@ -135,19 +135,22 @@ k8s-build:
 	docker build --provenance=false -f services/recommendgame/Dockerfile -t game-night/recommendgame:dev .
 	docker build --provenance=false -f services/auth/Dockerfile -t game-night/auth:dev .
 	docker build --provenance=false -f services/auth/Dockerfile --target migrate -t game-night/auth-migrate:dev .
+	docker build --provenance=false -f services/gateway/Dockerfile -t game-night/gateway:dev .
 
 ## k8s-up:       build images, deploy PostgreSQL, the migrations and all services to the local cluster
 k8s-up: k8s-build auth-secrets
 	kubectl apply -f deploy/k8s/local/namespace.yaml
 	kubectl -n $(K8S_NAMESPACE) create secret generic auth-keys --from-file=private-key=.local/jwt.pem \
 		--dry-run=client -o yaml | kubectl apply -f -
+	kubectl -n $(K8S_NAMESPACE) create configmap gateway-jwt --from-file=public-key=.local/jwt-public.pem \
+		--dry-run=client -o yaml | kubectl apply -f -
 	kubectl -n $(K8S_NAMESPACE) delete job catalog-migrate users-migrate auth-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
 	./deploy/k8s/apply-with-content-tags.sh deploy/k8s/local \
 		catalog:dev catalog-migrate:dev game-night/users:dev game-night/users-migrate:dev game-night/recommendgame:dev \
-		game-night/auth:dev game-night/auth-migrate:dev
+		game-night/auth:dev game-night/auth-migrate:dev game-night/gateway:dev
 	kubectl -n $(K8S_NAMESPACE) rollout status statefulset/postgres --timeout=180s
 	kubectl -n $(K8S_NAMESPACE) wait --for=condition=complete job/catalog-migrate job/users-migrate job/auth-migrate --timeout=180s
-	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame deployment/auth --timeout=120s
+	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame deployment/auth deployment/gateway --timeout=120s
 
 ## k8s-seed:     load the sample games and users into the cluster's PostgreSQL (via a temporary port-forward), with the demo accounts
 k8s-seed: auth-secrets

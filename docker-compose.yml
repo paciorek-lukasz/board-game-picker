@@ -122,6 +122,35 @@ services:
     ports:
       - "127.0.0.1:50054:50054"
 
+  # The gateway: the only public entry to the system (HTTP/JSON). Built from the repository root
+  # (it needs ./proto). The services behind it are not reachable from the network, only through it.
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    restart: unless-stopped # comes back after a crash or an out-of-memory kill
+    image: game-night/gateway:dev
+    depends_on:
+      - catalog
+      - users
+      - recommendgame
+      - auth
+    # the public key that checks the access tokens, derived from the key of auth by
+    # deploy/local-auth-secrets.sh (`make start` runs it)
+    env_file:
+      - path: .local/gateway.env
+        required: false
+    environment:
+      GATEWAY_CATALOG_ADDR: catalog:50051
+      GATEWAY_USERS_ADDR: users:50052
+      GATEWAY_RECOMMENDGAME_ADDR: recommendgame:50053
+      GATEWAY_AUTH_ADDR: auth:50054
+      GATEWAY_COOKIE_SECURE: "false" # local only: the cookie of the refresh token must work over plain HTTP
+      GOMEMLIMIT: 48MiB # keeps the Go GC below the container limit, as in the Kubernetes manifest
+    mem_limit: 64m # the same as in the Kubernetes manifest; see the README of gateway
+    ports:
+      - "127.0.0.1:8080:8080"
+
   # One-off tool: `docker compose run --rm migrate-catalog [up|down 1|version]`
   # (see `make migrate-catalog`). Not started by `docker compose up` because of the
   # "tools" profile.
