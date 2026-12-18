@@ -75,7 +75,7 @@ mistake of the client (`4xx`) is passed on; what it says about its own failure (
 - **Per account** (a valid token, from any address): `600`/min.
 - Counters are in memory and idle ones are forgotten after 10 minutes; at most 10 000 keys per counter, and a
   new key over that gets `429`. This is why there is **one replica**: with more, every replica would count on its own.
-- **Requests in flight:** `GATEWAY_MAX_IN_FLIGHT` (200); more get `503` at once.
+- **Requests in flight:** `GATEWAY_MAX_IN_FLIGHT` (100); more get `503` at once. Every request in flight holds its answer in memory, so this is what keeps the gateway in 64 MiB.
 - A client behind a shared address (a NAT) shares one limit. The demo accounts are shared too, so there is no
   limit by username (it would let anybody lock them out).
 - The address of a client behind a proxy is read from `X-Forwarded-For` **only** for connections from the
@@ -97,7 +97,7 @@ of time, or whose client left, does not count against a service.
 | `GATEWAY_JWT_PUBLIC_KEY` | required | Ed25519 public key (PEM, PKIX) that checks the access tokens; not a secret |
 | `GATEWAY_COOKIE_SECURE` | `true` | `false` only for plain HTTP, where a `Secure` cookie is not kept |
 | `GATEWAY_HTTP_ADDR` | `:8080` | address to listen on |
-| `GATEWAY_MAX_IN_FLIGHT` | `200` | requests served at once |
+| `GATEWAY_MAX_IN_FLIGHT` | `100` | requests served at once |
 | `GATEWAY_CALL_TIMEOUT`, `GATEWAY_REQUEST_TIMEOUT` | `4s`, `8s` | the call may not be longer than the request |
 | `GATEWAY_BREAKER_{MIN_REQUESTS,FAILURE_RATIO,WINDOW,OPEN_TIMEOUT}` | `5`, `0.6`, `30s`, `30s` | circuit breaker of each service |
 | `GATEWAY_LOGIN_RATE_PER_MINUTE`, `GATEWAY_REQUEST_RATE_PER_MINUTE`, `GATEWAY_ACCOUNT_RATE_PER_MINUTE` | `10`, `120`, `600` | the limits above |
@@ -146,8 +146,27 @@ A new key in `gateway-jwt` does not restart the Deployment: `kubectl rollout res
 
 ## Memory
 
-The container is limited to 64 MiB with `GOMEMLIMIT=48MiB`. Idle in Docker Compose: about 10 MiB (`docker stats`, after a few requests). **Not measured under load**, so the
-limit of requests in flight (200) and the number of remembered keys are a starting point, not a result.
+The container is limited to 64 MiB with `GOMEMLIMIT=48MiB`. Idle in Docker Compose it uses about 10 MiB.
+Measured with `make loadtest-gateway` (Docker with 6 CPUs, ApacheBench on the same machine, runs of 10 s, the
+sample catalog of 2000 games; `MAX_IN_FLIGHT=100 SCENARIOS=shelf LEVELS=400 make loadtest-gateway` repeats a point):
+
+| Load | Peak memory of the gateway |
+|---|---|
+| up to 100 requests at once (`browse`, `shelf`, `recommendations`) | 13-38 MiB, no errors |
+| a flood of 400 connections to `shelf` with `GATEWAY_MAX_IN_FLIGHT=200` | 55-60 MiB (4 runs) |
+| the same flood with **100** (the default) | 47-56 MiB (5 runs) |
+| the same flood with 50 | 41-43 MiB (4 runs) |
+
+Every request in flight holds its answer in memory (a shelf of 20 games with their expansions is tens of KB), so
+the limit of requests in flight is what keeps the gateway in its limit. 100 was chosen: it leaves at least 8 MiB of room
+in the worst run and serves about 1 400-1 450 good answers a second during the flood, against 1 650-1 750 with 200
+(and 1 100-1 170 with 50). One run of a point varies by several MiB, so read the table as ranges. The flood is
+answered with `503` at once, about 35 000 times a second. At 100 requests at once the gateway served
+about 1 500 `browse`, 3 000 `shelf` and 640 `recommendations` a second.
+
+The services behind it are the tighter ones: on the recommendation route `catalog` and `recommendgame` each
+reached 57-62 MiB of their 64 MiB (a recommendation reads 500 whole games, with their expansions), with no
+out-of-memory kill. Nothing was measured on Kubernetes.
 
 ## Project layout
 

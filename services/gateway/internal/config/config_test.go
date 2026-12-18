@@ -54,7 +54,7 @@ func TestLoad_UsesTheDefaultsWhenOnlyTheRequiredValuesAreSet(t *testing.T) {
 	}
 
 	want := Config{
-		HTTPAddr: ":8080", MaxInFlight: 200, LogLevel: "info", CookieSecure: true,
+		HTTPAddr: ":8080", MaxInFlight: 100, LogLevel: "info", CookieSecure: true,
 		CatalogAddr: "catalog:50051", RecommendGameAddr: "recommendgame:50053", AuthAddr: "auth:50054", UsersAddr: "users:50052",
 		JWTPublicKey: publicKeyPEM(t, publicKey),
 		CallTimeout:  4 * time.Second, RequestTimeout: 8 * time.Second,

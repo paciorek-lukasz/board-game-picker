@@ -18,8 +18,10 @@ type Config struct {
 	HTTPAddr string `envconfig:"HTTP_ADDR" default:":8080"`
 
 	// MaxInFlight is how many requests are served at the same time; further ones are rejected
-	// at once (ADR 0004). Health checks are not counted.
-	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"200"`
+	// at once (ADR 0004). Health checks are not counted. Every request in flight holds its answer in
+	// memory (a shelf of 20 games is tens of KB), so this bounds the memory of the container: measured
+	// under a flood of 400 connections, 200 took the gateway to 56-60 of 64 MiB, 100 to 47 MiB.
+	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"100"`
 
 	LogLevel string `envconfig:"LOG_LEVEL" default:"info"` // debug, info, warn or error
 

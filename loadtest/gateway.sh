@@ -5,6 +5,7 @@
 #
 #   make loadtest-gateway
 #   DURATION=20s SCENARIOS="browse shelf" LEVELS="1 100" make loadtest-gateway
+#   MAX_IN_FLIGHT=100 SCENARIOS=shelf LEVELS=400 make loadtest-gateway   # another limit of requests in flight
 #
 # Scenarios:
 #   browse          GET /v1/games?limit=20             (public, one call of the catalog)
@@ -13,7 +14,7 @@
 #   limited         browse again with the default rate limits ON, from one address: nearly all answers
 #                   are 429, which shows what a flood costs when the limits do their job
 # In the other scenarios the limits per address are raised, so that the gateway itself is measured.
-# The requests in flight limit (200) stays: a level above it ends in 503s.
+# The limit of requests in flight (GATEWAY_MAX_IN_FLIGHT, 100 by default) stays: a level above it ends in 503s.
 #
 # The numbers belong to the machine: `ab` runs on the host next to Docker, so note the CPU and memory
 # given to Docker. `ab` is one thread; at the highest levels it may be the bottleneck.
@@ -32,14 +33,16 @@ sampler=""
 trap '[ -n "$sampler" ] && kill "$sampler" 2>/dev/null; rm -rf "$work"; docker compose up -d --force-recreate --no-deps --wait gateway >/dev/null 2>&1 || true' EXIT
 ulimit -n 4096 2>/dev/null || true
 
-# the same gateway as in docker-compose.yml, with the per-address limits out of the way
-cat >"$work/no-limits.yml" <<'YAML'
+# the same gateway as in docker-compose.yml, with the per-address limits out of the way (and the limit of
+# requests in flight changed, when MAX_IN_FLIGHT is set)
+cat >"$work/no-limits.yml" <<YAML
 services:
   gateway:
     environment:
       GATEWAY_LOGIN_RATE_PER_MINUTE: "1000000000"
       GATEWAY_REQUEST_RATE_PER_MINUTE: "1000000000"
       GATEWAY_ACCOUNT_RATE_PER_MINUTE: "1000000000"
+${MAX_IN_FLIGHT:+      GATEWAY_MAX_IN_FLIGHT: "$MAX_IN_FLIGHT"}
 YAML
 
 fresh_gateway() { # $1: "limits" for the default limits, anything else for none

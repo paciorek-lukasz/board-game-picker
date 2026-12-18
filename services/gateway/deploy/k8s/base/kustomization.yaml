@@ -19,7 +19,7 @@ configMapGenerator:
     literals:
       - GATEWAY_HTTP_ADDR=:8080
       # requests served at once; further ones get 503
-      - GATEWAY_MAX_IN_FLIGHT=200
+      - GATEWAY_MAX_IN_FLIGHT=100
       - GATEWAY_LOG_LEVEL=info
       - GATEWAY_COOKIE_SECURE=true
       # the services behind the gateway (plaintext inside the cluster)
