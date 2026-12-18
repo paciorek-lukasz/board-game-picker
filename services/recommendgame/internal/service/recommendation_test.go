@@ -129,7 +129,7 @@ func TestGetRecommendation_AsksForTheBestRatedGamesThatMeetTheConditions(t *test
 	// the preferences are not conditions, so the query does not carry them
 	want := []domain.GameQuery{{
 		Types: []string{"boardgame"}, MinPlayers: 4, MaxPlayers: 4, PlayingTimeMax: 60, MinAge: 10, MinBayesAverage: 7,
-		Sort: domain.GameSortBestRated, Limit: 500,
+		Sort: domain.GameSortBestRated, Limit: 250,
 	}}
 	if !reflect.DeepEqual(games.queries, want) {
 		t.Errorf("queries = %+v, want %+v", games.queries, want)

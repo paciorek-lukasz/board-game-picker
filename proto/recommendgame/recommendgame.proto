@@ -21,7 +21,7 @@ message Criteria {
 
 // GetRecommendationRequest asks for base games the user does not have on the shelf (neither owned
 // nor on the wishlist). They are ordered by the number of preferences they match, then by bayes
-// average, and are chosen from the 500 best rated games that meet the conditions.
+// average, and are chosen from the 250 best rated games that meet the conditions.
 //
 // Errors:
 //  - INVALID_ARGUMENT: bad user_id or criteria (details: google.rpc.BadRequest);

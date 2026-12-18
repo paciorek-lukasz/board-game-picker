@@ -14,8 +14,9 @@ import (
 
 const (
 	// candidatePoolSize is how many of the best rated games meeting the conditions are considered.
-	// It is the largest page of the catalog.
-	candidatePoolSize = 500
+	// Every one of them comes from the catalog whole, with its description and expansions, and a pool
+	// of 500 took recommendgame and the catalog to 57-62 of their 64 MiB under load; 250 halves that.
+	candidatePoolSize = 250
 	// maxRecommendations is how many games a recommendation has at most.
 	maxRecommendations = 10
 )
