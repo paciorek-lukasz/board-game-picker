@@ -38,8 +38,8 @@ password get the same answer, and an unknown name is checked against a decoy has
 There is no account lockout (it would let anybody lock a demo account). Limiting attempts per client is
 the job of the gateway, which does not exist yet.
 
-Not included: password reset and change, e-mail, key rotation, deleting accounts. See
-[ADR 0001](../../docs/adr/0001-auth-as-separate-service.md) for why `auth` is a separate service.
+Not included: password reset and change, e-mail, key rotation, deleting accounts. `auth` is a separate service so
+that credentials, roles and tokens stay out of the public profile service (`users`).
 
 ## Configuration
 

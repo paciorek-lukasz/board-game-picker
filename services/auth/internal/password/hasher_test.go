@@ -23,7 +23,7 @@ func TestHasher_VerifiesOnlyThePasswordThatWasHashed(t *testing.T) {
 		t.Fatalf("hash: %v", err)
 	}
 
-	// the format and the parameters decided in ADR 0003
+	// the format and the parameters of the hash
 	if !strings.HasPrefix(firstHash, "$argon2id$v=19$m=12288,t=3,p=1$") {
 		t.Errorf("hash = %q, want an argon2id hash with m=12288,t=3,p=1", firstHash)
 	}

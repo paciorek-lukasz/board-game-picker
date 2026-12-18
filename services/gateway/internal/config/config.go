@@ -18,7 +18,7 @@ type Config struct {
 	HTTPAddr string `envconfig:"HTTP_ADDR" default:":8080"`
 
 	// MaxInFlight is how many requests are served at the same time; further ones are rejected
-	// at once (ADR 0004). Health checks are not counted. Every request in flight holds its answer in
+	// at once. Health checks are not counted. Every request in flight holds its answer in
 	// memory (a shelf of 20 games is tens of KB), so this bounds the memory of the container: measured
 	// under a flood of 400 connections, 200 took the gateway to 56-60 of 64 MiB, 100 to 47 MiB.
 	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"100"`
@@ -39,7 +39,7 @@ type Config struct {
 	// over HTTPS. Turn it off only for local work over plain HTTP.
 	CookieSecure bool `envconfig:"COOKIE_SECURE" default:"true"`
 
-	// Rate limits per minute (ADR 0004): sign-ins and registrations per address, all other
+	// Rate limits per minute: sign-ins and registrations per address, all other
 	// requests per address, and requests per signed-in account. A limit is a bucket of that many
 	// tokens, so a new client may send the whole limit at once. RATE_LIMIT_MAX_KEYS bounds how
 	// many addresses (and accounts) are remembered.

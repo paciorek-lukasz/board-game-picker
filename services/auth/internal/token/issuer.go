@@ -1,4 +1,4 @@
-// Package token creates the access and refresh tokens (ADR 0003).
+// Package token creates the access and refresh tokens.
 package token
 
 import (

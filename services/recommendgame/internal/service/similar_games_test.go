@@ -135,7 +135,7 @@ func TestGetSimilarGames_ComparesEveryPageOfTheBaseGames(t *testing.T) {
 }
 
 // The catalog is read into the index once and the index is used for the next requests, so the
-// next request asks the catalog only for the games of its answer (ADR 0002).
+// next request asks the catalog only for the games of its answer.
 func TestGetSimilarGames_ReadsTheCatalogOnceForManyRequests(t *testing.T) {
 	catalog := &pagedCatalog{base: baseGame(), candidates: economicGames(1200)}
 	service := newTestService(ownedShelf(), catalog, nil)

@@ -11,7 +11,7 @@ import (
 
 // These tests check the sample games themselves, which are made by fixtures/build and loaded by
 // `make seed`: they must pass the parser, be numbered by the ranking, use only the values the
-// catalog allows, and give the demo accounts the shelves they are there for (ADR 0003).
+// catalog allows, and give the demo accounts the shelves they are there for.
 
 func loadSampleGames(t *testing.T) []game {
 	t.Helper()

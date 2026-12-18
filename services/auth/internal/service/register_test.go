@@ -32,7 +32,7 @@ func TestRegister_CreatesTheAccountAndSignsTheUserIn(t *testing.T) {
 	if session.UserID != signedIn.UserID || !bytes.Equal(session.Token.Hash, token.HashRefreshToken(signedIn.Tokens.RefreshToken)) {
 		t.Errorf("session %+v does not belong to the returned refresh token", session)
 	}
-	// ADR 0003: a refresh token lives 7 days, a session 30
+	// a refresh token lives 7 days, a session 30
 	if !session.Token.ExpiresAt.Equal(testTime.Add(7*24*time.Hour)) || !session.SessionExpiresAt.Equal(testTime.Add(30*24*time.Hour)) {
 		t.Errorf("token until %v, session until %v", session.Token.ExpiresAt, session.SessionExpiresAt)
 	}

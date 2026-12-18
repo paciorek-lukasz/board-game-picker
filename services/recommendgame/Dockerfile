@@ -17,7 +17,7 @@ WORKDIR /src/services/recommendgame
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/recommendgame ./cmd/recommendgame
 
 
-# No database, so no migrations image: the service is stateless (ADR 0002).
+# No database, so no migrations image: the service is stateless.
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/recommendgame /recommendgame
 

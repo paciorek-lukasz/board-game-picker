@@ -1,6 +1,6 @@
 // Package upstream connects the gateway to the services behind it. A call has a timeout, a read
 // that met a busy service is repeated, and a circuit breaker stops calls to a service that keeps
-// failing, so that the gateway does not wait on a dead dependency (ADR 0004).
+// failing, so that the gateway does not wait on a dead dependency.
 package upstream
 
 import (

@@ -1,4 +1,4 @@
-// Package service holds the business rules of the auth service (ADR 0003). It answers with
+// Package service holds the business rules of the auth service. It answers with
 // gRPC status errors and does not know about protobuf messages or SQL.
 package service
 

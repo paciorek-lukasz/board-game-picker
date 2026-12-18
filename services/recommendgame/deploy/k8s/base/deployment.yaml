@@ -36,7 +36,7 @@ spec:
           ports:
             - name: grpc
               containerPort: 50053
-          # no database and no Secret: the service is stateless (ADR 0002)
+          # no database and no Secret: the service is stateless
           envFrom:
             - configMapRef:
                 name: recommendgame-config

@@ -15,7 +15,7 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/auth/internal/limiter"
 )
 
-// The parameters of new hashes (ADR 0003). A stored hash carries its own parameters, so they
+// The parameters of new hashes. A stored hash carries its own parameters, so they
 // can be changed without breaking the passwords set before.
 const (
 	memoryKiB   = 12 * 1024

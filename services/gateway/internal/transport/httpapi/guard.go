@@ -12,7 +12,7 @@ import (
 )
 
 // Role is what a user may do. It comes from the access token and can be up to 15 minutes out of
-// date after a change (ADR 0003).
+// date after a change.
 type Role string
 
 const (

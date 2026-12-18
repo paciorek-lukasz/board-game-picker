@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/name: gateway
     app.kubernetes.io/component: api
 spec:
-  # One replica on purpose: the rate limits are counted in the memory of the process (ADR 0004),
+  # One replica on purpose: the rate limits are counted in the memory of the process,
   # so with several replicas every one of them would count on its own.
   replicas: 1
   strategy:

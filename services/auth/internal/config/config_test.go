@@ -47,7 +47,7 @@ func TestLoad_ReadsTheKeyAndTheDefaults(t *testing.T) {
 	if err != nil || !loadedKey.Equal(privateKey) {
 		t.Errorf("PrivateKey: %v", err)
 	}
-	// ADR 0003
+	// the defaults of the service
 	if settings.GRPCAddr != ":50054" || settings.MaxInFlight != 100 || settings.MaxConcurrentHashing != 1 || settings.GRPCReflection {
 		t.Errorf("defaults: %q, %d in flight, %d hashing, reflection %v",
 			settings.GRPCAddr, settings.MaxInFlight, settings.MaxConcurrentHashing, settings.GRPCReflection)

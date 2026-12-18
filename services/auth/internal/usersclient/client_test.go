@@ -120,7 +120,7 @@ func TestClient_TellsTheAnswersOfUsersApart(t *testing.T) {
 }
 
 // A write is repeated only when it surely did not happen: users sheds load before doing
-// anything, but an Unavailable answer can come after the user was stored (ADR 0003).
+// anything, but an Unavailable answer can come after the user was stored.
 func TestClient_RepeatsAddUserOnlyWhenNothingWasStored(t *testing.T) {
 	tests := map[string]struct {
 		code      codes.Code

@@ -261,7 +261,7 @@ func TestAFailedBuildIsNotKeptAndTheNextCallTriesAgain(t *testing.T) {
 }
 
 // After the TTL the old snapshot is not used when the catalog cannot be read: the answer would
-// look like a fresh one (ADR 0002, point 16).
+// look like a fresh one.
 func TestAFailedBuildAfterTheTTLGivesAnErrorNotTheOldSnapshot(t *testing.T) {
 	catalog := newFakeCatalog(boardGames(100)...)
 	clock := &fakeClock{now: time.Unix(0, 0)}

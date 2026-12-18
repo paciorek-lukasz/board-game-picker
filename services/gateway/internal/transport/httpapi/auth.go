@@ -16,7 +16,7 @@ import (
 const (
 	refreshTokenCookieName = "refresh_token"
 	refreshTokenCookiePath = "/v1/auth"
-	refreshTokenLifetime   = 7 * 24 * time.Hour // as long as auth keeps the token valid (ADR 0003)
+	refreshTokenLifetime   = 7 * 24 * time.Hour // as long as auth keeps the token valid
 )
 
 // authHandlers sign users up and in. The access token goes to the client in the answer, the

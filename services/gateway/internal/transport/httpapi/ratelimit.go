@@ -20,7 +20,7 @@ const reasonRateLimited = "RATE_LIMITED"
 // idleKeyLifetime is how long a client that sends nothing is remembered.
 const idleKeyLifetime = 10 * time.Minute
 
-// RateLimits say how many requests a client may send (ADR 0004). Each is a bucket of tokens: it
+// RateLimits say how many requests a client may send. Each is a bucket of tokens: it
 // holds as many as the limit per minute and gets one back every minute/limit, so a new client may
 // send the whole limit at once and then one request per refill.
 type RateLimits struct {

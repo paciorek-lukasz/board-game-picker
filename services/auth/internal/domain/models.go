@@ -3,7 +3,7 @@ package domain
 
 import "time"
 
-// The length of a password, counted in characters (ADR 0003).
+// The length of a password, counted in characters.
 const (
 	MinPasswordLength = 8
 	MaxPasswordLength = 128

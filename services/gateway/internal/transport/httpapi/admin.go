@@ -100,8 +100,7 @@ type roleChange struct {
 	Role *string `json:"role"`
 }
 
-// changeRole gives an account a role. It takes effect in the access tokens issued from now on
-// (ADR 0003).
+// changeRole gives an account a role. It takes effect in the access tokens issued from now on.
 func (handlers adminHandlers) changeRole(writer http.ResponseWriter, request *http.Request) {
 	if rejectParameters(writer, request) {
 		return
@@ -165,7 +164,7 @@ func (handlers adminHandlers) changeAccountState(writer http.ResponseWriter, req
 
 // refuseOwnAccount answers 409 when an admin tries to change their own account, and tells whether
 // it did. An admin who demotes or archives themselves may leave nobody who can undo it: the first
-// admin is made only from the host (ADR 0003).
+// admin is made only from the host (`auth seed`).
 func refuseOwnAccount(writer http.ResponseWriter, request *http.Request, accountID int64) bool {
 	caller, _ := CallerOf(request.Context())
 	if caller.UserID != accountID {

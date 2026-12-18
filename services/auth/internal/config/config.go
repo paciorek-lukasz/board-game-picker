@@ -50,11 +50,11 @@ type Config struct {
 	JWTPrivateKey string `envconfig:"JWT_PRIVATE_KEY" required:"true"`
 
 	// MaxConcurrentHashing is how many passwords are hashed at once; further ones wait. Every
-	// hash takes 12 MiB, so this bounds the memory of the service (ADR 0003).
+	// hash takes 12 MiB, so this bounds the memory of the service.
 	MaxConcurrentHashing int `envconfig:"MAX_CONCURRENT_HASHING" default:"1"`
 
 	// MaxInFlight is how many requests are served at the same time; further ones are rejected
-	// at once. 100 requests waiting to hash fit in the timeout of a call (ADR 0003).
+	// at once. 100 requests waiting to hash fit in the timeout of a call.
 	MaxInFlight int `envconfig:"MAX_IN_FLIGHT" default:"100"`
 
 	GRPCAddr string `envconfig:"GRPC_ADDR" default:":50054"`

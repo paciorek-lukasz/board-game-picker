@@ -3,7 +3,7 @@
 The only public entry to the system: HTTP and JSON on `:8080`. It checks who is asking and what they
 may do, limits how much a client may send, and calls the other services over gRPC. Those services
 (`catalog`, `users`, `recommendgame`, `auth`) trust whoever calls them, so **their ports must never be
-reachable from the network**. Design and the reasons for it: `docs/adr/0004-gateway-design.md`.
+reachable from the network**.
 
 ## API
 

@@ -12,7 +12,7 @@ import (
 	"github.com/paciorek-lukasz/board-game-picker/services/gateway/internal/upstream"
 )
 
-// Retry-After, in seconds, of the answers that tell the client to try again (ADR 0004). A busy
+// Retry-After, in seconds, of the answers that tell the client to try again. A busy
 // service is ready again in a moment; one that cannot answer needs longer.
 const (
 	retryAfterBusyService        = "1"

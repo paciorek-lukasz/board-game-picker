@@ -1,5 +1,5 @@
 // Package seed gives the users of the sample data their credentials and creates the first
-// admin (ADR 0003). It can be repeated.
+// admin. It can be repeated.
 package seed
 
 import (

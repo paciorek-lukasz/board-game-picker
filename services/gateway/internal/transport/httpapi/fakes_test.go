@@ -166,7 +166,7 @@ func (fake *fakeAuth) Logout(_ context.Context, request *authpb.LogoutRequest) (
 }
 
 // connectToFakeAuth connects to the fake the way the gateway does. No call of auth is repeated:
-// they change data (ADR 0004).
+// they change data.
 func connectToFakeAuth(t *testing.T, fake *fakeAuth, settings upstream.Settings) authpb.AuthServiceClient {
 	t.Helper()
 	connection := connectToFake(t, "auth", settings, func(grpcServer *grpc.Server) {

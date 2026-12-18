@@ -2,8 +2,6 @@
 
 Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves, a "what should we play tonight" recommender and accounts with tokens, behind an HTTP/JSON gateway. Backend only, no frontend.
 
-The target architecture is described in [PLAN.md](PLAN.md).
-
 ## Services
 
 Each service is an independent Go module with its own database and its own Dockerfile.
