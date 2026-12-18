@@ -78,6 +78,13 @@ func run() error {
 			MaxInFlight:    settings.MaxInFlight,
 			RequestTimeout: settings.RequestTimeout,
 			SecureCookie:   settings.CookieSecure,
+			TrustedProxies: settings.TrustedProxyNetworks(),
+			RateLimits: httpapi.RateLimits{
+				LoginPerMinutePerIP:         settings.LoginRatePerMinute,
+				RequestsPerMinutePerIP:      settings.RequestRatePerMinute,
+				RequestsPerMinutePerAccount: settings.AccountRatePerMinute,
+				MaxTrackedKeys:              settings.RateLimitMaxKeys,
+			},
 
 			AccessTokenPublicKey: accessTokenPublicKey,
 			Auth:                 authpb.NewAuthServiceClient(connections.auth),
@@ -98,7 +105,8 @@ func run() error {
 
 	logger.Info("gateway started", "addr", listener.Addr().String(), "maxInFlight", settings.MaxInFlight,
 		"auth", settings.AuthAddr, "catalog", settings.CatalogAddr, "recommendgame", settings.RecommendGameAddr, "users", settings.UsersAddr,
-		"secureCookie", settings.CookieSecure)
+		"secureCookie", settings.CookieSecure,
+		"trustedProxies", len(settings.TrustedProxies))
 
 	select {
 	case err := <-serveErr:

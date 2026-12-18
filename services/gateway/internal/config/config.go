@@ -6,6 +6,8 @@ import (
 	"crypto/x509"
 	"encoding/pem"
 	"fmt"
+	"net/netip"
+	"strings"
 	"time"
 
 	"github.com/kelseyhightower/envconfig"
@@ -35,6 +37,20 @@ type Config struct {
 	// over HTTPS. Turn it off only for local work over plain HTTP.
 	CookieSecure bool `envconfig:"COOKIE_SECURE" default:"true"`
 
+	// Rate limits per minute (ADR 0004): sign-ins and registrations per address, all other
+	// requests per address, and requests per signed-in account. A limit is a bucket of that many
+	// tokens, so a new client may send the whole limit at once. RATE_LIMIT_MAX_KEYS bounds how
+	// many addresses (and accounts) are remembered.
+	LoginRatePerMinute   int `envconfig:"LOGIN_RATE_PER_MINUTE" default:"10"`
+	RequestRatePerMinute int `envconfig:"REQUEST_RATE_PER_MINUTE" default:"120"`
+	AccountRatePerMinute int `envconfig:"ACCOUNT_RATE_PER_MINUTE" default:"600"`
+	RateLimitMaxKeys     int `envconfig:"RATE_LIMIT_MAX_KEYS" default:"10000"`
+
+	// TrustedProxies are the networks (CIDR) of the proxies in front of the gateway. Only a
+	// connection from one of them may tell, in X-Forwarded-For, which address a client has. Empty
+	// means nobody is believed, which is right for local work without a proxy.
+	TrustedProxies []string `envconfig:"TRUSTED_PROXIES"`
+
 	// CallTimeout limits one call of a service, retries included. RequestTimeout limits a whole
 	// request, so it covers several calls one after another.
 	CallTimeout    time.Duration `envconfig:"CALL_TIMEOUT" default:"4s"`
@@ -54,14 +70,29 @@ func Load() (Config, error) {
 	if err := envconfig.Process("gateway", &settings); err != nil {
 		return Config{}, fmt.Errorf("load config: %w", err)
 	}
+	settings.TrustedProxies = withoutSpaces(settings.TrustedProxies)
 	if err := settings.validate(); err != nil {
 		return Config{}, err
 	}
 	return settings, nil
 }
 
+// withoutSpaces trims the entries of a list written as "a, b" and drops the empty ones.
+func withoutSpaces(entries []string) []string {
+	var trimmed []string
+	for _, entry := range entries {
+		if entry = strings.TrimSpace(entry); entry != "" {
+			trimmed = append(trimmed, entry)
+		}
+	}
+	return trimmed
+}
+
 func (settings Config) validate() error {
 	if _, err := settings.PublicKey(); err != nil {
+		return err
+	}
+	if err := settings.checkTrustedProxies(); err != nil {
 		return err
 	}
 	switch {
@@ -80,6 +111,14 @@ func (settings Config) validate() error {
 		return fmt.Errorf("invalid GATEWAY_BREAKER_FAILURE_RATIO %v: must be above 0 and at most 1", settings.BreakerFailureRatio)
 	case settings.BreakerWindow <= 0:
 		return fmt.Errorf("invalid GATEWAY_BREAKER_WINDOW %s: must be positive", settings.BreakerWindow)
+	case settings.LoginRatePerMinute < 1:
+		return fmt.Errorf("invalid GATEWAY_LOGIN_RATE_PER_MINUTE %d: must be at least 1", settings.LoginRatePerMinute)
+	case settings.RequestRatePerMinute < 1:
+		return fmt.Errorf("invalid GATEWAY_REQUEST_RATE_PER_MINUTE %d: must be at least 1", settings.RequestRatePerMinute)
+	case settings.AccountRatePerMinute < 1:
+		return fmt.Errorf("invalid GATEWAY_ACCOUNT_RATE_PER_MINUTE %d: must be at least 1", settings.AccountRatePerMinute)
+	case settings.RateLimitMaxKeys < 1:
+		return fmt.Errorf("invalid GATEWAY_RATE_LIMIT_MAX_KEYS %d: must be at least 1", settings.RateLimitMaxKeys)
 	case settings.BreakerOpenTimeout <= 0:
 		return fmt.Errorf("invalid GATEWAY_BREAKER_OPEN_TIMEOUT %s: must be positive", settings.BreakerOpenTimeout)
 	}
@@ -101,4 +140,22 @@ func (settings Config) PublicKey() (ed25519.PublicKey, error) {
 		return nil, fmt.Errorf("invalid GATEWAY_JWT_PUBLIC_KEY: an Ed25519 key is required, got %T", parsedKey)
 	}
 	return publicKey, nil
+}
+
+func (settings Config) checkTrustedProxies() error {
+	for _, network := range settings.TrustedProxies {
+		if _, err := netip.ParsePrefix(network); err != nil {
+			return fmt.Errorf("invalid GATEWAY_TRUSTED_PROXIES entry %q: want a network such as 10.42.0.0/16: %w", network, err)
+		}
+	}
+	return nil
+}
+
+// TrustedProxyNetworks parses TrustedProxies, which Load has checked.
+func (settings Config) TrustedProxyNetworks() []netip.Prefix {
+	var networks []netip.Prefix
+	for _, network := range settings.TrustedProxies {
+		networks = append(networks, netip.MustParsePrefix(network))
+	}
+	return networks
 }

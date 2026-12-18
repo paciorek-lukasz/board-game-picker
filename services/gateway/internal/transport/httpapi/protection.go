@@ -28,7 +28,7 @@ func limitInFlight(maxInFlight int, next http.Handler) http.Handler {
 		}
 		release, ok := places.TryAcquire()
 		if !ok {
-			markRejectedAsBusy(writer)
+			markRejectedByLimit(writer)
 			writer.Header().Set("Retry-After", retryAfterBusy)
 			writeProblem(writer, newProblem(http.StatusServiceUnavailable, "the service is busy, try again in a moment"))
 			return

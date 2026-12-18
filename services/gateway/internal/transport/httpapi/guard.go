@@ -45,10 +45,12 @@ func CallerOf(ctx context.Context) (caller Caller, ok bool) {
 // signed with a key whose public half the gateway holds.
 type Guard struct {
 	publicKey ed25519.PublicKey
+	// requestsPerAccount limits what one account may send, from however many addresses
+	requestsPerAccount *keyedLimiter
 }
 
-func newGuard(publicKey ed25519.PublicKey) Guard {
-	return Guard{publicKey: publicKey}
+func newGuard(publicKey ed25519.PublicKey, requestsPerAccount *keyedLimiter) Guard {
+	return Guard{publicKey: publicKey, requestsPerAccount: requestsPerAccount}
 }
 
 // RequireUser lets in anyone with a valid access token, an admin included.
@@ -72,6 +74,11 @@ func (guard Guard) require(adminOnly bool, next http.HandlerFunc) http.HandlerFu
 			return
 		}
 		markCaller(writer, caller) // also when the caller is refused below, which is worth a line in the log
+		// only a valid token counts, so that nobody can use up the limit of an account by writing its id
+		if allowed, retryAfter := guard.requestsPerAccount.allow(strconv.FormatInt(caller.UserID, 10)); !allowed {
+			writeRateLimited(writer, retryAfter)
+			return
+		}
 		if adminOnly && caller.Role != RoleAdmin {
 			writeProblem(writer, newProblem(http.StatusForbidden, "only an admin may do this"))
 			return

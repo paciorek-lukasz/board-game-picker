@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"log/slog"
 	"net/http"
+	"net/netip"
 	"time"
 
 	authpb "github.com/paciorek-lukasz/board-game-picker/proto/auth"
@@ -25,6 +26,12 @@ type Options struct {
 	Catalog       catalogpb.CatalogServiceClient
 	RecommendGame recommendpb.RecommendGameServiceClient
 
+	// RateLimits and TrustedProxies: how much a client may send, and the networks of the proxies
+	// that tell the address of the client in X-Forwarded-For (none: nobody is believed).
+	RateLimits     RateLimits
+	TrustedProxies []netip.Prefix
+	// Now is the clock of the rate limits; nil is the real one.
+	Now func() time.Time
 	// SecureCookie marks the cookie of the refresh token Secure, so that a browser sends it only
 	// over HTTPS. Only local work over plain HTTP needs it off.
 	SecureCookie bool
@@ -47,7 +54,12 @@ func NewHandler(options Options) http.Handler {
 	routes.HandleFunc("POST /v1/auth/refresh", accounts.refresh)
 	routes.HandleFunc("POST /v1/auth/logout", accounts.logout)
 
-	guard := newGuard(options.AccessTokenPublicKey)
+	now := options.Now
+	if now == nil {
+		now = time.Now
+	}
+	guard := newGuard(options.AccessTokenPublicKey,
+		newKeyedLimiter(options.RateLimits.RequestsPerMinutePerAccount, options.RateLimits.MaxTrackedKeys, now))
 	profiles := profileHandlers{users: options.Users}
 	routes.HandleFunc("GET /v1/me", guard.RequireUser(profiles.getOwnProfile))
 	routes.HandleFunc("PATCH /v1/me", guard.RequireUser(profiles.changeOwnProfile))
@@ -82,6 +94,7 @@ func NewHandler(options Options) http.Handler {
 	handler := answerUnmatchedWithProblem(routes)
 	handler = limitRequestTime(options.RequestTimeout, handler)
 	handler = limitInFlight(options.MaxInFlight, handler)
+	handler = limitRatePerAddress(options.RateLimits, options.TrustedProxies, now, handler)
 	handler = recoverPanics(options.Logger, handler)
 	return logRequests(options.Logger, handler)
 }

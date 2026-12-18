@@ -6,7 +6,9 @@ import (
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/pem"
+	"net/netip"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -57,8 +59,9 @@ func TestLoad_UsesTheDefaultsWhenOnlyTheRequiredValuesAreSet(t *testing.T) {
 		JWTPublicKey: publicKeyPEM(t, publicKey),
 		CallTimeout:  4 * time.Second, RequestTimeout: 8 * time.Second,
 		BreakerMinRequests: 5, BreakerFailureRatio: 0.6, BreakerWindow: 30 * time.Second, BreakerOpenTimeout: 30 * time.Second,
+		LoginRatePerMinute: 10, RequestRatePerMinute: 120, AccountRatePerMinute: 600, RateLimitMaxKeys: 10000,
 	}
-	if settings != want {
+	if !reflect.DeepEqual(settings, want) {
 		t.Errorf("settings = %+v, want %+v", settings, want)
 	}
 }
@@ -75,6 +78,11 @@ func TestLoad_ReadsTheEnvironment(t *testing.T) {
 	t.Setenv("GATEWAY_BREAKER_FAILURE_RATIO", "0.5")
 	t.Setenv("GATEWAY_BREAKER_WINDOW", "1m")
 	t.Setenv("GATEWAY_BREAKER_OPEN_TIMEOUT", "10s")
+	t.Setenv("GATEWAY_LOGIN_RATE_PER_MINUTE", "5")
+	t.Setenv("GATEWAY_REQUEST_RATE_PER_MINUTE", "60")
+	t.Setenv("GATEWAY_ACCOUNT_RATE_PER_MINUTE", "300")
+	t.Setenv("GATEWAY_RATE_LIMIT_MAX_KEYS", "500")
+	t.Setenv("GATEWAY_TRUSTED_PROXIES", "10.42.0.0/16, 192.168.1.1/32")
 
 	settings, err := Load()
 	if err != nil {
@@ -87,8 +95,10 @@ func TestLoad_ReadsTheEnvironment(t *testing.T) {
 		JWTPublicKey: settings.JWTPublicKey,
 		CallTimeout:  time.Second, RequestTimeout: 3 * time.Second,
 		BreakerMinRequests: 10, BreakerFailureRatio: 0.5, BreakerWindow: time.Minute, BreakerOpenTimeout: 10 * time.Second,
+		LoginRatePerMinute: 5, RequestRatePerMinute: 60, AccountRatePerMinute: 300, RateLimitMaxKeys: 500,
+		TrustedProxies: []string{"10.42.0.0/16", "192.168.1.1/32"},
 	}
-	if settings != want {
+	if !reflect.DeepEqual(settings, want) {
 		t.Errorf("settings = %+v, want %+v", settings, want)
 	}
 }
@@ -129,6 +139,12 @@ func TestLoad_RejectsAnInvalidValueAndNamesTheVariable(t *testing.T) {
 		{"breaker failure ratio above one", "GATEWAY_BREAKER_FAILURE_RATIO", "1.5"},
 		{"zero breaker window", "GATEWAY_BREAKER_WINDOW", "0s"},
 		{"zero breaker open timeout", "GATEWAY_BREAKER_OPEN_TIMEOUT", "0s"},
+		{"zero login rate", "GATEWAY_LOGIN_RATE_PER_MINUTE", "0"},
+		{"zero request rate", "GATEWAY_REQUEST_RATE_PER_MINUTE", "0"},
+		{"negative account rate", "GATEWAY_ACCOUNT_RATE_PER_MINUTE", "-1"},
+		{"zero tracked keys", "GATEWAY_RATE_LIMIT_MAX_KEYS", "0"},
+		{"a proxy that is not a network", "GATEWAY_TRUSTED_PROXIES", "10.42.0.1"},
+		{"a proxy that is not an address at all", "GATEWAY_TRUSTED_PROXIES", "the-ingress"},
 	}
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -206,5 +222,33 @@ func TestLoad_RejectsAPublicKeyThatIsNotAnEd25519PublicKey(t *testing.T) {
 				t.Error("the error repeats the value of the variable")
 			}
 		})
+	}
+}
+
+func TestLoad_ParsesTheTrustedProxies(t *testing.T) {
+	setRequiredEnvironment(t)
+	t.Setenv("GATEWAY_TRUSTED_PROXIES", "10.42.0.0/16,fd00::/8")
+	settings, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := settings.TrustedProxyNetworks()
+
+	want := []netip.Prefix{netip.MustParsePrefix("10.42.0.0/16"), netip.MustParsePrefix("fd00::/8")}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("TrustedProxyNetworks() = %v, want %v", got, want)
+	}
+}
+
+func TestLoad_TrustsNoProxyByDefault(t *testing.T) {
+	setRequiredEnvironment(t)
+	settings, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := settings.TrustedProxyNetworks(); len(got) != 0 {
+		t.Errorf("TrustedProxyNetworks() = %v, want none", got)
 	}
 }

@@ -255,3 +255,8 @@ func startGatewayWithServices(t *testing.T, issuer tokenIssuer, services fakeSer
 	}
 	return startGateway(t, options)
 }
+
+// ownUserOf answers GetUser for the user it is asked about.
+func ownUserOf(request *userspb.GetUserRequest) (*userspb.GetUserResponse, error) {
+	return &userspb.GetUserResponse{User: userNamed(request.GetId(), "someone")}, nil
+}

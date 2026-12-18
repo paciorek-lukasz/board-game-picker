@@ -43,7 +43,7 @@ func logRequests(logger *slog.Logger, next http.Handler) http.Handler {
 // few seconds, and rejections of a busy gateway can come thousands a second.
 func logLevel(path string, response *statusRecorder) slog.Level {
 	switch {
-	case isHealthCheck(path) || response.rejectedAsBusy:
+	case isHealthCheck(path) || response.rejectedByLimit:
 		return slog.LevelDebug
 	case response.brokenOff || response.status() >= http.StatusInternalServerError:
 		return slog.LevelError
@@ -66,22 +66,22 @@ func markFailureCause(writer http.ResponseWriter, cause error) {
 	}
 }
 
-// markRejectedAsBusy tells the logging that the request was not served because too many are in
-// flight, so that it is not logged as a failure.
-func markRejectedAsBusy(writer http.ResponseWriter) {
+// markRejectedByLimit tells the logging that the request was refused by a limit (too many in
+// flight, too many from one client), so that it is not logged as a failure.
+func markRejectedByLimit(writer http.ResponseWriter) {
 	if recorder, ok := writer.(*statusRecorder); ok {
-		recorder.rejectedAsBusy = true
+		recorder.rejectedByLimit = true
 	}
 }
 
 // statusRecorder remembers the status of the answer.
 type statusRecorder struct {
 	http.ResponseWriter
-	sentStatus     int // 0 until the header is sent
-	rejectedAsBusy bool
-	brokenOff      bool    // the handler failed after the answer had started
-	cause          error   // why the request failed, for the log
-	caller         *Caller // who sent the request, when it had a valid access token, for the log
+	sentStatus      int // 0 until the header is sent
+	rejectedByLimit bool
+	brokenOff       bool    // the handler failed after the answer had started
+	cause           error   // why the request failed, for the log
+	caller          *Caller // who sent the request, when it had a valid access token, for the log
 }
 
 func (recorder *statusRecorder) WriteHeader(status int) {

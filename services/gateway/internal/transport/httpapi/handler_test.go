@@ -21,6 +21,12 @@ func startGateway(t *testing.T, options httpapi.Options) *httptest.Server {
 	if options.MaxInFlight == 0 {
 		options.MaxInFlight = 10
 	}
+	if options.RateLimits == (httpapi.RateLimits{}) {
+		// out of the way of every test that is not about limits
+		options.RateLimits = httpapi.RateLimits{
+			LoginPerMinutePerIP: 1_000_000, RequestsPerMinutePerIP: 1_000_000, RequestsPerMinutePerAccount: 1_000_000, MaxTrackedKeys: 10_000,
+		}
+	}
 	if options.RequestTimeout == 0 {
 		options.RequestTimeout = 5 * time.Second
 	}
