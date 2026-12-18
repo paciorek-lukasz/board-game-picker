@@ -7,7 +7,7 @@ OUT_DIR := .
 PROTO_FILES := $(shell find $(PROTO_DIR) -name "*.proto")
 
 .PHONY: all generate clean help install-deps \
-	start stop status seed loadtest loadtest-recommendgame \
+	start stop status seed loadtest loadtest-recommendgame loadtest-gateway \
 	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog \
 	migrate-users migrate-down-users migrate-auth migrate-down-auth auth-secrets seed-auth loadtest-auth \
 	k8s-build k8s-up k8s-seed k8s-down
@@ -58,6 +58,10 @@ loadtest-auth:
 ## loadtest-recommendgame: load test of the heaviest recommendgame call with memory/CPU peaks (needs `make start`; DURATION=10s, LEVELS="1 5 20")
 loadtest-recommendgame:
 	./loadtest/recommendgame.sh
+
+## loadtest-gateway: HTTP load test of the gateway with memory peaks of it and the services (needs `make start`; DURATION=10, LEVELS="1 20 100", SCENARIOS="browse shelf")
+loadtest-gateway:
+	./loadtest/gateway.sh
 
 ## generate:     generate Go code from the .proto files
 generate:
