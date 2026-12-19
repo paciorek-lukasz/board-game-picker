@@ -24,3 +24,6 @@ Pojęcia używane w kodzie, proto i README. Nazywamy rzeczy tak samo wszędzie.
 | **Sesja** (session) | Łańcuch refresh tokenów od jednego logowania, najwyżej 30 dni. `Logout` i ponowne użycie zużytego tokenu kasują ją całą. |
 | **Gateway** | Jedyne publiczne wejście do aplikacji. Sprawdza, kim jest wołający i co mu wolno; pozostałe serwisy mu ufają. |
 | **Gość** (guest) | Ktoś niezalogowany. Może tylko przeglądać gry. |
+| **Konto demo** (demo account) | Jedno z kont `demo.collector`, `demo.casual`, `demo.newbie`, współdzielone przez odwiedzających wdrożenie demo. Frontend ma dla nich przyciski logowania tylko w buildzie z `VITE_DEMO_PASSWORD`. |
+| **Odtworzenie sesji** (session restore) | Pierwsze wywołanie frontendu po załadowaniu strony: `POST /v1/auth/refresh` z ciasteczka, bo access token żyje tylko w pamięci karty. |
+| **Fallback SPA** | Zwrócenie `index.html` dla nieznanego adresu, żeby odświeżenie strony pod `/games/42` nie dawało 404. `/v1/*` idzie do gatewaya. |
