@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# The page: nginx with the built files, and a proxy of /v1 to the gateway. There is no Ingress here:
+# how it is exposed (and over TLS) belongs to the deployment. The page and the API must be served from
+# one address, so an Ingress sends everything to this Service (it forwards /v1 to the gateway itself).
+resources:
+  - deployment.yaml
+  - service.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: board-game-picker
+
+# Overlays pick the real image; this name is a placeholder.
+images:
+  - name: web
+    newName: web

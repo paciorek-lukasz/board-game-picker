@@ -17,6 +17,7 @@ resources:
   - ../../../services/recommendgame/deploy/k8s/base
   - ../../../services/auth/deploy/k8s/base
   - ../../../services/gateway/deploy/k8s/base
+  - ../../../web/deploy/k8s/base
 
 # Locally built images are never in a registry. With a tag other than "latest" Kubernetes
 # defaults to imagePullPolicy IfNotPresent, so the local images are used as they are.
@@ -44,6 +45,9 @@ images:
     newTag: dev
   - name: gateway
     newName: game-night/gateway
+    newTag: dev
+  - name: web
+    newName: game-night/web
     newTag: dev
 
 configMapGenerator:

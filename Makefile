@@ -10,7 +10,8 @@ PROTO_FILES := $(shell find $(PROTO_DIR) -name "*.proto")
 	start stop status seed loadtest loadtest-recommendgame loadtest-gateway \
 	db-up db-down db-reset createdb migrate migrate-catalog migrate-down-catalog \
 	migrate-users migrate-down-users migrate-auth migrate-down-auth auth-secrets seed-auth loadtest-auth \
-	k8s-build k8s-up k8s-seed k8s-down
+	k8s-build k8s-up k8s-seed k8s-down \
+	web-install web-dev web-test web-lint web-build web-e2e
 
 all: generate
 
@@ -18,11 +19,11 @@ help:
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
 
-## start:        everything with one command - PostgreSQL, migrations, sample data, catalog, users, recommendgame, auth and gateway containers, demo accounts
+## start:        everything with one command - PostgreSQL, migrations, sample data, catalog, users, recommendgame, auth, gateway and web containers, demo accounts
 start: db-up migrate seed auth-secrets
-	docker compose up -d --build --wait catalog users recommendgame auth gateway
+	docker compose up -d --build --wait catalog users recommendgame auth gateway web
 	$(MAKE) seed-auth
-	@echo "✅ Gotowe: gateway (HTTP) na http://localhost:8080; za nim catalog na localhost:50051, users na localhost:50052, recommendgame na localhost:50053, auth na localhost:50054 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
+	@echo "✅ Gotowe: strona na http://localhost:8081 (nginx: pliki i /v1 do gatewaya); gateway (HTTP) na http://localhost:8080; za nim catalog na localhost:50051, users na localhost:50052, recommendgame na localhost:50053, auth na localhost:50054 (dane zostają w wolumenie; 'make stop' zatrzymuje całość)."
 	@echo "   Sprawdź: curl http://localhost:8080/v1/game-attributes   albo   grpcurl -plaintext localhost:50052 list"
 	@echo "   Hasła kont demo i admina: .local/seed.env"
 
@@ -140,6 +141,7 @@ k8s-build:
 	docker build --provenance=false -f services/auth/Dockerfile -t game-night/auth:dev .
 	docker build --provenance=false -f services/auth/Dockerfile --target migrate -t game-night/auth-migrate:dev .
 	docker build --provenance=false -f services/gateway/Dockerfile -t game-night/gateway:dev .
+	docker build --provenance=false -t game-night/web:dev web
 
 ## k8s-up:       build images, deploy PostgreSQL, the migrations and all services to the local cluster
 k8s-up: k8s-build auth-secrets
@@ -151,10 +153,10 @@ k8s-up: k8s-build auth-secrets
 	kubectl -n $(K8S_NAMESPACE) delete job catalog-migrate users-migrate auth-migrate --ignore-not-found # Jobs are immutable: rerun the migrations
 	./deploy/k8s/apply-with-content-tags.sh deploy/k8s/local \
 		catalog:dev catalog-migrate:dev game-night/users:dev game-night/users-migrate:dev game-night/recommendgame:dev \
-		game-night/auth:dev game-night/auth-migrate:dev game-night/gateway:dev
+		game-night/auth:dev game-night/auth-migrate:dev game-night/gateway:dev game-night/web:dev
 	kubectl -n $(K8S_NAMESPACE) rollout status statefulset/postgres --timeout=180s
 	kubectl -n $(K8S_NAMESPACE) wait --for=condition=complete job/catalog-migrate job/users-migrate job/auth-migrate --timeout=180s
-	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame deployment/auth deployment/gateway --timeout=120s
+	kubectl -n $(K8S_NAMESPACE) rollout status deployment/catalog deployment/users deployment/recommendgame deployment/auth deployment/gateway deployment/web --timeout=120s
 
 ## k8s-seed:     load the sample games and users into the cluster's PostgreSQL (via a temporary port-forward), with the demo accounts
 k8s-seed: auth-secrets
@@ -173,3 +175,27 @@ k8s-seed: auth-secrets
 ## k8s-down:     delete the namespace (and the database data) from the local cluster
 k8s-down:
 	kubectl delete namespace $(K8S_NAMESPACE) --ignore-not-found
+
+## web-install: install the dependencies of the page (web/, needs Node, see web/.nvmrc)
+web-install:
+	cd web && npm ci
+
+## web-dev:      the page with hot reload on http://localhost:5173; /v1 goes to the gateway on :8080 (needs `make start` or a running gateway)
+web-dev:
+	cd web && npm run dev
+
+## web-test:     unit tests of the page (Vitest) and the type check
+web-test:
+	cd web && npm run typecheck && npm test
+
+## web-lint:     ESLint and Prettier check of the page
+web-lint:
+	cd web && npm run lint
+
+## web-build:    build the page into web/dist
+web-build:
+	cd web && npm run build
+
+## web-e2e:      browser tests of the page (Playwright; needs `make start`, uses the demo password from .local/seed.env)
+web-e2e:
+	. .local/seed.env && cd web && E2E_DEMO_PASSWORD="$$AUTH_SEED_DEMO_PASSWORD" npm run test:e2e

@@ -145,11 +145,32 @@ services:
       GATEWAY_USERS_ADDR: users:50052
       GATEWAY_RECOMMENDGAME_ADDR: recommendgame:50053
       GATEWAY_AUTH_ADDR: auth:50054
+      # local only: the page (nginx) passes the address of the client in X-Forwarded-For; believe it from
+      # the private networks of Docker, or every client would be the nginx container and share one limit
+      GATEWAY_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       GATEWAY_COOKIE_SECURE: "false" # local only: the cookie of the refresh token must work over plain HTTP
       GOMEMLIMIT: 48MiB # keeps the Go GC below the container limit, as in the Kubernetes manifest
     mem_limit: 64m # the same as in the Kubernetes manifest; see the README of gateway
     ports:
       - "127.0.0.1:8080:8080"
+
+  # The page (nginx with the built files) and the proxy of /v1 to the gateway, so the page and the API
+  # have one address (the cookie of the refresh token needs it). Built from ./web. The buttons of the
+  # demo accounts exist only when VITE_DEMO_PASSWORD is set for the build (a public demo deployment).
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_DEMO_PASSWORD: ${VITE_DEMO_PASSWORD:-}
+    restart: unless-stopped
+    image: game-night/web:dev
+    depends_on:
+      - gateway
+    environment:
+      GATEWAY_UPSTREAM: gateway:8080
+    mem_limit: 32m # the same as in the Kubernetes manifest
+    ports:
+      - "127.0.0.1:8081:8080"
 
   # One-off tool: `docker compose run --rm migrate-catalog [up|down 1|version]`
   # (see `make migrate-catalog`). Not started by `docker compose up` because of the

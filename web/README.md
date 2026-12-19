@@ -1,0 +1,26 @@
+# Web
+
+The page of Board Game Picker: React, TypeScript, Vite, Tailwind CSS, TanStack Query and React Router, no
+server-side rendering. It talks to the gateway over `/v1` and must be served from the same address as the API:
+the cookie of the refresh token is `SameSite=Strict` and the gateway has no CORS.
+
+## Run
+
+```sh
+make start      # from the repository root: the whole system, the page on http://localhost:8081
+make web-dev    # the page with hot reload on http://localhost:5173 (/v1 goes to the gateway on :8080)
+```
+
+`make web-install` installs the dependencies (Node, see `.nvmrc`). Other targets: `make web-test` (type check and
+Vitest), `make web-lint`, `make web-build`, `make web-e2e` (Playwright against `make start`; the sign-in limit is
+10 a minute per address, so do not run it many times in a row).
+
+## How it works
+
+- The access token lives only in memory (`src/api/apiClient.ts`). After a reload the page asks `POST /v1/auth/refresh`
+  for a new one with the cookie. It refreshes only after an answer with `reason: TOKEN_EXPIRED`, one refresh at a
+  time, also across tabs (Web Locks).
+- Errors become text in one place (`src/api/describeError.ts`).
+- The demo account buttons on the sign-in page exist only when the image is built with `VITE_DEMO_PASSWORD`
+  (a public demo deployment; docker compose reads it from the environment). The admin has no button.
+- The image is nginx (not root): the files, a strict Content-Security-Policy, and a proxy of `/v1` to the gateway.
