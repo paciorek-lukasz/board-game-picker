@@ -5,7 +5,7 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { RouteErrorBoundary } from "../components/RouteErrorBoundary";
 
 const mainLinks = [
-  { to: "/", label: "Discover", end: true },
+  { to: "/", label: "Discover", end: true, alsoActiveFor: "/games/" },
   { to: "/shelf", label: "Shelf", end: false },
   { to: "/recommendations", label: "For you", end: false },
   { to: "/tonight", label: "Tonight", end: false },
@@ -55,6 +55,9 @@ function AccountMenu() {
 
 export function Layout() {
   const location = useLocation();
+  // a game page belongs to Discover, so the menu keeps showing where the visitor came from
+  const isInsideSection = (link: { alsoActiveFor?: string }) =>
+    link.alsoActiveFor !== undefined && location.pathname.startsWith(link.alsoActiveFor);
   return (
     <div className="min-h-screen pb-20 md:pb-0">
       <header className="flex items-center justify-between gap-3 px-4 py-3 md:px-6 md:py-4">
@@ -70,7 +73,7 @@ export function Layout() {
               key={link.to}
               to={link.to}
               end={link.end}
-              className={({ isActive }) => navLinkClass(isActive, false)}
+              className={({ isActive }) => navLinkClass(isActive || isInsideSection(link), false)}
             >
               {link.label}
             </NavLink>
@@ -97,7 +100,7 @@ export function Layout() {
             key={link.to}
             to={link.to}
             end={link.end}
-            className={({ isActive }) => navLinkClass(isActive, true)}
+            className={({ isActive }) => navLinkClass(isActive || isInsideSection(link), true)}
           >
             {link.label}
           </NavLink>

@@ -33,3 +33,38 @@ export interface Credentials {
 export interface Registration extends Credentials {
   display_name: string;
 }
+
+export interface GameStats {
+  users_rated: number;
+  average: number;
+  bayes_average: number;
+  owned: number;
+}
+
+/** Fields that the catalog does not know are left out of the answer, so most of them are optional. */
+export interface Game {
+  id: number;
+  type: string;
+  name: string;
+  description: string;
+  year_published?: number;
+  min_players?: number;
+  max_players?: number;
+  playing_time?: number;
+  min_play_time?: number;
+  max_play_time?: number;
+  min_age?: number;
+  mechanics: string[];
+  categories: string[];
+  stats?: GameStats;
+}
+
+export interface GamesPage {
+  total: number;
+  games: Game[];
+}
+
+export interface GameAttributes {
+  mechanics: string[];
+  categories: string[];
+}

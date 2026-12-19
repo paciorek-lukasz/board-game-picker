@@ -13,7 +13,7 @@ async function signInThroughTheForm(page: Page) {
 test.describe("with the demo account", () => {
   test.skip(!demoPassword, "set E2E_DEMO_PASSWORD (make web-e2e does it from .local/seed.env)");
 
-  test("signing in survives a reload and signing out ends the session", async ({ page }) => {
+  test("signing in survives a reload and signing out ends the session @phone", async ({ page }) => {
     await page.goto("/login");
     await signInThroughTheForm(page);
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
@@ -69,7 +69,7 @@ test("the theme can be switched and is remembered", async ({ page }) => {
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`the sign-in and register pages have no accessibility violations (${theme})`, async ({
+  test(`the sign-in and register pages have no accessibility violations (${theme}) @phone`, async ({
     page,
   }) => {
     await page.addInitScript((chosen) => localStorage.setItem("theme", chosen), theme);

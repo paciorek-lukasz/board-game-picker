@@ -2,6 +2,8 @@ import { Route, Routes } from "react-router";
 import { Layout } from "./Layout";
 import { RequireSignIn } from "./RequireSignIn";
 import { ComingSoonPage } from "../pages/ComingSoonPage";
+import { CatalogPage } from "../pages/CatalogPage";
+import { GamePage } from "../pages/GamePage";
 import { LoginPage } from "../pages/LoginPage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { PageMessage } from "../components/PageMessage";
@@ -10,8 +12,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<ComingSoonPage title="Discover games" />} />
-        <Route path="games/:gameId" element={<ComingSoonPage title="Game" />} />
+        <Route index element={<CatalogPage />} />
+        <Route path="games/:gameId" element={<GamePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="users/:username" element={<ComingSoonPage title="Profile" />} />
