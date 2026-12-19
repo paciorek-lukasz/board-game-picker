@@ -128,7 +128,7 @@ export function ShelfPage() {
       <div className="mt-6">
         {shelf.isError && <ErrorPanel error={shelf.error} onRetry={() => void shelf.refetch()} />}
         {shelf.isPending && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-busy="true">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
             {Array.from({ length: 5 }, (_, index) => (
               <GameTileSkeleton key={index} />
             ))}
@@ -149,7 +149,7 @@ export function ShelfPage() {
         )}
         {items && items.length > 0 && (
           <ul
-            className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 ${shelf.isPlaceholderData ? "opacity-60" : ""}`}
+            className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 ${shelf.isPlaceholderData ? "opacity-60" : ""}`}
           >
             {items.map((item) => (
               <ShelfEntry key={item.game_id} item={item} onEdit={() => setEditedItem(item)} />

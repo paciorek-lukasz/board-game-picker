@@ -110,7 +110,7 @@ test.describe.serial("a signed-in person and their shelf", () => {
     await expect(page.getByText("No games on your shelf yet.")).toBeVisible();
     await page.getByRole("link", { name: /Wishlist \(1\)/ }).click();
     await expect(page).toHaveURL(/section=wishlist/);
-    await expect(page.locator("li p", { hasText: /^Wishlist$/ })).toBeVisible();
+    await expect(page.locator("li p", { hasText: /^Wishlisted$/ })).toBeVisible();
 
     await page.getByRole("button", { name: /Edit Brass: Birmingham on your shelf/ }).click();
     await page
@@ -127,7 +127,7 @@ test.describe.serial("a signed-in person and their shelf", () => {
       .getByRole("dialog", { name: "Add to shelf" })
       .getByRole("button", { name: "Save" })
       .click();
-    await expect(page.getByText(/^Wishlist$/)).toBeVisible();
+    await expect(page.getByText(/^Wishlisted$/)).toBeVisible();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
 

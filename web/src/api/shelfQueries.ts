@@ -10,7 +10,8 @@ import type { ShelfDraft } from "../shelf/shelfWrite";
 import { toShelfWriteBody } from "../shelf/shelfWrite";
 import type { ShelfItem, ShelfPage, ShelfSection } from "./types";
 
-export const SHELF_PAGE_SIZE = 50;
+/** Divides by the 2, 3 and 4 columns of the grid, so every full page ends with a full row. */
+export const SHELF_PAGE_SIZE = 48;
 /** The most the gateway gives in one answer. */
 const OVERVIEW_SIZE = 100;
 

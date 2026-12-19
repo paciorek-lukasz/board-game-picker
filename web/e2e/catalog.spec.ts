@@ -50,18 +50,35 @@ test("the filters window applies players and mechanics and the chips take them a
   await expect(page).toHaveURL(/mechanics=/);
 });
 
-test("the pages turn, and a reload stays on the same page", async ({ page }) => {
+test("the pages turn, jump to the first and the last, and a reload stays on the same page @phone", async ({
+  page,
+}) => {
   await page.goto("/");
+  const pages = page.getByRole("navigation", { name: "Pages" });
   const firstGame = await gameLinks(page).first().getAttribute("href");
+  await expect(page.getByRole("button", { name: "First page" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Previous" })).toBeDisabled();
 
   await page.getByRole("button", { name: "Next" }).click();
 
   await expect(page).toHaveURL(/page=2/);
-  await expect(page.getByRole("navigation", { name: "Pages" })).toContainText(/Page 2 of/);
+  await expect(pages).toContainText(/Page 2 of/);
   await expect(page.getByRole("button", { name: "Previous" })).toBeEnabled();
   await page.reload();
-  await expect(page.getByRole("navigation", { name: "Pages" })).toContainText(/Page 2 of/);
+  await expect(pages).toContainText(/Page 2 of/);
   expect(await gameLinks(page).first().getAttribute("href")).not.toBe(firstGame);
+
+  await page.getByRole("button", { name: "Last page" }).click();
+  const lastPage = Number((await pages.textContent())?.match(/of (\d+)/)?.[1]);
+  expect(lastPage).toBeGreaterThan(2);
+  await expect(page).toHaveURL(new RegExp(`page=${lastPage}$`));
+  await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Last page" })).toBeDisabled();
+
+  await page.getByRole("button", { name: "First page" }).click();
+  await expect(page).not.toHaveURL(/page=/);
+  await expect(pages).toContainText(/Page 1 of/);
+  expect(await gameLinks(page).first().getAttribute("href")).toBe(firstGame);
 });
 
 test("sorting changes the order and the address", async ({ page }) => {

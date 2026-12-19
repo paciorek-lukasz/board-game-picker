@@ -35,6 +35,6 @@ export function findNotesProblem(notes: string): string | undefined {
 }
 
 export function describeShelfItem(item: ShelfItem): string {
-  const section = item.section === "owned" ? "Owned" : "Wishlist";
+  const section = item.section === "owned" ? "Owned" : "Wishlisted";
   return item.rating ? `${section} · your rating ${item.rating}/${MAX_RATING}` : section;
 }

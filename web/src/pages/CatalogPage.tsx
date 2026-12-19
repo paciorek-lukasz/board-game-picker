@@ -120,7 +120,7 @@ export function CatalogPage() {
         <ErrorPanel error={gamesPage.error} onRetry={() => void gamesPage.refetch()} />
       )}
       {gamesPage.isPending && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-busy="true">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
           {Array.from({ length: 10 }, (_, index) => (
             <GameTileSkeleton key={index} />
           ))}
@@ -134,7 +134,7 @@ export function CatalogPage() {
       )}
       {gamesPage.data && gamesPage.data.games.length > 0 && (
         <div
-          className={`grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 ${gamesPage.isPlaceholderData ? "opacity-60" : ""}`}
+          className={`grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 ${gamesPage.isPlaceholderData ? "opacity-60" : ""}`}
         >
           {gamesPage.data.games.map((game) => (
             <GameTile key={game.id} game={game} />

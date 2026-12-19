@@ -105,7 +105,7 @@ export function RecommendationsPage() {
 
       <div className="mt-6" aria-live="polite">
         {recommendations.isPending && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-busy="true">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5" aria-busy="true">
             {Array.from({ length: 5 }, (_, index) => (
               <GameTileSkeleton key={index} />
             ))}
@@ -127,7 +127,7 @@ export function RecommendationsPage() {
           </div>
         )}
         {recommendations.data && recommendations.data.length > 0 && (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
             {recommendations.data.map((game) => (
               <li key={game.id}>
                 <GameTile game={game} />

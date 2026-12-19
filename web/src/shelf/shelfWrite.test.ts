@@ -57,7 +57,7 @@ describe("notes", () => {
 
 describe("describeShelfItem", () => {
   it("names the section and the rating when there is one", () => {
-    expect(describeShelfItem(item)).toBe("Wishlist · your rating 8/10");
+    expect(describeShelfItem(item)).toBe("Wishlisted · your rating 8/10");
     expect(describeShelfItem({ ...item, section: "owned", rating: undefined })).toBe("Owned");
   });
 });
