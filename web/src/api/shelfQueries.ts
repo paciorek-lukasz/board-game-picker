@@ -24,9 +24,10 @@ function invalidateWhatDependsOnTheShelf(queryClient: QueryClient) {
   ]);
 }
 
-export function useShelfPage(section: ShelfSection, page: number) {
+export function useShelfPage(section: ShelfSection, page: number, enabled = true) {
   const client = useApiClient();
   return useQuery({
+    enabled,
     queryKey: [shelfKey, "page", section, page],
     queryFn: ({ signal }) =>
       client.request<ShelfPage>("/v1/me/shelf", {
@@ -34,6 +35,32 @@ export function useShelfPage(section: ShelfSection, page: number) {
         signal,
       }),
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Every item of a section, page after page (100 at a time): what sorting by anything but the order of
+ * the API needs. A shelf has no size limit, so a very long one means many requests.
+ */
+export function useWholeShelfSection(section: ShelfSection, enabled: boolean) {
+  const client = useApiClient();
+  return useQuery({
+    enabled,
+    queryKey: [shelfKey, "whole", section],
+    queryFn: async ({ signal }) => {
+      const items: ShelfItem[] = [];
+      let total = 0;
+      do {
+        const page = await client.request<ShelfPage>("/v1/me/shelf", {
+          query: { section, limit: OVERVIEW_SIZE, offset: items.length },
+          signal,
+        });
+        total = page.total;
+        if (page.items.length === 0) break;
+        items.push(...page.items);
+      } while (items.length < total);
+      return { total, items };
+    },
   });
 }
 

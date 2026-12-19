@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { registerNewAccount } from "./helpers";
+import { putOnOwnedShelf, registerNewAccount } from "./helpers";
 
 test("a guest on a game page is asked to sign in", async ({ page }) => {
   await page.goto("/games/1");
@@ -43,6 +43,37 @@ test.describe.serial("a signed-in person and their shelf", () => {
     await expect(page.getByRole("link", { name: /Owned \(1\)/ })).toBeVisible();
     await expect(page.locator("li p", { hasText: "Best with four" })).toBeVisible();
     await expect(page.locator("li p", { hasText: "Owned · your rating 9/10" })).toBeVisible();
+  });
+
+  test("the shelf is sorted by rating and by name, and keeps the order between sections @phone", async () => {
+    await putOnOwnedShelf(page, 2, 5); // the first game has 9
+    await page.goto("/shelf");
+    const names = () => page.locator("li h3").allTextContents();
+    const brass = "Brass: Birmingham";
+    const arkNova = "Ark Nova";
+    await expect.poll(names).toEqual([arkNova, brass]); // recently added is the default
+
+    await page.getByLabel("Sort").selectOption("rating_desc");
+    await expect(page).toHaveURL(/sort=rating_desc/);
+    await expect.poll(names).toEqual([brass, arkNova]);
+
+    await page.getByLabel("Sort").selectOption("rating_asc");
+    await expect.poll(names).toEqual([arkNova, brass]);
+
+    await page.getByLabel("Sort").selectOption("name_asc");
+    await expect.poll(names).toEqual([arkNova, brass]); // "Ark" comes before "Brass"
+
+    await page.getByRole("link", { name: /Wishlist/ }).click();
+    await expect(page).toHaveURL(/sort=name_asc/);
+    await page.getByRole("link", { name: /Owned/ }).click();
+    await expect(page.getByLabel("Sort")).toHaveValue("name_asc");
+
+    await page.getByRole("button", { name: /Edit Ark Nova on your shelf/ }).click();
+    await page
+      .getByRole("dialog", { name: "Edit shelf entry" })
+      .getByRole("button", { name: "Remove" })
+      .click();
+    await expect.poll(names).toEqual([brass]);
   });
 
   test("the shelf and its editor have no accessibility violations @phone", async () => {
