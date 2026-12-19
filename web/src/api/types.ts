@@ -85,3 +85,33 @@ export interface ShelfPage {
   total: number;
   items: ShelfItem[];
 }
+
+/** What another signed-in person sees of a user. */
+export interface PublicProfile {
+  username: string;
+  display_name: string;
+  bio: string;
+  country: string;
+  joined_at: string;
+}
+
+export interface ProfileChange {
+  display_name?: string;
+  bio?: string;
+  country?: string;
+}
+
+/** An account as the admin list shows it (the role is not in the list: only the auth service knows it). */
+export interface Account {
+  id: number;
+  username: string;
+  display_name: string;
+  country: string;
+  joined_at: string;
+  is_active: boolean;
+}
+
+export interface AccountsPage {
+  total: number;
+  users: Account[];
+}

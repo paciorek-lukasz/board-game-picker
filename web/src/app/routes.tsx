@@ -1,7 +1,10 @@
 import { Route, Routes } from "react-router";
 import { Layout } from "./Layout";
 import { RequireSignIn } from "./RequireSignIn";
-import { ComingSoonPage } from "../pages/ComingSoonPage";
+import { RequireAdmin } from "./RequireAdmin";
+import { AdminAccountsPage } from "../pages/AdminAccountsPage";
+import { ProfilePage } from "../pages/ProfilePage";
+import { PublicProfilePage } from "../pages/PublicProfilePage";
 import { CatalogPage } from "../pages/CatalogPage";
 import { GamePage } from "../pages/GamePage";
 import { RecommendationsPage } from "../pages/RecommendationsPage";
@@ -19,13 +22,15 @@ export function AppRoutes() {
         <Route path="games/:gameId" element={<GamePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
-        <Route path="users/:username" element={<ComingSoonPage title="Profile" />} />
         <Route element={<RequireSignIn />}>
           <Route path="shelf" element={<ShelfPage />} />
           <Route path="recommendations" element={<RecommendationsPage />} />
           <Route path="tonight" element={<TonightPage />} />
-          <Route path="profile" element={<ComingSoonPage title="Your profile" />} />
-          <Route path="admin/users" element={<ComingSoonPage title="Accounts" />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="users/:username" element={<PublicProfilePage />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="admin/users" element={<AdminAccountsPage />} />
+          </Route>
         </Route>
         <Route path="*" element={<PageMessage title="Page not found" />} />
       </Route>

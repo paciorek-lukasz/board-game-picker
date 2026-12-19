@@ -39,6 +39,8 @@ export interface ApiClient {
   logOut(): Promise<void>;
   /** Called once when the page loads: the access token lives only in memory, the cookie survives. */
   restoreSession(): Promise<void>;
+  /** After the person changed their own profile: the menu and the profile page show the new data. */
+  replaceProfile(profile: OwnProfile): void;
   getSessionState(): SessionState;
   subscribeToSession(listener: () => void): () => void;
 }
@@ -188,6 +190,9 @@ export function createApiClient({
       }
     },
 
+    replaceProfile(profile) {
+      if (sessionState.status === "signed-in") setSessionState({ status: "signed-in", profile });
+    },
     getSessionState: () => sessionState,
     subscribeToSession(listener) {
       listeners.add(listener);

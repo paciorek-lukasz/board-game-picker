@@ -26,8 +26,20 @@ function AccountMenu() {
   if (session.status === "signed-in") {
     return (
       <div className="flex items-center gap-2">
-        <NavLink to="/profile" className="hidden text-sm text-muted hover:text-ink sm:inline">
-          {session.profile.display_name || session.profile.username}
+        <NavLink
+          to="/profile"
+          aria-label="Your profile"
+          className="flex items-center gap-2 text-sm text-muted hover:text-ink"
+        >
+          <span
+            aria-hidden
+            className="flex size-9 items-center justify-center rounded-full border border-line bg-surface font-bold text-ink uppercase"
+          >
+            {(session.profile.display_name || session.profile.username).charAt(0)}
+          </span>
+          <span className="hidden max-w-32 truncate sm:inline">
+            {session.profile.display_name || session.profile.username}
+          </span>
         </NavLink>
         <button
           type="button"
@@ -55,6 +67,12 @@ function AccountMenu() {
 
 export function Layout() {
   const location = useLocation();
+  const session = useSession();
+  // the menu of an admin has one more place; the gateway still decides every request
+  const links =
+    session.status === "signed-in" && session.profile.role === "admin"
+      ? [...mainLinks, { to: "/admin/users", label: "Admin", end: false }]
+      : mainLinks;
   // a game page belongs to Discover, so the menu keeps showing where the visitor came from
   const isInsideSection = (link: { alsoActiveFor?: string }) =>
     link.alsoActiveFor !== undefined && location.pathname.startsWith(link.alsoActiveFor);
@@ -68,7 +86,7 @@ export function Layout() {
           aria-label="Main"
           className="hidden gap-1 rounded-full border border-line bg-surface p-1 md:flex"
         >
-          {mainLinks.map((link) => (
+          {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
@@ -93,9 +111,9 @@ export function Layout() {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-4 bottom-3 z-40 grid grid-cols-4 rounded-full border border-line bg-surface p-1 shadow-xl md:hidden"
+        className={`fixed inset-x-4 bottom-3 z-40 grid ${links.length > 4 ? "grid-cols-5" : "grid-cols-4"} rounded-full border border-line bg-surface p-1 shadow-xl md:hidden`}
       >
-        {mainLinks.map((link) => (
+        {links.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}

@@ -1,6 +1,6 @@
 # Board Game Picker
 
-Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves, a "what should we play tonight" recommender and accounts with tokens, behind an HTTP/JSON gateway. The page (`web/`) is built in stages: sign-in, registration, the catalog, the game page, the shelf, the recommendations and tonight work, the other screens are placeholders.
+Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves, a "what should we play tonight" recommender and accounts with tokens, behind an HTTP/JSON gateway. A web page (`web/`, React and TypeScript) sits in front of it: catalog with filters, shelf, recommendations, a game for tonight, profiles and an admin panel.
 
 ## Services
 
@@ -12,7 +12,7 @@ Each service is an independent Go module with its own database and its own Docke
 | `users` | implemented: user profiles and shelves (owned / wishlist) over gRPC; checks games in the catalog | [services/users](services/users/README.md) |
 | `recommendgame` | implemented: four recommendation RPCs (random game for tonight, recommendation, similar games, based on ratings); stateless, reads the catalog and users | [services/recommendgame](services/recommendgame/README.md) |
 | `auth` | implemented: registration, sign-in, rotating refresh tokens and roles; demo accounts | [services/auth](services/auth/README.md) |
-| `web` | in progress: the page (React and TypeScript, served by nginx together with the API); stage 4 of 5 | [web](web/README.md) |
+| `web` | implemented: the page (React and TypeScript), served by nginx together with the API | [web](web/README.md) |
 | `gateway` | implemented: the public HTTP/JSON API (sign-in with a refresh token cookie, games, profile, shelf, recommendations, admin), rate limits | [services/gateway](services/gateway/README.md) |
 
 ## Repository layout
@@ -27,6 +27,7 @@ Each service is an independent Go module with its own database and its own Docke
 │   ├── recommendgame/      # recommendgame service (own module, Makefile)
 │   ├── auth/               # auth service (own module, Makefile)
 │   └── gateway/            # gateway: the public HTTP API (own module, Makefile)
+├── web/                    # the page: React, TypeScript, Vite, Tailwind; nginx image, Playwright tests (own Node project)
 ├── deploy/
 │   ├── postgres/           # init script (one database and role per service) and the local PostgreSQL for Kubernetes
 │   └── k8s/local/          # the whole system on a local Kubernetes cluster (kustomize)
@@ -51,7 +52,7 @@ Each service is an independent Go module with its own database and its own Docke
 ### One command
 
 ```sh
-make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052) + recommendgame (:50053) + auth (:50054) + gateway (HTTP, :8080)
+make start    # PostgreSQL + migrations + sample data + catalog (:50051) + users (:50052) + recommendgame (:50053) + auth (:50054) + gateway (HTTP, :8080) + the page (:8081)
 make stop     # stops it all; the data is kept (make db-reset deletes it)
 make status   # container states
 ```

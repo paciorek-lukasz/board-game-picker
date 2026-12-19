@@ -199,5 +199,5 @@ web-build:
 ## web-e2e:      browser tests of the page (Playwright; needs `make start`; the gateway runs with high rate limits during the run and gets the normal ones back after it)
 web-e2e:
 	docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --wait gateway
-	status=0; . .local/seed.env && (cd web && E2E_DEMO_PASSWORD="$$AUTH_SEED_DEMO_PASSWORD" npm run test:e2e) || status=$$?; \
+	status=0; . .local/seed.env && (cd web && E2E_DEMO_PASSWORD="$$AUTH_SEED_DEMO_PASSWORD" E2E_ADMIN_PASSWORD="$$AUTH_SEED_ADMIN_PASSWORD" npm run test:e2e) || status=$$?; \
 		docker compose up -d --wait gateway; exit $$status

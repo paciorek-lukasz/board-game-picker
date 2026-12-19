@@ -196,6 +196,26 @@ describe("signing out", () => {
   });
 });
 
+describe("the profile of the person", () => {
+  it("is replaced in the session after they change it, and only while they are signed in", async () => {
+    const { client } = buildClient({
+      "POST /v1/auth/login": [signedInAnswer],
+      "GET /v1/me": [profileAnswer],
+    });
+    const changed = { ...profileAnswer.body, display_name: "New Name" };
+
+    client.replaceProfile(changed as never);
+    expect(client.getSessionState().status).toBe("restoring");
+
+    await client.logIn({ username: "u", password: "p" });
+    client.replaceProfile(changed as never);
+    expect(client.getSessionState()).toMatchObject({
+      status: "signed-in",
+      profile: { display_name: "New Name" },
+    });
+  });
+});
+
 describe("requests", () => {
   it("repeats a parameter for a list and skips an undefined one", async () => {
     const { client, gateway } = buildClient({ "GET /v1/games": [{ status: 200, body: {} }] });
