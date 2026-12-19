@@ -196,6 +196,8 @@ web-lint:
 web-build:
 	cd web && npm run build
 
-## web-e2e:      browser tests of the page (Playwright; needs `make start`, uses the demo password from .local/seed.env)
+## web-e2e:      browser tests of the page (Playwright; needs `make start`; the gateway runs with high rate limits during the run and gets the normal ones back after it)
 web-e2e:
-	. .local/seed.env && cd web && E2E_DEMO_PASSWORD="$$AUTH_SEED_DEMO_PASSWORD" npm run test:e2e
+	docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --wait gateway
+	status=0; . .local/seed.env && (cd web && E2E_DEMO_PASSWORD="$$AUTH_SEED_DEMO_PASSWORD" npm run test:e2e) || status=$$?; \
+		docker compose up -d --wait gateway; exit $$status

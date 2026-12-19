@@ -12,8 +12,7 @@ make web-dev    # the page with hot reload on http://localhost:5173 (/v1 goes to
 ```
 
 `make web-install` installs the dependencies (Node, see `.nvmrc`). Other targets: `make web-test` (type check and
-Vitest), `make web-lint`, `make web-build`, `make web-e2e` (Playwright against `make start`; the sign-in limit is
-10 a minute and the other requests 120 a minute per address, so after one full run wait a minute before the next).
+Vitest), `make web-lint`, `make web-build`, `make web-e2e` (Playwright against `make start`; all its requests come from one address, so it restarts the gateway with high rate limits for the run and with the normal ones after it).
 
 ## How it works
 

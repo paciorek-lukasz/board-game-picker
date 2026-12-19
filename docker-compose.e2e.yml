@@ -1,0 +1,9 @@
+# Used only by `make web-e2e`, on top of docker-compose.yml: the browser tests send more requests than
+# the per-address limits of the gateway allow (all of them come from one address), so for the length of
+# the run the limits are high. `make web-e2e` puts the normal ones back afterwards.
+services:
+  gateway:
+    environment:
+      GATEWAY_LOGIN_RATE_PER_MINUTE: "10000"
+      GATEWAY_REQUEST_RATE_PER_MINUTE: "100000"
+      GATEWAY_ACCOUNT_RATE_PER_MINUTE: "100000"
