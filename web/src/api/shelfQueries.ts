@@ -1,0 +1,80 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useApiClient, useSession } from "../app/AuthProvider";
+import type { ShelfDraft } from "../shelf/shelfWrite";
+import { toShelfWriteBody } from "../shelf/shelfWrite";
+import type { ShelfItem, ShelfPage, ShelfSection } from "./types";
+
+export const SHELF_PAGE_SIZE = 50;
+/** The most the gateway gives in one answer. */
+const OVERVIEW_SIZE = 100;
+
+const shelfKey = "shelf";
+
+export function useShelfPage(section: ShelfSection, page: number) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: [shelfKey, "page", section, page],
+    queryFn: ({ signal }) =>
+      client.request<ShelfPage>("/v1/me/shelf", {
+        query: { section, limit: SHELF_PAGE_SIZE, offset: (page - 1) * SHELF_PAGE_SIZE },
+        signal,
+      }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Both sections at once (the first 100 items of each): the number on each tab and whether a game is
+ * on the shelf. A shelf longer than that is not seen whole, so a game beyond it looks as if it were
+ * not on the shelf; writing it again only moves or updates it.
+ */
+export function useShelfOverview() {
+  const client = useApiClient();
+  const session = useSession();
+  return useQuery({
+    queryKey: [shelfKey, "overview"],
+    enabled: session.status === "signed-in",
+    queryFn: async ({ signal }) => {
+      const [owned, wishlist] = await Promise.all(
+        (["owned", "wishlist"] as const).map((section) =>
+          client.request<ShelfPage>("/v1/me/shelf", {
+            query: { section, limit: OVERVIEW_SIZE },
+            signal,
+          }),
+        ),
+      );
+      return { owned: owned!, wishlist: wishlist! };
+    },
+  });
+}
+
+export function findOnShelf(
+  overview: { owned: ShelfPage; wishlist: ShelfPage } | undefined,
+  gameId: number,
+): ShelfItem | undefined {
+  return [...(overview?.owned.items ?? []), ...(overview?.wishlist.items ?? [])].find(
+    (item) => item.game_id === gameId,
+  );
+}
+
+export function useSaveToShelf(gameId: number) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (draft: ShelfDraft) =>
+      client.request<ShelfItem>(`/v1/me/shelf/${gameId}`, {
+        method: "PUT",
+        body: toShelfWriteBody(draft),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [shelfKey] }),
+  });
+}
+
+export function useRemoveFromShelf(gameId: number) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => client.request<void>(`/v1/me/shelf/${gameId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [shelfKey] }),
+  });
+}

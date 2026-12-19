@@ -68,3 +68,20 @@ export interface GameAttributes {
   mechanics: string[];
   categories: string[];
 }
+
+export type ShelfSection = "owned" | "wishlist";
+
+export interface ShelfItem {
+  game_id: number;
+  section: ShelfSection;
+  rating?: number;
+  notes?: string;
+  added_at: string;
+  /** Missing when the catalog no longer knows the game (and in the answer to a write). */
+  game?: Game;
+}
+
+export interface ShelfPage {
+  total: number;
+  items: ShelfItem[];
+}

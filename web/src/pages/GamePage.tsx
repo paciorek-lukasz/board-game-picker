@@ -3,6 +3,7 @@ import { useGame, useSimilarGames } from "../api/gameQueries";
 import { ApiError } from "../api/problem";
 import { Cover, GameTile, GameTileSkeleton } from "../components/GameTile";
 import { ErrorPanel } from "../components/ErrorPanel";
+import { ShelfControls } from "../shelf/ShelfControls";
 import { PageMessage } from "../components/PageMessage";
 import { describePlayers, describePlayingTime, formatRating } from "../components/gameFormatting";
 
@@ -90,6 +91,7 @@ export function GamePage() {
               </div>
             ))}
           </dl>
+          <ShelfControls game={game} />
         </div>
       </div>
 

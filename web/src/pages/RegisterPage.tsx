@@ -59,6 +59,7 @@ export function RegisterPage() {
           label="Password"
           type="password"
           autoComplete="new-password"
+          hint="At least 8 characters."
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           errorMessage={failure?.fieldMessages["password"]}
