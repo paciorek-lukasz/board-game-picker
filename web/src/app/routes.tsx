@@ -4,6 +4,8 @@ import { RequireSignIn } from "./RequireSignIn";
 import { ComingSoonPage } from "../pages/ComingSoonPage";
 import { CatalogPage } from "../pages/CatalogPage";
 import { GamePage } from "../pages/GamePage";
+import { RecommendationsPage } from "../pages/RecommendationsPage";
+import { TonightPage } from "../pages/TonightPage";
 import { ShelfPage } from "../pages/ShelfPage";
 import { LoginPage } from "../pages/LoginPage";
 import { RegisterPage } from "../pages/RegisterPage";
@@ -20,8 +22,8 @@ export function AppRoutes() {
         <Route path="users/:username" element={<ComingSoonPage title="Profile" />} />
         <Route element={<RequireSignIn />}>
           <Route path="shelf" element={<ShelfPage />} />
-          <Route path="recommendations" element={<ComingSoonPage title="For you" />} />
-          <Route path="tonight" element={<ComingSoonPage title="Tonight" />} />
+          <Route path="recommendations" element={<RecommendationsPage />} />
+          <Route path="tonight" element={<TonightPage />} />
           <Route path="profile" element={<ComingSoonPage title="Your profile" />} />
           <Route path="admin/users" element={<ComingSoonPage title="Accounts" />} />
         </Route>

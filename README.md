@@ -1,6 +1,6 @@
 # Board Game Picker
 
-Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves, a "what should we play tonight" recommender and accounts with tokens, behind an HTTP/JSON gateway. The page (`web/`) is built in stages: sign-in, registration, the catalog, the game page and the shelf work, the other screens are placeholders.
+Microservices backend in Go (gRPC, PostgreSQL) for planning a board game night: a game catalog, user shelves, a "what should we play tonight" recommender and accounts with tokens, behind an HTTP/JSON gateway. The page (`web/`) is built in stages: sign-in, registration, the catalog, the game page, the shelf, the recommendations and tonight work, the other screens are placeholders.
 
 ## Services
 
@@ -12,7 +12,7 @@ Each service is an independent Go module with its own database and its own Docke
 | `users` | implemented: user profiles and shelves (owned / wishlist) over gRPC; checks games in the catalog | [services/users](services/users/README.md) |
 | `recommendgame` | implemented: four recommendation RPCs (random game for tonight, recommendation, similar games, based on ratings); stateless, reads the catalog and users | [services/recommendgame](services/recommendgame/README.md) |
 | `auth` | implemented: registration, sign-in, rotating refresh tokens and roles; demo accounts | [services/auth](services/auth/README.md) |
-| `web` | in progress: the page (React and TypeScript, served by nginx together with the API); stage 3 of 5 | [web](web/README.md) |
+| `web` | in progress: the page (React and TypeScript, served by nginx together with the API); stage 4 of 5 | [web](web/README.md) |
 | `gateway` | implemented: the public HTTP/JSON API (sign-in with a refresh token cookie, games, profile, shelf, recommendations, admin), rate limits | [services/gateway](services/gateway/README.md) |
 
 ## Repository layout

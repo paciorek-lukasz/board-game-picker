@@ -45,7 +45,7 @@ export function ModalDialog({
       onClick={(event) => {
         if (event.target === dialogRef.current) onClose(); // a click on the dimmed page behind
       }}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 h-fit max-h-[88vh] w-full max-w-none overflow-hidden rounded-t-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-xl md:rounded-3xl"
+      className="fixed inset-x-0 top-auto bottom-0 m-0 h-fit max-h-[88vh] w-full max-w-none overflow-hidden rounded-t-3xl border border-line bg-surface p-0 text-left text-ink backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-xl md:rounded-3xl"
     >
       <div className="flex max-h-[88vh] flex-col">
         <div className="flex items-center justify-between px-5 pt-5">

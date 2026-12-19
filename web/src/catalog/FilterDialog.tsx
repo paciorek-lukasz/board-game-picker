@@ -1,52 +1,11 @@
 import { cloneElement, useState, type ReactElement } from "react";
 import { useGameAttributes } from "../api/gameQueries";
+import { ChoiceGroup } from "../components/ChoiceGroup";
+import { AGES, PLAYER_COUNTS, RATINGS, TIME_LIMITS } from "../components/choices";
 import { ModalDialog } from "../components/ModalDialog";
 import { PrimaryButton, SecondaryButton } from "../components/formControls";
 import { NO_FILTERS, withFilterChange, type CatalogFilters } from "./catalogFilters";
 import { OptionChecklist } from "./OptionChecklist";
-
-const PLAYER_COUNTS = [1, 2, 3, 4, 5, 6];
-const TIME_LIMITS = [30, 60, 90, 120];
-const AGES = [6, 8, 10, 12, 14];
-const RATINGS = [6, 7, 7.5, 8];
-
-function ChoiceGroup<Value extends number>({
-  legend,
-  values,
-  chosen,
-  label,
-  onChoose,
-}: {
-  legend: string;
-  values: Value[];
-  chosen: number | undefined;
-  label: (value: Value) => string;
-  onChoose: (value: Value | undefined) => void;
-}) {
-  return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        {[undefined, ...values].map((value) => {
-          const isChosen = chosen === value;
-          return (
-            <button
-              key={value ?? "any"}
-              type="button"
-              aria-pressed={isChosen}
-              onClick={() => onChoose(value)}
-              className={`rounded-full border px-4 py-2 text-sm ${
-                isChosen ? "border-transparent bg-ink text-page" : "border-line hover:bg-page"
-              }`}
-            >
-              {value === undefined ? "Any" : label(value)}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 /** The filters that do not fit on the page: a sheet from the bottom on a phone, a window on a desktop. */
 export function FilterDialog({

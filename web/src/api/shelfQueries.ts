@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useApiClient, useSession } from "../app/AuthProvider";
 import type { ShelfDraft } from "../shelf/shelfWrite";
 import { toShelfWriteBody } from "../shelf/shelfWrite";
@@ -9,6 +15,14 @@ export const SHELF_PAGE_SIZE = 50;
 const OVERVIEW_SIZE = 100;
 
 const shelfKey = "shelf";
+
+/** The recommendations are made from the shelf, so a change of the shelf makes them old. */
+function invalidateWhatDependsOnTheShelf(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: [shelfKey] }),
+    queryClient.invalidateQueries({ queryKey: ["recommendations"] }),
+  ]);
+}
 
 export function useShelfPage(section: ShelfSection, page: number) {
   const client = useApiClient();
@@ -66,7 +80,7 @@ export function useSaveToShelf(gameId: number) {
         method: "PUT",
         body: toShelfWriteBody(draft),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [shelfKey] }),
+    onSuccess: () => invalidateWhatDependsOnTheShelf(queryClient),
   });
 }
 
@@ -75,6 +89,6 @@ export function useRemoveFromShelf(gameId: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => client.request<void>(`/v1/me/shelf/${gameId}`, { method: "DELETE" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [shelfKey] }),
+    onSuccess: () => invalidateWhatDependsOnTheShelf(queryClient),
   });
 }

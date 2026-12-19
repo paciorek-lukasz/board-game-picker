@@ -1,17 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-
-// The demo accounts are shared and must not be changed, so these tests register a new account. Each
-// run leaves one or two accounts behind in the local database; `make db-reset` removes them.
-async function registerNewAccount(page: Page) {
-  const username = `e2e.${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  await page.goto("/register");
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Display name").fill("E2E Tester");
-  await page.getByLabel("Password").fill("e2e-password-1234");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
-}
+import { registerNewAccount } from "./helpers";
 
 test("a guest on a game page is asked to sign in", async ({ page }) => {
   await page.goto("/games/1");
