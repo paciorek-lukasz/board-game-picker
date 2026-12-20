@@ -12,7 +12,7 @@ import { TonightPage } from "../pages/TonightPage";
 import { ShelfPage } from "../pages/ShelfPage";
 import { LoginPage } from "../pages/LoginPage";
 import { RegisterPage } from "../pages/RegisterPage";
-import { PageMessage } from "../components/PageMessage";
+import { NotFoundPage } from "../pages/NotFoundPage";
 
 export function AppRoutes() {
   return (
@@ -32,7 +32,7 @@ export function AppRoutes() {
             <Route path="admin/users" element={<AdminAccountsPage />} />
           </Route>
         </Route>
-        <Route path="*" element={<PageMessage title="Page not found" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

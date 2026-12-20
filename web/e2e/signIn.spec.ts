@@ -52,7 +52,7 @@ test("an unknown address still gets the app, and the page has a strict CSP", asy
   const response = await page.goto("/some/unknown/address");
 
   expect(response?.headers()["content-security-policy"]).toContain("default-src 'self'");
-  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
 });
 
 test("the theme can be switched and is remembered", async ({ page }) => {
