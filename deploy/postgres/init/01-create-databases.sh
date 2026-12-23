@@ -1,6 +1,7 @@
 #!/bin/sh
 # Creates one database and one login role per service on the shared local PostgreSQL
-# instance. Credentials are for local development only.
+# instance. The passwords come from CATALOG_DB_PASSWORD, USERS_DB_PASSWORD and AUTH_DB_PASSWORD; without
+# them the throw-away local ones are used, so a real environment must set all three.
 #
 # Idempotent: it runs automatically on the first start of an empty data volume
 # (docker-entrypoint-initdb.d) and by hand through `make createdb`, which also covers
@@ -23,6 +24,6 @@ SELECT format('REVOKE ALL ON DATABASE %I FROM PUBLIC', :'svc') \gexec
 SQL
 }
 
-create_database catalog catalog
-create_database users users
-create_database auth auth
+create_database catalog "${CATALOG_DB_PASSWORD:-catalog}"
+create_database users "${USERS_DB_PASSWORD:-users}"
+create_database auth "${AUTH_DB_PASSWORD:-auth}"

@@ -3,6 +3,13 @@
 # over /etc/nginx/templates); it must resolve then. Behind another proxy (an ingress) the address of
 # the client has to come from that proxy: change X-Forwarded-For below and set GATEWAY_TRUSTED_PROXIES.
 server {
+    # The address of the client behind a reverse proxy or an ingress: believe X-Forwarded-For only when
+    # the request comes from ${TRUSTED_PROXY_CIDR}. The default (loopback) trusts nobody, so a client
+    # cannot choose its own address when it reaches this container directly.
+    set_real_ip_from ${TRUSTED_PROXY_CIDR};
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
     listen 8080;
     server_name _;
     server_tokens off;

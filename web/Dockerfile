@@ -17,4 +17,6 @@ COPY nginx/security-headers.conf /etc/nginx/security-headers.conf
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 ENV GATEWAY_UPSTREAM=gateway:8080
+# the network of the proxy in front of nginx (see nginx/default.conf.template); loopback = trust nobody
+ENV TRUSTED_PROXY_CIDR=127.0.0.1/32
 EXPOSE 8080

@@ -1,0 +1,70 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# The whole system on a k3s server (Traefik ingress, cert-manager for TLS). See README.md here.
+# Unlike deploy/k8s/local: images come from a registry, the Secrets are created by hand on the
+# cluster (nothing secret is committed), and the page is exposed through an Ingress over HTTPS.
+namespace: board-game-picker
+
+resources:
+  - namespace.yaml
+  - ../../postgres
+  - ../../../services/catalog/deploy/k8s/base
+  - ../../../services/users/deploy/k8s/base
+  - ../../../services/recommendgame/deploy/k8s/base
+  - ../../../services/auth/deploy/k8s/base
+  - ../../../services/gateway/deploy/k8s/base
+  - ../../../web/deploy/k8s/base
+  - ingress.yaml
+
+# TAG is replaced by `make k8s-vps-apply TAG=...` (the images are built for linux/amd64 and pushed
+# by `make k8s-publish`). REGISTRY is the account the images were pushed to.
+images:
+  - {name: catalog, newName: ghcr.io/REGISTRY/game-night-catalog, newTag: TAG}
+  - {name: catalog-migrate, newName: ghcr.io/REGISTRY/game-night-catalog-migrate, newTag: TAG}
+  - {name: users, newName: ghcr.io/REGISTRY/game-night-users, newTag: TAG}
+  - {name: users-migrate, newName: ghcr.io/REGISTRY/game-night-users-migrate, newTag: TAG}
+  - {name: recommendgame, newName: ghcr.io/REGISTRY/game-night-recommendgame, newTag: TAG}
+  - {name: auth, newName: ghcr.io/REGISTRY/game-night-auth, newTag: TAG}
+  - {name: auth-migrate, newName: ghcr.io/REGISTRY/game-night-auth-migrate, newTag: TAG}
+  - {name: gateway, newName: ghcr.io/REGISTRY/game-night-gateway, newTag: TAG}
+  - {name: web, newName: ghcr.io/REGISTRY/game-night-web, newTag: TAG}
+
+configMapGenerator:
+  - name: catalog-config
+    behavior: merge
+    literals:
+      - CATALOG_DB_SSLMODE=disable # the PostgreSQL of this cluster has no TLS and is not reachable from outside
+  - name: users-config
+    behavior: merge
+    literals:
+      - USERS_DB_SSLMODE=disable
+  - name: auth-config
+    behavior: merge
+    literals:
+      - AUTH_DB_SSLMODE=disable
+  - name: gateway-config
+    behavior: merge
+    literals:
+      # the nginx of the page forwards the real client address; it runs in a pod of the k3s pod network
+      - GATEWAY_TRUSTED_PROXIES=10.42.0.0/16
+
+patches:
+  # nginx believes X-Forwarded-For from Traefik, which is a pod of the same network
+  - target: {kind: Deployment, name: web}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: TRUSTED_PROXY_CIDR, value: 10.42.0.0/16}
+  # the role passwords of the databases come from the same Secrets the services use
+  - target: {kind: StatefulSet, name: postgres}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: CATALOG_DB_PASSWORD, valueFrom: {secretKeyRef: {name: catalog-db, key: password}}}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: USERS_DB_PASSWORD, valueFrom: {secretKeyRef: {name: users-db, key: password}}}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: AUTH_DB_PASSWORD, valueFrom: {secretKeyRef: {name: auth-db, key: password}}}
